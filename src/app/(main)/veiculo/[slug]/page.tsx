@@ -291,6 +291,12 @@ export default async function VehiclePage({ params }: VehiclePageProps) {
 						</p>
 
 						<div className="@container mt-10 border-t border-border pt-10 *:border-border *:py-10 *:not-first:border-t *:first:pt-0">
+							{/* Procedência primeiro (27/11/2026, "destacar a procedência dos
+							    carros"): o que a Attra verifica e o pedido de laudo e histórico
+							    deste carro. Até então vinha depois da descrição, da ficha
+							    técnica e dos opcionais. */}
+							<ProcedenciaDoVeiculo vehicle={vehicle} />
+
 							{/* Engine Audio Player - shows if vehicle has sound configured in admin */}
 							{/* Envolto num div: o espaçamento da coluna (*:py-10) vai no
 							    div, sem mexer no padding da caixa do player. */}
@@ -321,10 +327,6 @@ export default async function VehiclePage({ params }: VehiclePageProps) {
 							{opcionais.length > 0 && (
 								<VehicleOptions options={opcionais} />
 							)}
-
-							{/* Procedência: o que a Attra verifica e o pedido de documentos
-							    deste carro (auditoria de 20/11/2026). */}
-							<ProcedenciaDoVeiculo vehicle={vehicle} />
 
 							{/* Contact - Mobile. O id é onde a barra fixa de preço some. */}
 							<div className="lg:hidden" id="contato-ficha">

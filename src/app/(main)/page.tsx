@@ -10,6 +10,7 @@ import {
   FaixaDeMarcas,
   marcasDaFaixa,
 } from '@/components/home'
+import { ProcedenciaAttra } from '@/components/home/procedencia-attra'
 import { FAQSchema } from '@/components/seo'
 import { homepageFAQs } from '@/lib/faq-data'
 import { getVehicles } from '@/lib/autoconf-api'
@@ -136,6 +137,10 @@ export default async function Home() {
 
       {/* 3. Acervo: seleção editorial curada. */}
       <EditorialSelection vehicles={editorialVehicles} totalEstoque={totalEstoque} />
+
+      {/* 3b. Procedência (27/11/2026): o que a Attra verifica em cada carro do
+             acervo logo acima, com a mesma lista do bloco da ficha. */}
+      <ProcedenciaAttra />
 
       {/* Ordem desde 29/10/2026: Hero, Acervo, Prova social, Formulário,
           Jornada resumida, FAQ e Localização. O "Por que confiar", o "Mais do
