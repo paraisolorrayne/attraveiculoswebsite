@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { lerSlug, ordenarPorSemelhanca, semelhantesDoSlug, semelhantesDoVeiculo } from '../veiculos-semelhantes'
+import { descreverSimilares, faixaDePreco, lerSlug, ordenarPorSemelhanca, semelhantesDoSlug, semelhantesDoVeiculo, valorCurto } from '../veiculos-semelhantes'
 import type { Vehicle } from '@/types'
 
 function v(brand: string, model: string, year: number, price: number, id = String(Math.abs(price))): Vehicle {
@@ -129,8 +129,32 @@ describe('similares de um veículo em estoque', () => {
     S63,
   ]
 
-  it('a mesma marca vem antes, a de preço mais próximo primeiro', () => {
-    expect(semelhantesDoVeiculo(ESTOQUE_MB, S63, 4).map(x => x.model)).toEqual(['G-63', 'SL-63', 'GT', 'CLA-35'])
+  it('dentro da faixa, a mesma marca vem antes, a de preço mais próximo primeiro', () => {
+    // Até 27/11/2026 o quarto era o CLA 35 (R$ 420 mil) só por ser Mercedes.
+    // "Mostrar similares na mesma faixa de preço": entra o 911 de R$ 1,7 milhão.
+    expect(semelhantesDoVeiculo(ESTOQUE_MB, S63, 4).map(x => x.model)).toEqual(['G-63', 'SL-63', 'GT', '911'])
+  })
+
+  it('carro fora da faixa não entra enquanto houver carro dentro dela', () => {
+    const modelos = semelhantesDoVeiculo(ESTOQUE_MB, S63, 4).map(x => x.model)
+    expect(modelos).not.toContain('CLA-35')
+    expect(modelos).not.toContain('812')
+  })
+
+  it('faixa com poucos carros completa com os de preço mais próximo, não com a mesma marca', () => {
+    const f812 = v('Ferrari', '812', 2024, 6_300_000, '1154688')
+    const estoque = [
+      v('Ferrari', 'Portofino', 2021, 1_200_000, '11'),
+      v('Lamborghini', 'Urus', 2024, 3_500_000, '12'),
+      v('Rolls-Royce', 'Cullinan', 2023, 4_600_000, '13'),
+      f812,
+    ]
+    expect(semelhantesDoVeiculo(estoque, f812, 3).map(x => x.model)).toEqual(['Cullinan', 'Urus', 'Portofino'])
+  })
+
+  it('carro sem preço segue a ordem de modelo e marca', () => {
+    const semPreco = v('Porsche', '911', 2023, 0, '777')
+    expect(semelhantesDoVeiculo([...ESTOQUE, semPreco], semPreco, 3).map(x => x.model)).toEqual(['911', '911', 'Cayenne'])
   })
 
   it('nunca sugere o próprio carro', () => {
@@ -145,5 +169,36 @@ describe('similares de um veículo em estoque', () => {
   it('sem outro carro da marca, vale o preço mais próximo', () => {
     const atual = v('GMC', 'Sierra', 2024, 1_190_000, '958456')
     expect(semelhantesDoVeiculo(ESTOQUE, atual, 2).map(x => x.price)).toEqual([1_150_000, 1_090_000])
+  })
+})
+
+describe('faixa de preço dos similares', () => {
+  it('vai de 30% abaixo a 30% acima, arredondada para fora', () => {
+    // 1,69 mi: 1,183 a 2,197 mi, arredondado a 100 mil para fora.
+    expect(faixaDePreco(1_690_000)).toEqual({ de: 1_100_000, ate: 2_200_000 })
+    // Abaixo de 1 milhão o degrau é 10 mil: 629.300 vira 620 mil.
+    expect(faixaDePreco(899_000)).toEqual({ de: 620_000, ate: 1_200_000 })
+  })
+
+  it('carro sem preço não tem faixa', () => {
+    expect(faixaDePreco(0)).toBeNull()
+    expect(faixaDePreco(Number.NaN)).toBeNull()
+  })
+
+  it('diz se todos os mostrados estão na faixa', () => {
+    const S63 = v('Mercedes', 'S-63', 2025, 1_690_000, '1142317')
+    const dentro = [v('Mercedes', 'G-63', 2021, 1_690_000, '5'), v('Porsche', '911', 2026, 1_700_000, '1')]
+    expect(descreverSimilares(S63, dentro)).toEqual({ faixa: { de: 1_100_000, ate: 2_200_000 }, todosNaFaixa: true })
+    const comUmFora = [...dentro, v('Mercedes', 'CLA-35', 2026, 420_000, '7')]
+    expect(descreverSimilares(S63, comUmFora).todosNaFaixa).toBe(false)
+    expect(descreverSimilares(S63, []).todosNaFaixa).toBe(false)
+  })
+
+  it('escreve o valor como se fala', () => {
+    expect(valorCurto(1_100_000)).toBe('R$ 1,1 milhão')
+    expect(valorCurto(2_200_000)).toBe('R$ 2,2 milhões')
+    expect(valorCurto(1_000_000)).toBe('R$ 1 milhão')
+    expect(valorCurto(2_000_000)).toBe('R$ 2 milhões')
+    expect(valorCurto(620_000)).toBe('R$ 620 mil')
   })
 })

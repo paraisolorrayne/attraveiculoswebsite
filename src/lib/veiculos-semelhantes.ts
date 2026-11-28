@@ -177,6 +177,38 @@ export function semelhantesDoSlug(
 }
 
 /**
+ * "Mesma faixa de preço" dos similares da ficha: até 30% abaixo ou acima do
+ * preço do carro. Com 25%, 11 dos 78 carros do estoque de 27/11/2026 ficavam
+ * com menos de quatro vizinhos; com 30%, 6.
+ */
+export const FAIXA_DOS_SIMILARES = 0.3
+
+export interface FaixaDePreco {
+  de: number
+  ate: number
+}
+
+/**
+ * A faixa de um preço, arredondada para fora (a 100 mil a partir de 1 milhão,
+ * a 10 mil abaixo disso). Arredondada porque é ela que aparece escrita no
+ * bloco e vai no filtro do "Ver todos": "R$ 1,1 milhão a R$ 2,2 milhões", não
+ * "R$ 1.183.000 a R$ 2.197.000". Sem preço, não há faixa.
+ */
+export function faixaDePreco(preco: number): FaixaDePreco | null {
+  if (!Number.isFinite(preco) || preco <= 0) return null
+  const degrau = (valor: number) => (valor >= 1_000_000 ? 100_000 : 10_000)
+  const de = preco * (1 - FAIXA_DOS_SIMILARES)
+  const ate = preco * (1 + FAIXA_DOS_SIMILARES)
+  return {
+    de: Math.floor(de / degrau(de)) * degrau(de),
+    ate: Math.ceil(ate / degrau(ate)) * degrau(ate),
+  }
+}
+
+const naFaixa = (faixa: FaixaDePreco | null, veiculo: Vehicle) =>
+  !!faixa && veiculo.price >= faixa.de && veiculo.price <= faixa.ate
+
+/**
  * Semelhantes a um veículo que está no estoque: o bloco "Veículos Similares"
  * da ficha.
  *
@@ -185,15 +217,19 @@ export function semelhantesDoSlug(
  * os mesmos quatro carros mais recentes: o Mercedes S 63 sugeria Porsche 911,
  * Ferrari 812 e GWM Tank com outros seis Mercedes no estoque.
  *
- * Os degraus são os do 404 (mesmo modelo, depois mesma marca, depois o resto).
- * A diferença é que aqui o carro existe e tem preço: dentro de cada degrau vem
- * primeiro o de preço mais próximo, não o mais caro.
+ * Desde 27/11/2026 ("mostrar similares na mesma faixa de preço") a faixa vem
+ * primeiro. Dentro dela valem os degraus do 404: mesmo modelo, depois mesma
+ * marca, depois o resto, e em cada degrau o de preço mais próximo. Se a faixa
+ * tem menos carros que o limite, completam os de preço mais próximo, de
+ * qualquer marca: um Portofino de R$ 1,2 milhão não é similar a uma 812 de
+ * R$ 6,3 milhões só por ser Ferrari. Carro sem preço fica com os degraus.
  */
 export function semelhantesDoVeiculo(
   estoque: Vehicle[],
   atual: Vehicle,
   limite = 4,
 ): Vehicle[] {
+  const faixa = faixaDePreco(atual.price)
   const modelo = chaveDeComparacao(atual.model)
   const degrau = (veiculo: Vehicle) => {
     if (!marcaCasaComFiltro(veiculo.brand, atual.brand)) return 0
@@ -201,8 +237,41 @@ export function semelhantesDoVeiculo(
   }
   const distancia = (veiculo: Vehicle) => Math.abs(veiculo.price - atual.price)
 
+  const ordem = (a: Vehicle, b: Vehicle) => {
+    const aDentro = naFaixa(faixa, a)
+    const bDentro = naFaixa(faixa, b)
+    if (aDentro !== bDentro) return aDentro ? -1 : 1
+    if (aDentro || !faixa) return degrau(b) - degrau(a) || distancia(a) - distancia(b)
+    return distancia(a) - distancia(b)
+  }
+
   return estoque
     .filter(veiculo => veiculo.id !== atual.id)
-    .sort((a, b) => degrau(b) - degrau(a) || distancia(a) - distancia(b))
+    .sort(ordem)
     .slice(0, limite)
+}
+
+/**
+ * O que o bloco pode dizer dos similares escolhidos: a faixa só é anunciada
+ * ("na mesma faixa de preço, de X a Y") quando todos os mostrados estão nela.
+ */
+export function descreverSimilares(
+  atual: Vehicle,
+  similares: Vehicle[],
+): { faixa: FaixaDePreco | null; todosNaFaixa: boolean } {
+  const faixa = faixaDePreco(atual.price)
+  return {
+    faixa,
+    todosNaFaixa: similares.length > 0 && similares.every(veiculo => naFaixa(faixa, veiculo)),
+  }
+}
+
+/** "R$ 1,1 milhão", "R$ 2 milhões", "R$ 620 mil". */
+export function valorCurto(valor: number): string {
+  if (valor >= 1_000_000) {
+    const milhoes = Math.round(valor / 100_000) / 10
+    const numero = milhoes.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+    return `R$ ${numero} ${milhoes < 2 ? 'milhão' : 'milhões'}`
+  }
+  return `R$ ${Math.round(valor / 1_000).toLocaleString('pt-BR')} mil`
 }
