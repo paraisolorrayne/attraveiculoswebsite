@@ -152,9 +152,12 @@ export function LeadMagnetForm() {
         <label className="block text-sm font-medium text-foreground mb-1.5">
           WhatsApp <span className="text-foreground-secondary font-normal">(opcional)</span>
         </label>
-        <Input 
-          {...register('phone')} 
-          placeholder="(00) 00000-0000" 
+        <Input
+          {...register('phone')}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="(00) 00000-0000"
           error={errors.phone?.message}
         />
       </div>

@@ -97,6 +97,8 @@ export function VehicleSearchBar() {
     <div className="relative w-full">
       <div className="relative flex items-center">
         <Search className="absolute left-4 w-5 h-5 text-foreground-secondary/60 pointer-events-none" />
+        {/* text-base (16 px): com 14 px o iPhone dava zoom na página ao tocar
+            na busca (melhorias de 27/11/2026). */}
         <input
           ref={inputRef}
           type="search"
@@ -106,7 +108,7 @@ export function VehicleSearchBar() {
           onFocus={() => setShowSuggestions(true)}
           onKeyDown={handleKeyDown}
           placeholder="Buscar marca, modelo, ano, cor..."
-          className="w-full bg-background-card border border-border/50 hover:border-border focus:border-primary/40 focus:ring-2 focus:ring-primary/10 rounded-xl pl-12 pr-12 sm:pr-24 py-3.5 text-foreground placeholder:text-foreground-secondary/50 focus:outline-none transition-all text-sm"
+          className="w-full bg-background-card border border-border/50 hover:border-border focus:border-primary/40 focus:ring-2 focus:ring-primary/10 rounded-xl pl-12 pr-12 sm:pr-24 py-3.5 text-foreground placeholder:text-foreground-secondary/50 focus:outline-none transition-all text-base"
         />
         {query && (
           <button

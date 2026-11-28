@@ -103,7 +103,8 @@ function BrandCombobox({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar marca..."
-                className="w-full pl-8 pr-3 py-2 text-sm bg-background border border-border rounded-md text-foreground placeholder:text-foreground-secondary focus:outline-none focus:border-primary"
+                // text-base: abaixo de 16 px o iPhone dá zoom ao tocar no campo.
+                className="w-full pl-8 pr-3 py-2 text-base bg-background border border-border rounded-md text-foreground placeholder:text-foreground-secondary focus:outline-none focus:border-primary"
               />
             </div>
           </div>

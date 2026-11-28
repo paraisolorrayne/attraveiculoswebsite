@@ -157,7 +157,7 @@ export function VehicleRequestForm({
         </div>
         <div>
           <label htmlFor="solicitacao-telefone" className="block text-sm font-medium text-foreground mb-1">Telefone</label>
-          <Input id="solicitacao-telefone" {...register('phone')} placeholder="(00) 00000-0000" error={errors.phone?.message} />
+          <Input id="solicitacao-telefone" {...register('phone')} type="tel" inputMode="tel" autoComplete="tel" placeholder="(00) 00000-0000" error={errors.phone?.message} />
         </div>
       </div>
 
