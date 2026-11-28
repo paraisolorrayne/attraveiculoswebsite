@@ -11,6 +11,8 @@ import {
   marcasDaFaixa,
 } from '@/components/home'
 import { ProcedenciaAttra } from '@/components/home/procedencia-attra'
+import { AvaliacoesGoogleSecao } from '@/components/home/avaliacoes-google'
+import { configuracaoGoogle } from '@/lib/avaliacoes-google'
 import { FAQSchema } from '@/components/seo'
 import { homepageFAQs } from '@/lib/faq-data'
 import { getVehicles } from '@/lib/autoconf-api'
@@ -143,13 +145,19 @@ export default async function Home() {
       <ProcedenciaAttra />
 
       {/* Ordem desde 29/10/2026: Hero, Acervo, Prova social, Formulário,
-          Jornada resumida, FAQ e Localização. O "Por que confiar", o "Mais do
+          Jornada resumida, FAQ e Localização. Em 27/11/2026 entraram a
+          Procedência (3b), as avaliações do Google (4b) e os três pedidos no
+          formulário (5). O "Por que confiar", o "Mais do
           que carros" e o "Um novo jeito de operar" viraram uma seção só (a 4),
           e o blog saiu da home: os títulos cortavam na segunda linha, e o
           menu (Insights) leva a ele. */}
 
       {/* 4. Prova social: Thiago, os três princípios e os seis fatos. */}
       <AboutSectionExpanded />
+
+      {/* 4b. Nota e avaliações do Google (27/11/2026). Só com a chave da
+             Places API no ambiente; sem ela a seção não existe. */}
+      {configuracaoGoogle() && <AvaliacoesGoogleSecao />}
 
       {/* 5. Captação consultiva, logo depois da prova. */}
       <LeadCaptureSection />
