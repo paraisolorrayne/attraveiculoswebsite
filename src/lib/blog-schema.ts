@@ -243,9 +243,12 @@ export function buildWebsiteSchema() {
     name: 'Attra Veículos',
     inLanguage: 'pt-BR',
     publisher: { '@id': `${baseUrl}/${ORGANIZATION_ID}` },
+    // ?q= é o parâmetro que /veiculos e a barra de busca leem. Até 27/11/2026
+    // estava ?busca=, que a página ignora: a busca declarada abria o estoque
+    // inteiro, sem filtro.
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${baseUrl}/veiculos?busca={search_term_string}`,
+      target: `${baseUrl}/veiculos?q={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
   }
