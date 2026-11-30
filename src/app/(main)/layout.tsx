@@ -7,7 +7,6 @@ import { RevelarAoRolar } from '@/components/ui/revelar-ao-rolar'
 import { AberturaAttra } from '@/components/home/abertura-attra'
 import { RacingProgress } from '@/components/ui/racing-progress'
 import { VehicleProvider } from '@/contexts/vehicle-context'
-import { StickyContactForm } from '@/components/forms'
 
 export default function MainLayout({
   children,
@@ -32,7 +31,10 @@ export default function MainLayout({
       <WhatsAppButton />
       <TabBarCelular />
       <RevelarAoRolar />
-      <StickyContactForm />
+      {/* Sem pop-up que abre sozinho (27/11/2026): o "Aguarde um momento!"
+          da ficha, o "Não encontrou?" do estoque e o painel "Fale Conosco"
+          abriam quando o mouse saía pelo topo da janela. O botão do WhatsApp
+          e os formulários das páginas cumprem esse papel. */}
     </VehicleProvider>
   )
 }

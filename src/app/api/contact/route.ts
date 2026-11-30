@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { sendNotification, logNotificationEvent, NotificationType } from '@/lib/notifications'
+import { sendNotification, logNotificationEvent } from '@/lib/notifications'
 import { checkRateLimit, getClientIP, RATE_LIMIT_PRESETS } from '@/lib/rate-limit'
 import { classifyLeadSource, fonteLabels } from '@/lib/lead-source'
 import { sendFykosLead } from '@/lib/fykos'
+import { tipoDeNotificacao } from './tipo-de-notificacao'
 
 const trafficSchema = z.object({
   utmSource:   z.string().optional(),
@@ -54,33 +55,6 @@ const contactSchema = z.object({
   sessionId: z.string().optional(),
 })
 
-// Map form types to notification types
-function getNotificationType(formType?: string, sourcePage?: string): NotificationType {
-  if (formType) {
-    const typeMap: Record<string, NotificationType> = {
-      'contact': 'contact_form',
-      'lead_magnet': 'lead_magnet',
-      'vehicle_alert': 'vehicle_alert',
-      'vehicle_inquiry': 'vehicle_inquiry',
-      'financing': 'financing_inquiry',
-      'trade_in': 'trade_in_inquiry',
-      'general': 'general_inquiry',
-    }
-    return typeMap[formType] || 'contact_form'
-  }
-
-  // Infer from source page if formType not provided
-  if (sourcePage) {
-    if (sourcePage.includes('financiamento')) return 'financing_inquiry'
-    if (sourcePage.includes('vender') || sourcePage.includes('troca')) return 'trade_in_inquiry'
-    if (sourcePage.includes('veiculo') || sourcePage.includes('estoque') || sourcePage.includes('veiculos')) return 'vehicle_inquiry'
-    if (sourcePage.includes('lead_magnet') || sourcePage.includes('guia')) return 'lead_magnet'
-    if (sourcePage.includes('alerta')) return 'vehicle_alert'
-  }
-
-  return 'contact_form'
-}
-
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting for form submissions
@@ -109,7 +83,7 @@ export async function POST(request: NextRequest) {
     console.log('[Contact API] Form submission received:', data.name, data.email)
 
     // Determine notification type
-    const notificationType = getNotificationType(data.formType, data.sourcePage)
+    const notificationType = tipoDeNotificacao(data.formType, data.sourcePage)
 
     // Build metadata from additional fields
     const metadata: Record<string, unknown> = {}

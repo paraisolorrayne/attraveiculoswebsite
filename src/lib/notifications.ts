@@ -71,6 +71,10 @@ export type NotificationType =
   | 'financing_inquiry'
   | 'trade_in_inquiry'
   | 'general_inquiry'
+  // Os três pedidos do formulário da home (27/11/2026, ver pedido-do-site.ts)
+  | 'car_search_request'
+  | 'import_quote'
+  | 'sell_consign'
 
 // Base notification data structure
 export interface NotificationData {
@@ -118,6 +122,9 @@ function generateEmailTemplate(data: NotificationData): string {
     financing_inquiry: '💳 Consulta de Financiamento',
     trade_in_inquiry: '🔄 Avaliação de Troca',
     general_inquiry: '💬 Consulta Geral',
+    car_search_request: '🔎 Encontrar carro no Brasil',
+    import_quote: '🌎 Cotação de importação',
+    sell_consign: '🔑 Vender ou consignar',
   }
 
   const typeLabel = typeLabels[data.type] || '📬 Nova Notificação'
@@ -245,6 +252,9 @@ function generateEmailSubject(data: NotificationData): string {
     financing_inquiry: `💳 Financiamento: Consulta de ${data.senderName}`,
     trade_in_inquiry: `🔄 Troca: ${data.senderName} quer avaliar veículo`,
     general_inquiry: `💬 Consulta: ${data.senderName}`,
+    car_search_request: `🔎 Busca: ${data.senderName} quer encontrar um carro`,
+    import_quote: `🌎 Importação: ${data.senderName} quer uma cotação`,
+    sell_consign: `🔑 Venda ou consignação: ${data.senderName} quer avaliar o carro`,
   }
   return typeSubjects[data.type] || `Nova notificação: ${data.senderName}`
 }
@@ -333,6 +343,9 @@ function buildAvisaMessage(data: NotificationData): string {
     financing_inquiry: 'Consulta de Financiamento',
     trade_in_inquiry: 'Avaliação de Troca',
     general_inquiry: 'Consulta Geral',
+    car_search_request: 'Encontrar carro no Brasil',
+    import_quote: 'Cotação de importação',
+    sell_consign: 'Vender ou consignar',
   }
 
   const lines: string[] = []

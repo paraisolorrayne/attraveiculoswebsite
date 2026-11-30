@@ -55,7 +55,7 @@ describe('clique não é lead', () => {
     expect(ARQUIVOS.map(({ arquivo }) => arquivo)).toEqual(
       expect.arrayContaining([
         path.join('components', 'analytics', 'openai-pixel.tsx'),
-        path.join('components', 'forms', 'sticky-contact-form.tsx'),
+        path.join('components', 'forms', 'contact-form.tsx'),
       ]),
     )
   })

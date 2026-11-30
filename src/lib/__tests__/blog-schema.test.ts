@@ -78,3 +78,21 @@ describe('buildBlogPostSchemas — autor', () => {
 		expect(autor).toEqual({ '@type': 'Person', name: 'Maria Souza', description: 'Consultora' })
 	})
 })
+
+// O WebSite declarava a busca do estoque como /veiculos?busca=, mas a página
+// lê ?q= (melhorias de 27/11/2026). Quem seguisse a ação de busca do JSON-LD
+// caía no estoque inteiro, sem filtro.
+describe('buildWebsiteSchema — busca do estoque', () => {
+	it('declara a busca com ?q=, o parâmetro que /veiculos lê', async () => {
+		const { buildWebsiteSchema } = await import('@/lib/blog-schema')
+		const { readFileSync } = await import('node:fs')
+		const path = await import('node:path')
+
+		const alvo = buildWebsiteSchema().potentialAction.target
+		expect(alvo).toMatch(/\/veiculos\?q=\{search_term_string\}$/)
+
+		const pagina = readFileSync(path.resolve(__dirname, '../../app/(main)/veiculos/page.tsx'), 'utf8')
+		expect(pagina).toMatch(/params\.q\b/)
+		expect(pagina).not.toMatch(/params\.busca\b/)
+	})
+})
