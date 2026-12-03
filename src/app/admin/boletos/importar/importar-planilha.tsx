@@ -18,7 +18,7 @@ import Link from 'next/link'
 import { AlertTriangle, CheckCircle2, ClipboardPaste, Download, FileSpreadsheet, Loader2, Undo2, Upload } from 'lucide-react'
 import { CabecalhoPagina } from '@/components/admin/cabecalho-pagina'
 import { cn } from '@/lib/utils'
-import { dataBR, formatarTelefone, lerTexto, letraDaColuna, ROTULO_DO_CAMPO, type Campo, type Celula } from '@/lib/boletos'
+import { dataBR, formatarTelefone, lerTexto, letraDaColuna, paisDoTelefone, ROTULO_DO_CAMPO, type Campo, type Celula } from '@/lib/boletos'
 import type { LinhaDaPrevia } from '@/app/api/admin/boletos/importar/route'
 import { BOTAO_NEUTRO, BOTAO_PRIMARIO, dinheiro } from '../boletos-ui'
 
@@ -133,6 +133,10 @@ export function ImportarPlanilha() {
   const deFora = r ? r.linhas.filter(l => (aba === 'erro' ? l.erros.length > 0 : aba === 'vencida' ? !!l.ignorada : !!l.duplicado)) : []
   // Datas sem ano: um aviso por linha da planilha, não um por parcela.
   const avisos = r ? [...new Map(r.linhas.filter(l => l.aviso).map(l => [l.linha, l])).values()] : []
+  // Telefones que o painel leu como de fora do Brasil, nas linhas que entraram: a tela diz o país.
+  const deForaDoBrasil = r
+    ? [...new Map(r.linhas.filter(l => l.erros.length === 0 && !l.ignorada && !l.duplicado && l.telefone.startsWith('+')).map(l => [l.linha, l])).values()]
+    : []
 
   return (
     <div className="min-h-screen bg-background pb-12">
@@ -233,6 +237,20 @@ export function ImportarPlanilha() {
                 <p className="mt-3 text-sm text-foreground-secondary">
                   Se algum estiver errado, desfaça o envio, escreva o ano na planilha (08/12/2026 A 08/07/2027) e envie de novo.
                 </p>
+              </section>
+            )}
+
+            {deForaDoBrasil.length > 0 && (
+              <section className="rounded-xl border border-border bg-background-card p-5">
+                <h2 className="text-base font-semibold text-foreground">Telefones de fora do Brasil</h2>
+                <ul className="mt-2 space-y-1 text-sm text-foreground">
+                  {deForaDoBrasil.map(l => (
+                    <li key={l.linha}>
+                      <span className="text-foreground-secondary">Linha {l.linha}, {[l.nome, l.carro].filter(Boolean).join(', ')}:</span>{' '}
+                      {[formatarTelefone(l.telefone), paisDoTelefone(l.telefone)].filter(Boolean).join(', ')}
+                    </li>
+                  ))}
+                </ul>
               </section>
             )}
 
@@ -357,7 +375,7 @@ export function ImportarPlanilha() {
                 <li><span className="text-foreground">Cliente, Vencimento e Contato (o telefone)</span> são obrigatórios. Carro, Placa, Valor da parcela e Descrição são opcionais. A ordem das colunas não importa.</li>
                 <li><span className="text-foreground">Parcelas:</span> escreva o vencimento como 08/12/2026 A 08/07/2027 e a linha vira uma parcela por mês, todo dia 8. Sem o ano, o painel assume e mostra para conferir.</li>
                 <li>Parcela de um intervalo que já venceu não é criada, porque não dá para saber se foi paga.</li>
-                <li>Telefone com DDD, do jeito que estiver escrito: (34) 99999-0000, 34999990000 ou +55 34 99999-0000. Sem DDD a linha fica de fora.</li>
+                <li>Telefone do jeito que estiver escrito, do Brasil ou de fora: (34) 99999-0000, 34999990000, +55 34 99999-0000, +1 305 555 0123. Número brasileiro sem DDD fica de fora.</li>
                 <li>Vencimento como dia/mês/ano. Data do próprio Excel também funciona.</li>
               </ul>
             </section>

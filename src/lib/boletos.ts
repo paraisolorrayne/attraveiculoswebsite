@@ -8,6 +8,7 @@
  * valor e observação. Ela não tem formato fixo: as colunas são achadas pelo
  * título e, sem título, pelo conteúdo.
  */
+import { parsePhoneNumberFromString } from 'libphonenumber-js'
 
 export type StatusBoleto = 'aberto' | 'em_negociacao' | 'pago' | 'cancelado'
 export const STATUS_DO_BOLETO: readonly StatusBoleto[] = ['aberto', 'em_negociacao', 'pago', 'cancelado']
@@ -116,18 +117,70 @@ export const dataBR = (dia: string): string => `${dia.slice(8, 10)}/${dia.slice(
 
 /* --------------------------------------------------------------- telefone */
 
+/** Os DDDs que existem no Brasil. */
+const DDDS = new Set([
+	'11', '12', '13', '14', '15', '16', '17', '18', '19',
+	'21', '22', '24', '27', '28',
+	'31', '32', '33', '34', '35', '37', '38',
+	'41', '42', '43', '44', '45', '46', '47', '48', '49',
+	'51', '53', '54', '55',
+	'61', '62', '63', '64', '65', '66', '67', '68', '69',
+	'71', '73', '74', '75', '77', '79',
+	'81', '82', '83', '84', '85', '86', '87', '88', '89',
+	'91', '92', '93', '94', '95', '96', '97', '98', '99',
+])
+
+/** DDD + número com a forma de um telefone do Brasil, ou null: o DDD existe e o de 11 dígitos é celular (começa com 9). */
+function telefoneBrasileiro(d: string): string | null {
+	const n = d.replace(/^0+/, '') // "(034) …": o 0 antes do DDD sai
+	if (n.length !== 10 && n.length !== 11) return null
+	if (!DDDS.has(n.slice(0, 2))) return null
+	if (n.length === 11 && n[2] !== '9') return null
+	return n
+}
+
 /**
- * Telefone brasileiro com DDD, só dígitos e sem o 55. Sem DDD é erro: adivinhar
- * o DDD manda o lembrete para o número de outra pessoa.
+ * Como o telefone é guardado:
+ * - brasileiro: DDD + número, só dígitos e sem o 55 ("34999990000");
+ * - de fora do Brasil: E.164, com + e o código do país ("+13055550123").
+ *
+ * Quem digita não segue formato nenhum (pedido de 02/12/2026): o painel
+ * reconhece. É brasileiro o que tem a forma de um número do Brasil, com ou sem
+ * o 55: DDD que existe e, com 11 dígitos, celular começando com 9. O resto é de
+ * fora do Brasil, lido pelo código do país, com ou sem o + (o Excel apaga o +).
+ * Assim 13055550123 não vira um número de Santos (o celular de lá começaria
+ * com 9) e é guardado como +1 305 555 0123.
+ *
+ * Erro só quando não dá para saber o número: brasileiro sem DDD (adivinhar o
+ * DDD manda o lembrete para outra pessoa) ou número que não existe em país
+ * nenhum. O de fora é conferido pela base de telefones do Google, a mesma que
+ * o attra-py usa ao receber o boleto (`is_possible_number`): o que o painel
+ * aceita, o lembrete automático também aceita.
  */
 export function normalizarTelefone(v: unknown): { telefone: string } | { erro: string } {
-	let d = String(v ?? '').replace(/\D/g, '').replace(/^0+/, '')
+	const texto = String(v ?? '').trim()
+	const digitos = texto.replace(/\D/g, '')
+	// "+" antes do primeiro dígito, ou 00 na frente: o número começa pelo código do país.
+	const comPais = /\+/.test(texto.split(/\d/)[0]) || digitos.startsWith('00')
+	const d = digitos.replace(/^0+/, '')
 	if (!d) return { erro: 'sem telefone' }
-	if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2)
-	if (d.length === 8 || d.length === 9) return { erro: 'telefone sem DDD' }
-	if (d.length !== 10 && d.length !== 11) return { erro: 'telefone inválido' }
-	if (d[0] === '0' || d[1] === '0') return { erro: 'DDD inválido' }
-	return { telefone: d }
+
+	const br = (!comPais && telefoneBrasileiro(d)) || (d.startsWith('55') ? telefoneBrasileiro(d.slice(2)) : null)
+	if (br) return { telefone: br }
+	// 55 é o código do Brasil: o que começa por ele e não fechou acima é número brasileiro quebrado.
+	if (d.startsWith('55')) {
+		const resto = d.slice(2).replace(/^0+/, '').length
+		return { erro: comPais && (resto === 8 || resto === 9) ? 'telefone sem DDD' : 'telefone inválido' }
+	}
+	if (!comPais && (d.length === 8 || d.length === 9)) return { erro: 'telefone sem DDD' }
+
+	const numero = d.length <= 15 ? parsePhoneNumberFromString(`+${d}`) : undefined
+	return numero?.isPossible() ? { telefone: numero.number } : { erro: 'telefone inválido' }
+}
+
+/** O telefone guardado em E.164, com o código do país: o que o WhatsApp e o Fykos usam. */
+export function telefoneE164(t: string): string {
+	return t.startsWith('+') ? t : `+55${t.replace(/\D/g, '')}`
 }
 
 /**
@@ -162,10 +215,29 @@ export function identificacaoDoBoleto(b: { nome: string; carro: string | null; t
 }
 
 export function formatarTelefone(t: string): string {
+	// De fora do Brasil, no formato internacional: "+1 305 555 0123". Um número dos
+	// Estados Unidos também tem 11 dígitos e, formatado como brasileiro, ganharia um DDD.
+	if (t.startsWith('+')) return parsePhoneNumberFromString(t)?.formatInternational() ?? t
 	const d = t.replace(/\D/g, '')
 	if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
 	if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
 	return t
+}
+
+/**
+ * O país de um telefone de fora do Brasil, em português ("Estados Unidos"), para
+ * a tela mostrar como o número foi entendido. null para o brasileiro e para o
+ * número que a base do Google não liga a um país só.
+ */
+export function paisDoTelefone(t: string): string | null {
+	if (!t.startsWith('+')) return null
+	const pais = parsePhoneNumberFromString(t)?.country
+	if (!pais) return null
+	try {
+		return new Intl.DisplayNames(['pt-BR'], { type: 'region' }).of(pais) ?? null
+	} catch {
+		return null
+	}
 }
 
 /* ------------------------------------------------------------------- data */
@@ -325,7 +397,11 @@ export function validarBoleto(corpo: Record<string, unknown>, hoje: string): { d
 	if (!nome) erros.nome = 'Informe o nome.'
 	else if (nome.length > 200) erros.nome = 'Nome longo demais.'
 	const tel = normalizarTelefone(corpo.telefone)
-	if ('erro' in tel) erros.telefone = tel.erro === 'telefone sem DDD' ? 'Informe o telefone com DDD.' : 'Telefone inválido. Use DDD e número.'
+	if ('erro' in tel) {
+		erros.telefone = tel.erro === 'telefone sem DDD'
+			? 'Informe o telefone com DDD.'
+			: 'Telefone inválido: confira o DDD ou, se for de fora do Brasil, o código do país.'
+	}
 	const data = lerData(corpo.vencimento, hoje)
 	if ('erro' in data) erros.vencimento = 'Informe a data de vencimento.'
 	const valor = lerValor(corpo.valor)
@@ -626,4 +702,4 @@ export function mensagemDeLembrete(
 }
 
 export const linkDoWhatsapp = (telefone: string, mensagem: string): string =>
-	`https://wa.me/55${telefone.replace(/\D/g, '')}?text=${encodeURIComponent(mensagem)}`
+	`https://wa.me/${telefoneE164(telefone).slice(1)}?text=${encodeURIComponent(mensagem)}`

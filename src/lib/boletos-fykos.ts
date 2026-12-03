@@ -23,7 +23,7 @@ import { createHmac, randomUUID } from 'node:crypto'
 import { sql, type Transaction } from 'kysely'
 import { db } from '@/lib/db'
 import type { Database } from '@/lib/db/types'
-import { dataBR, lerData, type Boleto } from '@/lib/boletos'
+import { dataBR, lerData, telefoneE164, type Boleto } from '@/lib/boletos'
 
 /* ------------------------------------------------------------ painel → Fykos */
 
@@ -47,7 +47,7 @@ export function configuracaoBoletosFykos(): { url: string; secret: string } | nu
 export interface BoletoParaOFykos {
 	id: string
 	nome: string
-	/** E.164: +5534999990000 */
+	/** E.164: +5534999990000, ou o de fora do Brasil com o código do país (+13055550123). */
 	telefone: string
 	email: string | null
 	vencimento: string
@@ -69,7 +69,7 @@ export function boletoParaOFykos(b: Boleto): BoletoParaOFykos {
 	return {
 		id: b.id,
 		nome: b.nome,
-		telefone: `+55${b.telefone}`,
+		telefone: telefoneE164(b.telefone),
 		email: b.email,
 		vencimento: b.vencimento,
 		valor: b.valor,

@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation'
 import { AlertTriangle, Check, Loader2, Mail, MessageCircle, Paperclip, Pencil, Phone, RotateCcw, Trash2 } from 'lucide-react'
 import { CabecalhoPagina } from '@/components/admin/cabecalho-pagina'
 import {
-  dataBR, formatarTelefone, linkDoWhatsapp, mensagemDeLembrete, prazoPorExtenso, referenciaDoBoleto, situacaoDoBoleto, type Boleto, type EventoDoBoleto, type StatusBoleto,
+  dataBR, formatarTelefone, linkDoWhatsapp, mensagemDeLembrete, paisDoTelefone, prazoPorExtenso, referenciaDoBoleto, situacaoDoBoleto, telefoneE164, type Boleto, type EventoDoBoleto, type StatusBoleto,
 } from '@/lib/boletos'
 import { BOTAO_NEUTRO, BOTAO_PRIMARIO, CAMPO, dataHora, dinheiro, EtiquetaDaSituacao, ROTULO_DO_EVENTO } from '../boletos-ui'
 import { FormularioBoleto } from '../formulario-boleto'
@@ -151,10 +151,11 @@ export function BoletoDetalhe({ boleto, eventos, hoje }: { boleto: Boleto; event
               <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Dado rotulo="Cliente">{boleto.nome}</Dado>
                 <Dado rotulo="Telefone">
-                  <a href={`tel:+55${boleto.telefone}`} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
+                  <a href={`tel:${telefoneE164(boleto.telefone)}`} className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
                     <Phone className="h-4 w-4 text-foreground-secondary" />
                     {formatarTelefone(boleto.telefone)}
                   </a>
+                  {paisDoTelefone(boleto.telefone) && <span className="block text-sm text-foreground-secondary">{paisDoTelefone(boleto.telefone)}</span>}
                 </Dado>
                 <Dado rotulo="E-mail">
                   {boleto.email ? (

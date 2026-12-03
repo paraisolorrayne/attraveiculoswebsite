@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
 	campoDoTitulo, chaveDeDuplicata, diasAte, formatarTelefone, lerData, lerPlanilha, lerTexto, lerValor, lerVencimentos,
-	linkDoWhatsapp, mensagemDeLembrete, normalizarTelefone, prazoPorExtenso, referenciaDoBoleto, situacaoDoBoleto,
+	linkDoWhatsapp, mensagemDeLembrete, normalizarTelefone, paisDoTelefone, prazoPorExtenso, referenciaDoBoleto, situacaoDoBoleto,
+	telefoneE164,
 } from '@/lib/boletos'
 
 const HOJE = '2026-11-18'
@@ -28,6 +29,60 @@ describe('telefone', () => {
 	it('formata para leitura', () => {
 		expect(formatarTelefone('34999990000')).toBe('(34) 99999-0000')
 		expect(formatarTelefone('3432220000')).toBe('(34) 3222-0000')
+		// De fora do Brasil, no formato internacional, sem cara de DDD.
+		expect(formatarTelefone('+13055550123')).toBe('+1 305 555 0123')
+		expect(formatarTelefone('+447700900123')).toBe('+44 7700 900123')
+	})
+
+	// Números de ficção: 555-01xx nos Estados Unidos, 7700 900xxx no Reino Unido.
+	it('reconhece o número de fora do Brasil do jeito que vier, com ou sem o +', () => {
+		expect(normalizarTelefone('+1 (305) 555-0123')).toEqual({ telefone: '+13055550123' })
+		expect(normalizarTelefone('1 305 555 0123')).toEqual({ telefone: '+13055550123' })
+		expect(normalizarTelefone('001 305 555 0123')).toEqual({ telefone: '+13055550123' })
+		expect(normalizarTelefone('Tel.: +1 305 555 0123')).toEqual({ telefone: '+13055550123' })
+		// Célula numérica: o Excel apaga o + de "+13055550123".
+		expect(normalizarTelefone(13055550123)).toEqual({ telefone: '+13055550123' })
+		expect(normalizarTelefone('+44 7700 900123')).toEqual({ telefone: '+447700900123' })
+		expect(normalizarTelefone('44 7700 900123')).toEqual({ telefone: '+447700900123' })
+		expect(normalizarTelefone('0044 7700 900123')).toEqual({ telefone: '+447700900123' })
+		// O (0) do Reino Unido não faz parte do número.
+		expect(normalizarTelefone('+44 (0) 7700 900123')).toEqual({ telefone: '+447700900123' })
+	})
+
+	it('só é brasileiro o que tem a forma de um número do Brasil', () => {
+		// O DDD 13 existe, mas o celular de Santos começaria com 9: é dos Estados Unidos.
+		expect(normalizarTelefone('13055550123')).toEqual({ telefone: '+13055550123' })
+		// Sem o +, 55 na frente de 11 dígitos é o DDD de Santa Maria.
+		expect(normalizarTelefone('55 99999-0000')).toEqual({ telefone: '55999990000' })
+	})
+
+	it('erro só quando não dá para saber o número', () => {
+		// Sem o código do país, um número dos Estados Unidos não fecha como brasileiro
+		// (o DDD 30 não existe) nem como de outro país: erro, e não um número errado.
+		expect(normalizarTelefone('305 555 0123')).toEqual({ erro: 'telefone inválido' })
+		expect(normalizarTelefone('+1 234')).toEqual({ erro: 'telefone inválido' })
+		expect(normalizarTelefone('+1234567890123456')).toEqual({ erro: 'telefone inválido' })
+		expect(normalizarTelefone('+')).toEqual({ erro: 'sem telefone' })
+	})
+
+	it('com +55 continua brasileiro, guardado sem o 55', () => {
+		expect(normalizarTelefone('+55 (34) 99999-0000')).toEqual({ telefone: '34999990000' })
+		expect(normalizarTelefone('0055 34 3222-0000')).toEqual({ telefone: '3432220000' })
+		// O 55 depois do + é o país, não o DDD de Santa Maria.
+		expect(normalizarTelefone('+55 99999-0000')).toEqual({ erro: 'telefone sem DDD' })
+		// Brasileiro quebrado (11 dígitos sem o 9 do celular) não vira número de fora.
+		expect(normalizarTelefone('+55 34 88888-0000')).toEqual({ erro: 'telefone inválido' })
+	})
+
+	it('diz de que país é o número de fora do Brasil', () => {
+		expect(paisDoTelefone('+13055550123')).toBe('Estados Unidos')
+		expect(paisDoTelefone('34999990000')).toBeNull()
+	})
+
+	it('E.164 de qualquer telefone guardado, para o WhatsApp e o Fykos', () => {
+		expect(telefoneE164('34999990000')).toBe('+5534999990000')
+		expect(telefoneE164('3432220000')).toBe('+553432220000')
+		expect(telefoneE164('+447700900123')).toBe('+447700900123')
 	})
 })
 
@@ -169,6 +224,36 @@ describe('planilha', () => {
 		expect(p.linhas.map(l => l.erros)).toEqual([['telefone sem DDD'], ['sem nome', 'vencimento inválido'], []])
 	})
 
+	it('telefone de fora do Brasil entra do jeito que estiver na planilha', () => {
+		const p = lerPlanilha(
+			[
+				['Nome', 'Vencimento', 'Telefone'],
+				['John', '25/11/2026', '+1 305 555 0123'],
+				// Célula numérica: o Excel apagou o + de "+13055550142".
+				['Anna', '25/11/2026', 13055550142],
+				['Emma', '25/11/2026', '44 7700 900123'],
+			],
+			HOJE,
+		)
+		expect(p.linhas.map(l => [l.telefone, l.erros])).toEqual([
+			['+13055550123', []],
+			['+13055550142', []],
+			['+447700900123', []],
+		])
+	})
+
+	it('sem linha de títulos, reconhece a coluna de telefones de fora do Brasil', () => {
+		const p = lerPlanilha(
+			[
+				['John', '25/11/2026', '+1 305 555 0123'],
+				['Emma', '26/11/2026', 447700900123],
+			],
+			HOJE,
+		)
+		expect(p.erro).toBeNull()
+		expect(p.linhas.map(l => l.telefone)).toEqual(['+13055550123', '+447700900123'])
+	})
+
 	it('diz qual coluna obrigatória faltou', () => {
 		const p = lerPlanilha([['Nome', 'Valor'], ['Maria', '100']], HOJE)
 		expect(p.linhas).toEqual([])
@@ -248,6 +333,10 @@ describe('lembrete', () => {
 
 	it('o link leva o 55 e o texto codificado', () => {
 		expect(linkDoWhatsapp('34999990000', 'Olá, Maria!')).toBe('https://wa.me/5534999990000?text=Ol%C3%A1%2C%20Maria!')
+	})
+
+	it('número de fora do Brasil vai com o código do país dele, sem o 55', () => {
+		expect(linkDoWhatsapp('+447700900123', 'Olá!')).toBe('https://wa.me/447700900123?text=Ol%C3%A1!')
 	})
 })
 
