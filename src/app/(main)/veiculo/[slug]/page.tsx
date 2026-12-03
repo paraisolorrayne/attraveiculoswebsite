@@ -291,12 +291,6 @@ export default async function VehiclePage({ params }: VehiclePageProps) {
 						</p>
 
 						<div className="@container mt-10 border-t border-border pt-10 *:border-border *:py-10 *:not-first:border-t *:first:pt-0">
-							{/* Procedência primeiro (27/11/2026, "destacar a procedência dos
-							    carros"): o que a Attra verifica e o pedido de laudo e histórico
-							    deste carro. Até então vinha depois da descrição, da ficha
-							    técnica e dos opcionais. */}
-							<ProcedenciaDoVeiculo vehicle={vehicle} />
-
 							{/* Engine Audio Player - shows if vehicle has sound configured in admin */}
 							{/* Envolto num div: o espaçamento da coluna (*:py-10) vai no
 							    div, sem mexer no padding da caixa do player. */}
@@ -322,6 +316,12 @@ export default async function VehiclePage({ params }: VehiclePageProps) {
 							    É a única ficha: os cards de VehicleSpecs e o bloco
 							    "Performance" repetiam os mesmos campos. */}
 							<VehicleSpecsFallback vehicle={vehicle} />
+
+							{/* Procedência logo depois da ficha técnica, antes dos opcionais
+							    (pedido de 02/12/2026): o que a Attra verifica e o pedido de
+							    laudo e histórico deste carro. O PR #68 a tinha posto como
+							    primeiro bloco da ficha; antes dele vinha depois dos opcionais. */}
+							<ProcedenciaDoVeiculo vehicle={vehicle} />
 
 							{/* Opcionais: os do molde da AutoConf antes dos do catálogo fixo */}
 							{opcionais.length > 0 && (
