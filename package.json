@@ -19,6 +19,7 @@
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "kysely": "^0.29.4",
+    "libphonenumber-js": "1.13.16",
     "lucide-react": "^0.562.0",
     "next": "^16.2.4",
     "next-auth": "^5.0.0-beta.32",

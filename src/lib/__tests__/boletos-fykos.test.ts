@@ -40,6 +40,10 @@ describe('aviso do painel ao Fykos', () => {
 		})
 	})
 
+	it('telefone de fora do Brasil vai com o código do país dele, sem o 55', () => {
+		expect(boletoParaOFykos({ ...boleto(), telefone: '+447700900123' }).telefone).toBe('+447700900123')
+	})
+
 	it('o corpo assinado é o mesmo que quem recebe confere', () => {
 		const corpo = corpoDoAviso('boleto.cadastrado', 'ev-1', [boletoParaOFykos(boleto())], AGORA)
 		expect(JSON.parse(corpo)).toMatchObject({ evento: 'boleto.cadastrado', id_evento: 'ev-1', enviado_em: '2026-11-18T15:00:00.000Z', boletos: [{ id: ID }] })

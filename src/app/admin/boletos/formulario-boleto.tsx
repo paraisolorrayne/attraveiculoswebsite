@@ -5,11 +5,12 @@
  * com `boleto`, os campos vêm preenchidos e o botão salva a alteração.
  *
  * O erro de cada campo aparece embaixo dele, vindo do servidor, que usa as
- * mesmas regras da planilha (telefone com DDD, data que existe).
+ * mesmas regras da planilha (telefone com DDD, data que existe). O telefone
+ * de fora do Brasil entra do jeito que for digitado, e o país aparece embaixo.
  */
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, X } from 'lucide-react'
-import { formatarTelefone, type Boleto } from '@/lib/boletos'
+import { formatarTelefone, normalizarTelefone, paisDoTelefone, type Boleto } from '@/lib/boletos'
 import { BOTAO_NEUTRO, BOTAO_PRIMARIO, CAMPO } from './boletos-ui'
 
 type Erros = Partial<Record<'nome' | 'telefone' | 'vencimento' | 'valor' | 'email', string>>
@@ -60,6 +61,10 @@ export function FormularioBoleto({ boleto, aoFechar, aoSalvar }: { boleto?: Bole
 
   const rotulo = 'mb-1 block text-sm font-medium text-foreground'
   const aviso = (campo: keyof Erros) => erros[campo] && <span className="mt-1 block text-sm text-red-600 dark:text-red-400">{erros[campo]}</span>
+  // Como o telefone foi entendido, quando é de fora do Brasil. Só a partir de 10
+  // dígitos: no meio da digitação, "47 99999" ainda parece um número da Noruega.
+  const lido = telefone.replace(/\D/g, '').length >= 10 ? normalizarTelefone(telefone) : null
+  const deFora = lido && 'telefone' in lido && lido.telefone.startsWith('+') ? lido.telefone : null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -87,7 +92,11 @@ export function FormularioBoleto({ boleto, aoFechar, aoSalvar }: { boleto?: Bole
           <label>
             <span className={rotulo}>Telefone com DDD</span>
             <input className={CAMPO} value={telefone} onChange={e => setTelefone(e.target.value)} inputMode="tel" placeholder="(34) 99999-0000" autoComplete="off" required />
-            {aviso('telefone')}
+            {aviso('telefone') || (deFora && (
+              <span className="mt-1 block text-sm text-foreground-secondary">
+                Número de fora do Brasil{paisDoTelefone(deFora) ? `: ${paisDoTelefone(deFora)}` : ''}.
+              </span>
+            ))}
           </label>
           <label>
             <span className={rotulo}>Vencimento</span>

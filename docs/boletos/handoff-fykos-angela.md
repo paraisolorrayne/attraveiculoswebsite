@@ -74,7 +74,7 @@ Sem as duas variáveis o painel não envia nada.
 
 - `boletos` traz de 1 a 100 itens. Uma planilha grande vira vários avisos.
 - Cada item é o **estado completo e atual** do boleto. O Fykos pode gravar por `id` (criar se não existe, atualizar se existe) sem olhar o `evento`.
-- `telefone` vem em E.164. `valor`, `email`, `descricao`, `carro`, `placa`, `parcela`, `parcelas`, `pago_em`, `promessa_em` e `comprovante_em` podem ser `null`.
+- `telefone` vem em E.164 e pode ser de fora do Brasil (`+1…`, `+44…`): não assumir +55. `valor`, `email`, `descricao`, `carro`, `placa`, `parcela`, `parcelas`, `pago_em`, `promessa_em` e `comprovante_em` podem ser `null`.
 - `carro` e `placa` dizem a que o boleto se refere. `parcela` e `parcelas` vêm juntos ("parcela 3 de 8") quando a linha da planilha era um plano de parcelas mensais: **cada parcela é um boleto próprio, com `id` próprio**. Um cliente com um carro em 8 parcelas chega como 8 boletos, e o mesmo cliente pode ter dois carros com parcela no mesmo dia.
 - `nome` costuma ser só o primeiro nome, em maiúsculas, como o financeiro escreve.
 - `comprovante_em` preenchido quer dizer que há um comprovante esperando a conferência do financeiro. Se ele voltar a `null` com o boleto ainda aberto, o financeiro não aceitou o comprovante: a Ângela volta a lembrar.
