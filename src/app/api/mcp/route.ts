@@ -1,95 +1,109 @@
 import { NextRequest } from 'next/server'
+import { randomUUID } from 'node:crypto'
+import { db } from '@/lib/db'
+import { getVehicleBySlug } from '@/lib/autoconf-api'
+import { loadListedInventory } from '@/app/api/llm/_inventory'
+import { semanticSearch } from '@/lib/busca-veiculos'
+import { entregarLead } from '@/lib/entrega-de-lead'
+import { checkRateLimit, getClientIP } from '@/lib/rate-limit'
+import { criarFerramentas } from '@/lib/mcp/ferramentas'
+import { tratarRequisicao, type RegistroDeChamada, type TipoDeFerramenta } from '@/lib/mcp/protocolo'
 
 export const dynamic = 'force-dynamic'
 
 /**
- * PROVA DE CONCEITO — não é o servidor final.
+ * Servidor MCP público do estoque da Attra (Streamable HTTP, resposta JSON).
  *
- * Existe para responder uma pergunta só: **um cliente MCP consegue conectar num
- * route handler do Next 16?** Se não conseguir, o servidor vira processo
- * separado no pm2 e a arquitetura do spec muda antes de qualquer ferramenta de
- * verdade ser escrita.
+ * Desenho: docs/superpowers/specs/2026-08-16-mcp-estoque-para-agentes-design.md.
+ * Protocolo em src/lib/mcp/protocolo.ts; ferramentas em src/lib/mcp/ferramentas.ts;
+ * documentação pública em /api/mcp/docs.
  *
- * Deliberadamente SEM SDK. A escolha de biblioteca é decisão da fase seguinte;
- * amarrá-la aqui responderia "a biblioteca X roda?" quando a dúvida é se o
- * ambiente serve MCP. Ver docs/superpowers/plans/2026-08-16-camada-semantica-estoque.md,
- * Task 1.
+ * Sem chave, de propósito: chave mataria o valor de qualquer assistente
+ * conectar. As defesas são o limite de taxa, a validação dos campos e a
+ * repetição que colapsa (ver ferramentas.ts).
  *
- * RESULTADO DA VERIFICAÇÃO — 16/08/2026
- * Contrato JSON-RPC conferido por HTTP: `initialize` e `tools/list` respondem, e
- * método desconhecido devolve -32601. Conexão com cliente MCP real: PENDENTE —
- * é o passo que o curl não substitui, e o que decide a arquitetura.
+ * Substitui a prova de conceito de 16/08 (só `ping`), que provou em 21/11 que
+ * um cliente MCP real (claude.ai) conecta num route handler do Next 16.
  */
 
-interface RequisicaoJsonRpc {
-	jsonrpc?: string
-	id?: string | number | null
-	method?: string
-	params?: Record<string, unknown>
+const ferramentas = criarFerramentas({
+  carregarEstoque: async () => (await loadListedInventory()).vehicles,
+  buscarPorSlug: slug => getVehicleBySlug(slug),
+  buscaSemantica: (pergunta, limite) => semanticSearch(pergunta, limite),
+  entregarLead,
+  agora: () => new Date(),
+})
+
+/**
+ * Limites por conexão (IP + sessão) e um teto por IP.
+ *
+ * O teto por IP não pode ser o limite principal: os assistentes chamam a
+ * partir dos servidores deles, e todo usuário do mesmo assistente chega pelo
+ * mesmo punhado de IPs. 5 pedidos por hora POR IP travaria o canal inteiro.
+ */
+const LIMITES: Record<TipoDeFerramenta, { conexao: { limit: number; windowMs: number }; ip: { limit: number; windowMs: number } }> = {
+  leitura: { conexao: { limit: 60, windowMs: 60_000 }, ip: { limit: 1200, windowMs: 60_000 } },
+  escrita: { conexao: { limit: 5, windowMs: 3_600_000 }, ip: { limit: 200, windowMs: 3_600_000 } },
 }
 
-const VERSAO_DE_PROTOCOLO_PADRAO = '2025-06-18'
+function registrar(r: RegistroDeChamada): void {
+  // Medição, não caminho crítico: falha aqui não pode derrubar a resposta.
+  db.insertInto('mcp_requests')
+    .values({
+      metodo: r.metodo,
+      ferramenta: r.ferramenta,
+      cliente: r.cliente,
+      resultados: r.resultados,
+      sucesso: r.sucesso,
+      erro: r.erro,
+      duracao_ms: r.duracaoMs,
+    })
+    .execute()
+    .catch(err => console.error('[mcp] falha ao gravar mcp_requests:', err instanceof Error ? err.message : err))
+}
 
 export async function POST(request: NextRequest) {
-	let corpo: RequisicaoJsonRpc
-	try {
-		corpo = await request.json()
-	} catch {
-		// -32700: parse error, conforme JSON-RPC 2.0.
-		return Response.json(
-			{ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'JSON inválido' } },
-			{ status: 400 },
-		)
-	}
+  let corpo: unknown
+  try {
+    corpo = await request.json()
+  } catch {
+    // -32700: parse error, conforme JSON-RPC 2.0.
+    return Response.json(
+      { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'JSON inválido' } },
+      { status: 400 },
+    )
+  }
 
-	const id = corpo.id ?? null
+  const ip = getClientIP(request)
+  const sessao = request.headers.get('mcp-session-id')
+  const conexao = `${ip}:${sessao ?? 'sem-sessao'}`
 
-	if (corpo.method === 'initialize') {
-		const versaoPedida = typeof corpo.params?.protocolVersion === 'string'
-			? corpo.params.protocolVersion
-			: VERSAO_DE_PROTOCOLO_PADRAO
+  const resposta = await tratarRequisicao(corpo, sessao, {
+    ferramentas,
+    limitar: tipo =>
+      checkRateLimit(conexao, { ...LIMITES[tipo].conexao, prefix: `mcp-${tipo}` }).success &&
+      checkRateLimit(ip, { ...LIMITES[tipo].ip, prefix: `mcp-${tipo}-ip` }).success,
+    registrar,
+    uuid: () => randomUUID(),
+    agoraMs: () => Date.now(),
+  })
 
-		return Response.json({
-			jsonrpc: '2.0',
-			id,
-			result: {
-				protocolVersion: versaoPedida,
-				capabilities: { tools: {} },
-				serverInfo: { name: 'attra-estoque', version: '0.0.1' },
-			},
-		})
-	}
+  if (resposta.corpo === null) return new Response(null, { status: resposta.status, headers: resposta.cabecalhos })
+  return Response.json(resposta.corpo, { status: resposta.status, headers: resposta.cabecalhos })
+}
 
-	// Notificação do cliente confirmando o handshake. Não leva resposta.
-	if (corpo.method === 'notifications/initialized') {
-		return new Response(null, { status: 202 })
-	}
+/**
+ * O servidor não abre fluxo SSE: toda resposta vai no corpo do POST. Pela
+ * especificação do Streamable HTTP, GET sem SSE responde 405.
+ */
+export async function GET() {
+  return new Response('Use POST (MCP Streamable HTTP). Documentação: /api/mcp/docs', {
+    status: 405,
+    headers: { Allow: 'POST', 'Content-Type': 'text/plain; charset=utf-8' },
+  })
+}
 
-	if (corpo.method === 'tools/list') {
-		return Response.json({
-			jsonrpc: '2.0',
-			id,
-			result: {
-				tools: [{
-					name: 'ping',
-					description: 'Responde pong. Só existe para provar o transporte.',
-					inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-				}],
-			},
-		})
-	}
-
-	if (corpo.method === 'tools/call' && corpo.params?.name === 'ping') {
-		return Response.json({
-			jsonrpc: '2.0',
-			id,
-			result: { content: [{ type: 'text', text: 'pong' }], isError: false },
-		})
-	}
-
-	return Response.json({
-		jsonrpc: '2.0',
-		id,
-		error: { code: -32601, message: `Método não suportado: ${corpo.method ?? '(ausente)'}` },
-	})
+/** Sem estado de sessão no servidor: não há o que encerrar. */
+export async function DELETE() {
+  return new Response(null, { status: 405, headers: { Allow: 'POST' } })
 }

@@ -350,7 +350,10 @@ export function classificarCanal(sessao: SessaoAtribuicao): CanalTrafego {
     : temClickId
 
   // IA vem antes de tudo: mesmo que um dia venha marcada como paga, é o canal que interessa ler.
-  if (grupo === 'ia') return 'assistente_ia'
+  // utm_medium=mcp é a marca que o servidor MCP da Attra põe em todo link que devolve
+  // (src/lib/mcp/ferramentas.ts). A fonte é o nome que o cliente declarou, que pode ser um
+  // assistente que esta tabela ainda não conhece: o medium basta para saber que veio de IA.
+  if (grupo === 'ia' || medium === 'mcp') return 'assistente_ia'
 
   if (pago) {
     if (grupo === 'busca') return 'busca_paga'

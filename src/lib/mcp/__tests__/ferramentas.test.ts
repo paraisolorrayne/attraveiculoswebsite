@@ -1,0 +1,226 @@
+import { describe, it, expect, vi } from 'vitest'
+import type { Vehicle } from '@/types'
+import type { LeadParaEntregar, ResultadoDaEntrega } from '@/lib/entrega-de-lead'
+import {
+  criarFerramentas,
+  marcarLink,
+  slugDoCliente,
+  telefoneValido,
+  ErroDeFerramenta,
+  type ContextoDaChamada,
+  type DependenciasDasFerramentas,
+} from '../ferramentas'
+
+// Dado fictício: nenhum carro, nome ou telefone real.
+function carro(over: Partial<Vehicle>): Vehicle {
+  return {
+    id: '1', slug: 'porsche-macan-gts-2024-1', brand: 'Porsche', model: 'Macan', version: 'GTS',
+    year_manufacture: 2023, year_model: 2024, color: 'Cinza', mileage: 19930, fuel_type: 'Gasolina',
+    transmission: 'Automático', price: 499000, category: 'premium', body_type: 'SUV', doors: 4,
+    location_id: 'x', photos: ['https://img.exemplo/1.jpg'], videos: null, options: ['Teto solar'],
+    description: 'Exemplo', seo_title: null, seo_description: null, status: 'available',
+    is_featured: false, is_new: false, created_at: '', updated_at: '', crm_id: null,
+    horsepower: 440, torque: null, acceleration: null, top_speed: null, engine: '2.9 V6',
+    origin: 'imported', audio_url: null,
+    ...over,
+  } as Vehicle
+}
+
+const ESTOQUE = [
+  carro({}),
+  carro({ id: '2', slug: 'bmw-x6-m-2024-2', brand: 'BMW', model: 'X6', version: 'M Competition', price: 869000, mileage: 16170 }),
+  carro({ id: '3', slug: 'porsche-911-carrera-2012-3', brand: 'Porsche', model: '911', version: 'Carrera S', year_model: 2012, price: 599000, body_type: 'Cupê', mileage: 8380 }),
+  carro({ id: '4', slug: 'ferrari-296-gtb-2023-4', brand: 'Ferrari', model: '296', version: 'GTB', price: 0, body_type: 'Cupê' }),
+]
+
+const ENTREGUE: ResultadoDaEntrega = { entregue: true, email: true, avisa: true, fykos: true, erros: {} }
+const CTX: ContextoDaChamada = { cliente: 'chatgpt', clienteNome: 'chatgpt' }
+
+function montar(over: Partial<DependenciasDasFerramentas> = {}) {
+  const entregarLead = vi.fn<(l: LeadParaEntregar) => Promise<ResultadoDaEntrega>>(async () => ENTREGUE)
+  const deps: DependenciasDasFerramentas = {
+    carregarEstoque: async () => ESTOQUE,
+    buscarPorSlug: async slug => ESTOQUE.find(v => v.slug === slug) ?? null,
+    buscaSemantica: async () => null,
+    entregarLead,
+    // Sexta, 04/12/2026, 10h em Brasília.
+    agora: () => new Date('2026-12-04T13:00:00Z'),
+    ...over,
+  }
+  return { f: criarFerramentas(deps), entregarLead }
+}
+
+describe('utilidades', () => {
+  it('slug do cliente para UTM', () => {
+    expect(slugDoCliente('ChatGPT')).toBe('chatgpt')
+    expect(slugDoCliente('Claude Desktop')).toBe('claude-desktop')
+    expect(slugDoCliente('')).toBe('agente-ia')
+    expect(slugDoCliente(null)).toBe('agente-ia')
+  })
+
+  it('marca só link do próprio site', () => {
+    const u = new URL(marcarLink('https://attraveiculos.com.br/veiculo/x', 'muse', 'buscar_veiculos'))
+    expect(u.searchParams.get('utm_source')).toBe('muse')
+    expect(u.searchParams.get('utm_medium')).toBe('mcp')
+    expect(marcarLink('https://maps.google.com/?cid=1', 'muse', 'x')).toBe('https://maps.google.com/?cid=1')
+  })
+
+  it('telefone: aceita com e sem 55, recusa lixo', () => {
+    expect(telefoneValido('(34) 99999-0001')).toBe('34999990001')
+    expect(telefoneValido('+55 34 99999-0001')).toBe('34999990001')
+    expect(telefoneValido('3432100001')).toBe('3432100001')
+    expect(telefoneValido('34 89999-0001')).toBeNull() // celular sem o 9
+    expect(telefoneValido('00 99999-0001')).toBeNull()
+    expect(telefoneValido('34 99999-9999')).toBeNull()
+    expect(telefoneValido('123')).toBeNull()
+  })
+})
+
+describe('buscar_veiculos', () => {
+  it('devolve poucos, com link marcado e preço', async () => {
+    const { f } = montar()
+    const r = await f.buscar_veiculos({ pergunta: 'porsche' }, CTX)
+    const veiculos = r.dados.veiculos as Array<Record<string, unknown>>
+    expect(veiculos.map(v => v.slug)).toEqual(expect.arrayContaining(['porsche-macan-gts-2024-1', 'porsche-911-carrera-2012-3']))
+    expect(veiculos.every(v => String(v.url).includes('utm_medium=mcp'))).toBe(true)
+    expect(r.resultados).toBe(veiculos.length)
+  })
+
+  it('filtro de preço tira o carro sem preço publicado', async () => {
+    const { f } = montar()
+    const r = await f.buscar_veiculos({ pergunta: 'cupê', preco_max: 700000 }, CTX)
+    const slugs = (r.dados.veiculos as Array<{ slug: string }>).map(v => v.slug)
+    expect(slugs).toContain('porsche-911-carrera-2012-3')
+    expect(slugs).not.toContain('ferrari-296-gtb-2023-4')
+  })
+
+  it('pergunta que não casa termo nenhum ainda responde pelos filtros', async () => {
+    const { f } = montar()
+    const r = await f.buscar_veiculos({ pergunta: 'algo até 550 mil', preco_max: 550000 }, CTX)
+    expect((r.dados.veiculos as Array<{ slug: string }>).map(v => v.slug)).toEqual(['porsche-macan-gts-2024-1'])
+  })
+
+  it('sem resultado: diz o tamanho do estoque e o catálogo, nunca "não há carros"', async () => {
+    const { f } = montar()
+    const r = await f.buscar_veiculos({ pergunta: 'trator agrícola' }, CTX)
+    expect(r.resultados).toBe(0)
+    expect(r.texto).toContain('4 veículos à venda')
+    expect(r.dados.estoque_total).toBe(4)
+  })
+
+  it('estoque fora do ar é erro explícito', async () => {
+    const { f } = montar({ carregarEstoque: async () => [] })
+    await expect(f.buscar_veiculos({ pergunta: 'porsche' }, CTX)).rejects.toBeInstanceOf(ErroDeFerramenta)
+  })
+
+  it('marca casa nos dois sentidos', async () => {
+    const { f } = montar()
+    const r = await f.buscar_veiculos({ pergunta: 'suv', marca: 'bmw' }, CTX)
+    expect((r.dados.veiculos as Array<{ slug: string }>).map(v => v.slug)).toEqual(['bmw-x6-m-2024-2'])
+  })
+})
+
+describe('detalhar_veiculo', () => {
+  it('carro vendido é dito como vendido', async () => {
+    const vendido = carro({ slug: 'vendido-1', status: 'sold' })
+    const { f } = montar({ buscarPorSlug: async () => vendido })
+    const r = await f.detalhar_veiculo({ slug: 'vendido-1' }, CTX)
+    expect(r.dados.disponibilidade).toBe('vendido')
+    expect(r.texto).toContain('VENDIDO')
+  })
+
+  it('slug inexistente é erro', async () => {
+    const { f } = montar()
+    await expect(f.detalhar_veiculo({ slug: 'nao-existe' }, CTX)).rejects.toThrow('Não há veículo')
+  })
+
+  it('preço zero vira "sob consulta" e preco_brl null', async () => {
+    const { f } = montar()
+    const r = await f.detalhar_veiculo({ slug: 'ferrari-296-gtb-2023-4' }, CTX)
+    expect(r.dados.preco_brl).toBeNull()
+    expect(r.dados.preco_texto).toBe('sob consulta')
+  })
+})
+
+describe('criterios_da_attra', () => {
+  it('traz reprovações e páginas marcadas', async () => {
+    const { f } = montar()
+    const r = await f.criterios_da_attra({}, CTX)
+    expect((r.dados.reprova as Array<{ titulo: string }>).map(x => x.titulo)).toContain('Veículo de leilão')
+    expect(String((r.dados.paginas as Record<string, string>).criterios)).toContain('utm_medium=mcp')
+  })
+})
+
+describe('registrar_interesse', () => {
+  const base = { nome: 'Pessoa Teste', telefone: '34 99999-0001', procurando: 'SUV para família' }
+
+  it('entrega com origem de IA e prazo só quando informado', async () => {
+    const { f, entregarLead } = montar()
+    const r = await f.registrar_interesse({ ...base, veiculo_slug: 'porsche-macan-gts-2024-1', prazo_de_compra: 'ate_3_meses' }, CTX)
+    expect(r.dados.status).toBe('registrado')
+    const lead = entregarLead.mock.calls[0][0]
+    expect(lead.telefone).toBe('34999990001')
+    expect(lead.paginaDeOrigem).toBe('mcp')
+    expect(lead.rotuloDeOrigem).toBe('Assistente de IA (chatgpt)')
+    expect(lead.traffic).toEqual({ utmSource: 'chatgpt', utmMedium: 'mcp', utmCampaign: 'registrar_interesse' })
+    expect(lead.mensagem).toContain('Prazo de compra: até 3 meses')
+    expect(lead.marca).toBe('Porsche')
+  })
+
+  it('sem prazo informado, a mensagem não inventa prazo', async () => {
+    const { f, entregarLead } = montar()
+    await f.registrar_interesse(base, CTX)
+    expect(entregarLead.mock.calls[0][0].mensagem).not.toContain('Prazo')
+  })
+
+  it('repetição em 30 min não reenvia', async () => {
+    const { f, entregarLead } = montar()
+    await f.registrar_interesse(base, CTX)
+    const r = await f.registrar_interesse(base, CTX)
+    expect(r.dados.status).toBe('ja_registrado')
+    expect(entregarLead).toHaveBeenCalledTimes(1)
+  })
+
+  it('nenhum canal recebeu: erro com o WhatsApp da loja, e não marca como enviado', async () => {
+    const falhou: ResultadoDaEntrega = { entregue: false, email: false, avisa: false, fykos: false, erros: {} }
+    const entregarLead = vi.fn(async () => falhou)
+    const { f } = montar({ entregarLead })
+    await expect(f.registrar_interesse(base, CTX)).rejects.toThrow('WhatsApp')
+    await expect(f.registrar_interesse(base, CTX)).rejects.toThrow('WhatsApp')
+    expect(entregarLead).toHaveBeenCalledTimes(2)
+  })
+
+  it('valida telefone, prazo e carro vendido', async () => {
+    const { f } = montar({ buscarPorSlug: async () => carro({ status: 'sold' }) })
+    await expect(f.registrar_interesse({ ...base, telefone: '123' }, CTX)).rejects.toThrow('Telefone inválido')
+    await expect(f.registrar_interesse({ ...base, prazo_de_compra: 'logo' }, CTX)).rejects.toThrow('aceita só')
+    await expect(f.registrar_interesse({ ...base, veiculo_slug: 'x' }, CTX)).rejects.toThrow('já foi vendido')
+  })
+})
+
+describe('pedir_visita', () => {
+  const base = { nome: 'Pessoa Teste', telefone: '34 99999-0001' }
+
+  it('é pedido, nunca confirmação', async () => {
+    const { f, entregarLead } = montar()
+    const r = await f.pedir_visita({ ...base, data_desejada: '2026-12-05', periodo: 'manha' }, CTX)
+    expect(r.dados.confirmado).toBe(false)
+    expect(r.texto).toContain('não um agendamento confirmado')
+    expect(entregarLead.mock.calls[0][0].mensagem).toContain('Ainda NÃO confirmado')
+    expect(entregarLead.mock.calls[0][0].mensagem).toContain('05/12/2026 (manhã)')
+  })
+
+  it('recusa data passada, domingo e mais de 60 dias', async () => {
+    const { f } = montar()
+    await expect(f.pedir_visita({ ...base, data_desejada: '2026-12-03' }, CTX)).rejects.toThrow('já passou')
+    await expect(f.pedir_visita({ ...base, data_desejada: '2026-12-06' }, CTX)).rejects.toThrow('não abre')
+    await expect(f.pedir_visita({ ...base, data_desejada: '2027-03-01' }, CTX)).rejects.toThrow('60 dias')
+    await expect(f.pedir_visita({ ...base, data_desejada: '05/12/2026' }, CTX)).rejects.toThrow('AAAA-MM-DD')
+  })
+
+  it('hoje vale', async () => {
+    const { f } = montar()
+    const r = await f.pedir_visita({ ...base, data_desejada: '2026-12-04' }, CTX)
+    expect(r.dados.status).toBe('pedido_enviado')
+  })
+})

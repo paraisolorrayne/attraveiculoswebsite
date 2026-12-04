@@ -1,0 +1,55 @@
+/**
+ * O que a Attra REPROVA e o que confere antes de aceitar um veículo.
+ *
+ * Fonte única da página /criterios-de-selecao e da ferramenta
+ * `criterios_da_attra` do servidor MCP. Saiu da página em 04/12/2026: um
+ * assistente de IA que responde sobre procedência precisa repetir o mesmo
+ * texto que a página publica, e não uma cópia que um dia diverge.
+ *
+ * Frase nova aqui é critério real informado pela Attra, nunca texto de efeito.
+ */
+
+export const REPROVA_DA_ATTRA = [
+  {
+    titulo: 'Veículo de leilão',
+    porque:
+      'Carro de leilão chega sem histórico confiável de uso e, com frequência, com dano estrutural reparado sem registro. A Attra não aceita, independentemente do estado aparente ou do preço.',
+  },
+  {
+    titulo: 'Histórico com qualquer caráter suspeito',
+    porque:
+      'Documentação inconsistente, lacuna no histórico de proprietários, divergência entre o que o vendedor conta e o que os registros mostram. Na dúvida, o carro não entra: a dúvida não se resolve depois da venda.',
+  },
+  {
+    titulo: 'Motor com remap ou preparação (stage)',
+    porque:
+      'Alteração eletrônica de potência muda a solicitação de motor, câmbio e embreagem sem que isso apareça na quilometragem. Anula garantia de fábrica e transfere ao comprador um desgaste que ele não tem como medir.',
+  },
+  {
+    titulo: 'Repintura total',
+    porque:
+      'Pintura integral refeita esconde o histórico de reparo do veículo. Não há como distinguir retoque estético de correção de dano estrutural. Repintura de peça isolada é avaliada caso a caso; a total, não.',
+  },
+] as const
+
+/** O que é conferido nos carros que passam pelo primeiro corte. */
+export const VERIFICACAO_DA_ATTRA = [
+  {
+    titulo: 'Documentação: o primeiro filtro',
+    itens: [
+      'Conferência física e legal: chassi e motor contra os registros',
+      'Gravame, débitos, multas e restrições',
+      'Histórico de proprietários e coerência entre eles',
+      'Registro de sinistro',
+    ],
+  },
+  {
+    titulo: 'Mecânica e funilaria íntegras',
+    itens: [
+      'Motor, câmbio e transmissão: fluidos, vazamentos e ruído anormal',
+      'Freios, suspensão e direção',
+      'Estrutura e pintura: originalidade dos painéis e sinais de reparo',
+      'Eletrônica: módulos, sistemas de assistência e diagnóstico',
+    ],
+  },
+] as const

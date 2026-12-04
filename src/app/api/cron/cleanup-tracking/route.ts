@@ -173,12 +173,24 @@ export async function GET(request: NextRequest) {
     const totalDeleted = rows.reduce((sum, r) => sum + Number(r.rows_deleted || 0), 0)
     console.log(`[CleanupTracking API] Done: ${totalDeleted} rows deleted`, rows)
 
+    // mcp_requests (chamadas ao servidor MCP) tem retenção FIXA de 180 dias,
+    // independente do `days` da chamada: é a série que mede se o canal de IA
+    // cresce, e precisa de meses para dizer algo. Falha aqui não desfaz o resto.
+    let mcpApagadas: number | null = null
+    try {
+      const r = await sql`DELETE FROM mcp_requests WHERE criado_em < now() - interval '180 days'`.execute(db)
+      mcpApagadas = Number(r.numAffectedRows ?? 0)
+    } catch (err) {
+      console.error('[CleanupTracking API] mcp_requests:', err instanceof Error ? err.message : err)
+    }
+
     return NextResponse.json({
       message: 'Cleanup completed successfully',
       retention_days: retentionDays,
       resumo,
       total_rows_deleted: totalDeleted,
       by_table: rows,
+      mcp_requests_deleted: mcpApagadas,
     })
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error)

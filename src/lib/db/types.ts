@@ -291,6 +291,19 @@ export interface VehicleSemanticLabelsTable {
   atualizado_em: Generated<Timestamp>
 }
 
+/** Chamadas ao servidor MCP público. Sem dado pessoal (ver a migration 20261204). */
+export interface McpRequestsTable {
+  id: Generated<string>
+  criado_em: Generated<Timestamp>
+  metodo: string
+  ferramenta: string | null
+  cliente: string
+  resultados: number | null
+  sucesso: boolean
+  erro: string | null
+  duracao_ms: number | null
+}
+
 // ─────────────────────────── BLOG / NEWS ───────────────────────────
 
 export interface DualBlogPostsTable {
@@ -744,6 +757,7 @@ export interface Database {
   vehicle_hero_asset: VehicleHeroAssetTable
   vehicle_embeddings: VehicleEmbeddingsTable
   vehicle_semantic_labels: VehicleSemanticLabelsTable
+  mcp_requests: McpRequestsTable
   dual_blog_posts: DualBlogPostsTable
   blog_ai_generations: BlogAiGenerationsTable
   news_cycles: NewsCyclesTable
@@ -788,7 +802,7 @@ export const TABELAS_DO_CODIGO = [
   'visitor_fingerprints', 'visitor_sessions', 'visitor_page_views', 'visitor_profiles',
   'identity_events', 'conversion_events', 'ip_geolocation_cache', 'site_settings',
   'vehicle_section_content', 'vehicle_sounds', 'vehicle_hero_asset', 'vehicle_embeddings',
-  'vehicle_semantic_labels',
+  'vehicle_semantic_labels', 'mcp_requests',
   'dual_blog_posts', 'blog_ai_generations', 'news_cycles', 'news_categories',
   'news_sources', 'news_articles', 'marketing_strategies', 'marketing_tasks',
   'task_assignments', 'task_comments', 'task_status_history', 'marketing_campaigns',

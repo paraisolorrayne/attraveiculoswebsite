@@ -1,7 +1,17 @@
 # Integração com agentes de IA: Muse (Meta), ChatGPT/Dots (OpenAI) e Grok (xAI)
 
 **Data:** 04/12/2026
-**Status:** plano recebido e estudado. Nada foi implementado nem cadastrado.
+**Status (04/12, depois da ordem "pode implementar tudo de ponta a ponta"):**
+Fases 1, 2 e 4 implementadas; pacotes de submissão da Fase 3 e da Fase 4 prontos em
+`docs/agentes-ia/`. Nada cadastrado nem submetido. Grok (Fase 5) não construído.
+Como colocar no ar: `docs/agentes-ia/README.md`.
+
+Decisões tomadas na implementação (a Lorrayne pode reverter):
+- `agendar_visita` virou `pedir_visita`: pedido com data desejada, nunca confirmado pelo conector.
+- `falar_com_vendedor` virou `registrar_interesse` (nome do spec de 16/08, com `prazo_de_compra`).
+- `buscar_veiculos` aceita pergunta e filtros. Sem índice semântico, cai na busca léxica sobre o estoque
+  vivo (como o `/api/vehicles/search` já fazia) em vez de erro: o léxico é a fonte de verdade.
+- Limite de taxa por conexão (IP + sessão) com teto por IP, porque os assistentes chamam de poucos IPs.
 
 Este arquivo tem duas partes:
 
