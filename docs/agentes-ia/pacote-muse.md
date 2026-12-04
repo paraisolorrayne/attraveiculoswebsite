@@ -85,7 +85,7 @@ Já está no repositório em `public/.well-known/poppy.json` e entra no ar com o
 | `registrar_interesse` | Write (dado pessoal) | **a cada uso**, mostrando nome e telefone |
 | `pedir_visita` | Write (dado pessoal) | **a cada uso**, mostrando nome, telefone e data |
 
-- **Duplicidade (4.5):** o mesmo pedido (telefone + ferramenta + carro, e a data no caso da visita) em 30
+- **Duplicidade (4.5):** o mesmo pedido (telefone + ferramenta + carro + texto do pedido, e a data no caso da visita) em 30
   minutos não é reenviado. A resposta traz `ja_registrado` ou `pedido_ja_enviado`.
 - **Estados devolvidos:**
   - `registrado`;

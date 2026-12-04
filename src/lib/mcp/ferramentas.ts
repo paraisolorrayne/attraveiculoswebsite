@@ -19,7 +19,7 @@
  */
 
 import type { Vehicle } from '@/types'
-import { rankearVeiculos, normalize, type SemanticHit } from '@/lib/busca-veiculos'
+import { BRAND_ALIASES, rankearVeiculos, normalize, type SemanticHit } from '@/lib/busca-veiculos'
 import { REPROVA_DA_ATTRA, VERIFICACAO_DA_ATTRA } from '@/lib/criterios-attra'
 import { VERIFICACOES_DA_ATTRA } from '@/lib/procedencia-attra'
 import type { LeadParaEntregar, ResultadoDaEntrega } from '@/lib/entrega-de-lead'
@@ -57,9 +57,12 @@ export interface ContextoDaChamada {
 
 /** Erro que o assistente deve ler e repassar: vira `isError: true` no protocolo. */
 export class ErroDeFerramenta extends Error {
-  constructor(mensagem: string) {
+  /** Categoria sem dado nenhum do pedido: é o que vai para `mcp_requests`. */
+  readonly codigo: string
+  constructor(mensagem: string, codigo = 'erro_de_uso') {
     super(mensagem)
     this.name = 'ErroDeFerramenta'
+    this.codigo = codigo
   }
 }
 
@@ -77,6 +80,27 @@ export interface ResultadoDeFerramenta {
 // ---------------------------------------------------------------------------
 
 const CATALOGO = `${SITE_URL}/veiculos`
+
+/** Marca/carroceria comparável: sem acento, sem espaço nem separador, apelidos resolvidos. */
+function chaveDeMarca(t: string): string {
+  const n = normalize(t).replace(/\s+/g, '')
+  return BRAND_ALIASES[n] ?? n
+}
+
+/** Como a pessoa escreve × como o estoque grava ("Sedã", "Cupê", "Picape", "Conversível"). */
+const SINONIMOS_DE_CARROCERIA: Record<string, string[]> = {
+  sedan: ['seda', 'sedan'], seda: ['seda', 'sedan'],
+  coupe: ['cupe', 'coupe'], cupe: ['cupe', 'coupe'],
+  pickup: ['picape', 'pickup'], picape: ['picape', 'pickup'], caminhonete: ['picape', 'pickup'],
+  conversivel: ['conversivel', 'cabriolet', 'cabrio', 'roadster'], cabriolet: ['conversivel', 'cabriolet', 'cabrio', 'roadster'],
+  cabrio: ['conversivel', 'cabriolet', 'cabrio', 'roadster'], roadster: ['roadster', 'conversivel', 'cabriolet'],
+  suv: ['suv'], hatch: ['hatch'], perua: ['perua', 'wagon', 'avant', 'touring'], wagon: ['perua', 'wagon', 'avant', 'touring'],
+}
+
+function variantesDeCarroceria(t: string): string[] {
+  const n = chaveDeMarca(t)
+  return SINONIMOS_DE_CARROCERIA[n] ?? [n]
+}
 const LIMITE_PADRAO = 5
 const LIMITE_MAXIMO = 10
 
@@ -135,15 +159,27 @@ function nomeDoVeiculo(v: Vehicle): string {
  * Telefone brasileiro plausível, devolvido só com dígitos e DDD (sem o 55).
  * null quando não é plausível. Não prova que o número existe: impede lixo óbvio.
  */
+const DDDS = new Set([
+  11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 24, 27, 28, 31, 32, 33, 34, 35, 37, 38,
+  41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 53, 54, 55, 61, 62, 63, 64, 65, 66, 67, 68, 69,
+  71, 73, 74, 75, 77, 79, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 92, 93, 94, 95, 96, 97, 98, 99,
+])
+
 export function telefoneValido(entrada: string): string | null {
   let d = (entrada || '').replace(/\D/g, '')
   if (d.startsWith('55') && (d.length === 12 || d.length === 13)) d = d.slice(2)
+  // "034 99999-0000": o zero de tronco da discagem interurbana.
+  else if (d.startsWith('0') && (d.length === 11 || d.length === 12)) d = d.slice(1)
   if (d.length !== 10 && d.length !== 11) return null
-  const ddd = Number(d.slice(0, 2))
-  if (ddd < 11 || ddd > 99) return null
+  if (!DDDS.has(Number(d.slice(0, 2)))) return null
   if (d.length === 11 && d[2] !== '9') return null
   if (/^(\d)\1+$/.test(d.slice(2))) return null
   return d
+}
+
+/** Tira chave vazia: o aviso por e-mail/WhatsApp imprime tudo que vier, inclusive "null". */
+function semNulos(o: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ''))
 }
 
 function emailValido(e: string): boolean {
@@ -155,12 +191,23 @@ function hojeNaLoja(agora: Date): string {
   return agora.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' })
 }
 
+/** "HH:MM" agora no fuso da loja. */
+function horaNaLoja(agora: Date): string {
+  return agora.toLocaleTimeString('sv-SE', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hour12: false })
+}
+
 const DIAS_EM_INGLES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
-/** A loja abre neste dia da semana? Lê OPENING_HOURS, a fonte única do horário. */
-function lojaAbreNoDia(dataIso: string): boolean {
+/** Horário da loja no dia (OPENING_HOURS, a fonte única). null = não abre. */
+function horarioDoDia(dataIso: string): { opens: string; closes: string } | null {
   const dia = DIAS_EM_INGLES[new Date(`${dataIso}T12:00:00Z`).getUTCDay()]
-  return OPENING_HOURS.some(h => (h.days as readonly string[]).includes(dia))
+  return OPENING_HOURS.find(h => (h.days as readonly string[]).includes(dia)) ?? null
+}
+
+/** Data de calendário que existe: o V8 transforma 31/02 em 03/03 sem reclamar. */
+function dataExiste(dataIso: string): boolean {
+  const d = new Date(`${dataIso}T12:00:00Z`)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dataIso
 }
 
 function lerTexto(args: Record<string, unknown>, campo: string, { obrigatorio = false, min = 0, max = 2000 } = {}): string | undefined {
@@ -233,7 +280,14 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
 
   async function veiculoDoEstoque(slug: string): Promise<Vehicle> {
     const v = await deps.buscarPorSlug(slug)
-    if (!v) throw new ErroDeFerramenta(`Não há veículo com o slug "${slug}" no estoque da Attra. Use buscar_veiculos para achar o slug certo.`)
+    // A AutoConf tira o carro vendido do estoque: "não encontrado" cobre os dois casos.
+    if (!v) {
+      throw new ErroDeFerramenta(
+        `Esse veículo não está no estoque atual da Attra: pode ter sido vendido, ou o slug "${slug}" está errado. ` +
+        'Não o ofereça como disponível; use buscar_veiculos para ver o que há.',
+        'veiculo_nao_encontrado',
+      )
+    }
     return v
   }
 
@@ -249,7 +303,7 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
 
     const estoque = await deps.carregarEstoque()
     if (estoque.length === 0) {
-      throw new ErroDeFerramenta(`O estoque da Attra não respondeu agora. Consulte ${CATALOGO} ou tente de novo em alguns minutos.`)
+      throw new ErroDeFerramenta(`O estoque da Attra não respondeu agora. Consulte ${CATALOGO} ou tente de novo em alguns minutos.`, 'estoque_indisponivel')
     }
 
     const consulta = [pergunta, marca, carroceria].filter(Boolean).join(' ')
@@ -257,17 +311,17 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
     const ranqueados = rankearVeiculos(estoque, consulta, semantica).map(s => s.vehicle)
 
     const temFiltro = [marca, carroceria, precoMin, precoMax, anoMin, kmMax].some(v => v !== undefined)
-    // Pergunta que não casou nada, mas com filtros: os filtros sozinhos ainda
-    // respondem ("até 300 mil" não casa termo nenhum da ficha).
-    const base = ranqueados.length > 0 ? ranqueados : temFiltro ? estoque : []
 
-    const marcaN = marca ? normalize(marca) : null
-    const carroceriaN = carroceria ? normalize(carroceria) : null
-    const filtrados = base.filter(v => {
+    const marcaN = marca ? chaveDeMarca(marca) : null
+    const carroceriasAceitas = carroceria ? variantesDeCarroceria(carroceria) : null
+    const atende = (v: Vehicle) => {
       // Nos dois sentidos: "mercedes" casa "Mercedes-Benz" e vice-versa.
-      const marcaDoCarro = normalize(v.brand || '')
+      const marcaDoCarro = chaveDeMarca(v.brand || '')
       if (marcaN && !(marcaDoCarro && (marcaDoCarro.includes(marcaN) || marcaN.includes(marcaDoCarro)))) return false
-      if (carroceriaN && ![v.body_type, v.category].some(c => normalize(c || '').includes(carroceriaN))) return false
+      if (carroceriasAceitas && ![v.body_type, v.category].some(c => {
+        const n = chaveDeMarca(c || '')
+        return n !== '' && carroceriasAceitas.some(a => n.includes(a))
+      })) return false
       // Preço zero = não publicado. Com filtro de preço, não dá para afirmar
       // que o carro cabe na faixa, então ele sai.
       if ((precoMin !== undefined || precoMax !== undefined) && !(v.price > 0)) return false
@@ -276,7 +330,14 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
       if (anoMin !== undefined && (v.year_model || 0) < anoMin) return false
       if (kmMax !== undefined && v.mileage > kmMax) return false
       return true
-    })
+    }
+
+    // Os filtros valem sobre o que casou com a pergunta. Se nada que casou
+    // passa nos filtros, eles respondem sozinhos sobre o estoque inteiro:
+    // "algo até 300 mil" casa "300" na versão de um carro de 350 mil, e o
+    // resultado não pode ser "nenhum veículo" com carros abaixo de 300 mil à venda.
+    const casaramEAtendem = ranqueados.filter(atende)
+    const filtrados = casaramEAtendem.length > 0 || !temFiltro ? casaramEAtendem : estoque.filter(atende)
 
     const veiculos = filtrados.slice(0, limite).map(v => resumoDoVeiculo(v, ctx, 'buscar_veiculos'))
     const catalogo = marcarLink(CATALOGO, ctx.cliente, 'buscar_veiculos')
@@ -359,9 +420,9 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
     const nome = lerTexto(args, 'nome', { obrigatorio: true, min: 3, max: 120 })!
     const telefoneBruto = lerTexto(args, 'telefone', { obrigatorio: true, max: 30 })!
     const telefone = telefoneValido(telefoneBruto)
-    if (!telefone) throw new ErroDeFerramenta('Telefone inválido. Peça o WhatsApp com DDD (ex.: 34 99999-0000).')
+    if (!telefone) throw new ErroDeFerramenta('Telefone inválido. Peça o WhatsApp com DDD (ex.: 34 99999-0000).', 'telefone_invalido')
     const email = lerTexto(args, 'email', { max: 160 })
-    if (email && !emailValido(email)) throw new ErroDeFerramenta('E-mail inválido. Ele é opcional: pode omitir.')
+    if (email && !emailValido(email)) throw new ErroDeFerramenta('E-mail inválido. Ele é opcional: pode omitir.', 'email_invalido')
     return { nome, telefone, email }
   }
 
@@ -379,13 +440,22 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
     lead: LeadParaEntregar,
   ): Promise<{ jaRegistrado: boolean }> {
     if (jaEnviado(chave)) return { jaRegistrado: true }
-    const r = await deps.entregarLead(lead)
+    // Reserva a chave ANTES do envio: duas chamadas simultâneas não duplicam o card.
+    enviados.set(chave, deps.agora().getTime())
+    let r: ResultadoDaEntrega
+    try {
+      r = await deps.entregarLead(lead)
+    } catch (e) {
+      enviados.delete(chave)
+      throw e
+    }
     if (!r.entregue) {
+      enviados.delete(chave)
       throw new ErroDeFerramenta(
         `Não foi possível registrar agora. Peça para a pessoa falar direto com a Attra no WhatsApp ${CELLPHONE_DISPLAY}.`,
+        'entrega_falhou',
       )
     }
-    enviados.set(chave, deps.agora().getTime())
     return { jaRegistrado: false }
   }
 
@@ -412,7 +482,7 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
       prazo ? `Prazo de compra: ${ROTULO_DO_PRAZO[prazo]}` : null,
     ].filter(Boolean)
 
-    const { jaRegistrado } = await entregar(`interesse:${telefone}:${v?.slug ?? '-'}`, {
+    const { jaRegistrado } = await entregar(`interesse:${telefone}:${v?.slug ?? '-'}:${normalize(procurando).slice(0, 120)}`, {
       tipo: v ? 'vehicle_inquiry' : 'car_search_request',
       nome,
       telefone,
@@ -420,7 +490,7 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
       assunto: `Interesse via assistente de IA (${ctx.clienteNome || ctx.cliente})`,
       mensagem: linhas.join('\n'),
       paginaDeOrigem: 'mcp',
-      metadata: { canal: 'mcp', cliente: ctx.cliente, ferramenta: 'registrar_interesse', prazo_de_compra: prazo ?? null, veiculo_slug: v?.slug ?? null },
+      metadata: semNulos({ canal: 'mcp', cliente: ctx.cliente, ferramenta: 'registrar_interesse', prazo_de_compra: prazo, veiculo_slug: v?.slug }),
       ...camposDoVeiculo(v),
       traffic: { utmSource: ctx.cliente, utmMedium: 'mcp', utmCampaign: 'registrar_interesse' },
       rotuloDeOrigem: origem(ctx),
@@ -443,16 +513,23 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
   async function pedirVisita(args: Record<string, unknown>, ctx: ContextoDaChamada): Promise<ResultadoDeFerramenta> {
     const { nome, telefone, email } = lerContato(args)
     const data = lerTexto(args, 'data_desejada', { obrigatorio: true, max: 10 })!
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || Number.isNaN(Date.parse(`${data}T12:00:00Z`))) {
-      throw new ErroDeFerramenta('data_desejada deve estar no formato AAAA-MM-DD.')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !dataExiste(data)) {
+      throw new ErroDeFerramenta('data_desejada deve ser uma data válida no formato AAAA-MM-DD.', 'data_invalida')
     }
     const hoje = hojeNaLoja(deps.agora())
-    if (data < hoje) throw new ErroDeFerramenta('A data desejada já passou. Peça outra data à pessoa.')
+    if (data < hoje) throw new ErroDeFerramenta('A data desejada já passou. Peça outra data à pessoa.', 'data_passada')
     const limite = new Date(`${hoje}T12:00:00Z`)
     limite.setUTCDate(limite.getUTCDate() + 60)
-    if (data > limite.toISOString().slice(0, 10)) throw new ErroDeFerramenta('Aceitamos pedidos de visita para os próximos 60 dias.')
-    if (!lojaAbreNoDia(data)) throw new ErroDeFerramenta(`A loja não abre nesse dia. Horário: ${HORARIO_RESUMIDO}.`)
+    if (data > limite.toISOString().slice(0, 10)) throw new ErroDeFerramenta('Aceitamos pedidos de visita para os próximos 60 dias.', 'data_distante')
+    const horario = horarioDoDia(data)
+    if (!horario) throw new ErroDeFerramenta(`A loja não abre nesse dia. Horário: ${HORARIO_RESUMIDO}.`, 'loja_fechada')
+    if (data === hoje && horaNaLoja(deps.agora()) >= horario.closes) {
+      throw new ErroDeFerramenta(`A loja já fechou hoje. Horário: ${HORARIO_RESUMIDO}.`, 'loja_fechada')
+    }
     const periodo = lerOpcao(args, 'periodo', PERIODOS_DE_VISITA)
+    if (periodo === 'tarde' && horario.closes <= '12:30') {
+      throw new ErroDeFerramenta(`Nesse dia a loja fecha às ${horario.closes.replace(':', 'h')}: só dá de manhã.`, 'loja_fechada')
+    }
     const observacao = lerTexto(args, 'observacao', { max: 500 })
     const v = await veiculoParaLead(lerTexto(args, 'veiculo_slug', { max: 200 }))
 
@@ -472,7 +549,7 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
       assunto: `Pedido de visita via assistente de IA (${ctx.clienteNome || ctx.cliente})`,
       mensagem: linhas.join('\n'),
       paginaDeOrigem: 'mcp',
-      metadata: { canal: 'mcp', cliente: ctx.cliente, ferramenta: 'pedir_visita', data_desejada: data, periodo: periodo ?? null, veiculo_slug: v?.slug ?? null },
+      metadata: semNulos({ canal: 'mcp', cliente: ctx.cliente, ferramenta: 'pedir_visita', data_desejada: data, periodo, veiculo_slug: v?.slug }),
       ...camposDoVeiculo(v),
       traffic: { utmSource: ctx.cliente, utmMedium: 'mcp', utmCampaign: 'pedir_visita' },
       rotuloDeOrigem: origem(ctx),

@@ -25,7 +25,7 @@ const EFEITOS: Record<string, string> = {
 
 const SAIDAS: Record<string, string> = {
   buscar_veiculos: '`veiculos[]` (slug, nome, ano, km, preco_brl ou null, preco_texto, disponibilidade, url), `total_que_atende`, `estoque_total`, `catalogo`.',
-  detalhar_veiculo: 'Ficha do veículo: os campos da busca e mais motor, potência, opcionais, descrição e até 10 fotos.',
+  detalhar_veiculo: 'Ficha do veículo: os campos da busca e mais motor, potência, opcionais, descrição e até 10 fotos. Carro vendido sai do estoque: a ficha responde `isError` "não está no estoque atual".',
   criterios_da_attra: '`reprova[]`, `confere[]`, `antes_de_vender[]`, `entrega`, `loja` (endereço, horário, WhatsApp, mapa), `paginas`.',
   registrar_interesse: '`status`: `registrado` ou `ja_registrado` (mesmo pedido nos últimos 30 minutos, nada é reenviado).',
   pedir_visita: '`status`: `pedido_enviado` ou `pedido_ja_enviado`; `confirmado`: sempre `false`; endereço e horário da loja.',
@@ -91,14 +91,14 @@ ${ferramentas}
 
 ## Limites de taxa
 
-- Leitura: 60 chamadas por minuto por conexão.
-- Escrita: 5 pedidos por hora por conexão.
-- Teto por IP: 1.200 leituras por minuto e 200 pedidos por hora.
+- Por conexão (IP + \`Mcp-Session-Id\`): 60 leituras por minuto e 5 pedidos por hora. Conta para o cliente que reenvia o cabeçalho, como manda o protocolo.
+- Teto por IP, que vale sempre: 300 leituras por minuto e 60 pedidos por hora.
+- Mesmo pedido (telefone + ferramenta + carro + texto, ou + data na visita) em 30 minutos não é reenviado.
 - Acima do limite, a resposta é \`isError: true\` com a orientação.
 
 ## Dados
 
-- O servidor não guarda nome, telefone nem argumentos das chamadas. Registra só ferramenta, cliente declarado, quantidade de resultados, sucesso e duração, por 180 dias, para medir o uso do canal.
+- O servidor não guarda nome, telefone nem argumentos das chamadas. Registra só método, ferramenta, cliente declarado, quantidade de resultados, sucesso, código do erro e duração, por 180 dias, para medir o uso do canal.
 - Os dados de um pedido seguem para a equipe da Attra pelos canais de atendimento da loja.
 - Política de privacidade: ${SITE_URL}/politica-privacidade · Termos de uso: ${SITE_URL}/termos-uso
 

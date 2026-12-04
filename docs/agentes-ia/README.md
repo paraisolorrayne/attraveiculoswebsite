@@ -58,6 +58,19 @@ select date_trunc('week', criado_em) semana, cliente, ferramenta, count(*), sum(
 from mcp_requests group by 1,2,3 order by 1 desc, 4 desc;
 ```
 
+## Riscos conhecidos (da revisão independente de 04/12)
+
+- **Disponibilidade:** a AutoConf tira o carro vendido do estoque, então `vendido`/`reservado` não aparecem na
+  prática: a ficha responde "não está no estoque atual". Quando a AutoConf cai, `getVehicleBySlug` devolve o
+  último snapshot, e um carro vendido nesse intervalo pode aparecer como à venda. É o mesmo comportamento das
+  fichas do site.
+- **Limite por conexão é cooperativo:** o `Mcp-Session-Id` vem do cliente. O teto por IP (300 leituras/min,
+  60 pedidos/h) é o que segura abuso, e depende do `X-Forwarded-For` que o nginx repassa (config do nginx
+  fora do repositório: conferir).
+- **nginx e `/.well-known/`:** se a config tiver `location ~ /\.` com deny, o `poppy.json` não sai. Conferir
+  com `curl` depois do deploy.
+- **Pedido de teste chega de verdade** à equipe (não há modo de teste). Avisar a equipe nas janelas de revisão.
+
 ## Fora deste pacote
 
 - **Grok (xAI):** não construído. Ver a seção da Fase 5 no plano.

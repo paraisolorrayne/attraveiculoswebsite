@@ -40,10 +40,15 @@ const ferramentas = criarFerramentas({
  * O teto por IP não pode ser o limite principal: os assistentes chamam a
  * partir dos servidores deles, e todo usuário do mesmo assistente chega pelo
  * mesmo punhado de IPs. 5 pedidos por hora POR IP travaria o canal inteiro.
+ *
+ * O limite por conexão é cooperativo: o Mcp-Session-Id vem do cliente, e quem
+ * trocar o cabeçalho a cada chamada cai sempre num balde novo. O que segura
+ * abuso de verdade é o teto por IP (e o X-Forwarded-For que o nginx repassa).
+ * Calibrar os números com o que mcp_requests mostrar.
  */
 const LIMITES: Record<TipoDeFerramenta, { conexao: { limit: number; windowMs: number }; ip: { limit: number; windowMs: number } }> = {
-  leitura: { conexao: { limit: 60, windowMs: 60_000 }, ip: { limit: 1200, windowMs: 60_000 } },
-  escrita: { conexao: { limit: 5, windowMs: 3_600_000 }, ip: { limit: 200, windowMs: 3_600_000 } },
+  leitura: { conexao: { limit: 60, windowMs: 60_000 }, ip: { limit: 300, windowMs: 60_000 } },
+  escrita: { conexao: { limit: 5, windowMs: 3_600_000 }, ip: { limit: 60, windowMs: 3_600_000 } },
 }
 
 function registrar(r: RegistroDeChamada): void {

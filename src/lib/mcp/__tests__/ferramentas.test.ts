@@ -73,6 +73,8 @@ describe('utilidades', () => {
     expect(telefoneValido('00 99999-0001')).toBeNull()
     expect(telefoneValido('34 99999-9999')).toBeNull()
     expect(telefoneValido('123')).toBeNull()
+    expect(telefoneValido('034 99999-0001')).toBe('34999990001') // zero de tronco
+    expect(telefoneValido('20 99999-0001')).toBeNull() // DDD que não existe
   })
 })
 
@@ -113,6 +115,32 @@ describe('buscar_veiculos', () => {
     await expect(f.buscar_veiculos({ pergunta: 'porsche' }, CTX)).rejects.toBeInstanceOf(ErroDeFerramenta)
   })
 
+  it('filtro responde sozinho quando o que casou com a pergunta não passa nele', async () => {
+    // "300" casa a versão de um carro caro; o filtro de preço o tira, e os
+    // baratos que não casaram termo nenhum precisam aparecer.
+    const estoque = [
+      carro({ id: '9', slug: 'mercedes-c-300-9', brand: 'Mercedes-Benz', model: 'C', version: '300', price: 350000 }),
+      carro({ id: '8', slug: 'audi-a4-8', brand: 'Audi', model: 'A4', version: 'Prestige', price: 250000 }),
+    ]
+    const { f } = montar({ carregarEstoque: async () => estoque })
+    const r = await f.buscar_veiculos({ pergunta: 'algo até 300 mil', preco_max: 300000 }, CTX)
+    expect((r.dados.veiculos as Array<{ slug: string }>).map(v => v.slug)).toEqual(['audi-a4-8'])
+  })
+
+  it('carroceria e marca como a pessoa escreve', async () => {
+    const estoque = [
+      carro({ id: '7', slug: 'mercedes-c-7', brand: 'Mercedes-Benz', model: 'C', body_type: 'Sedã', price: 300000 }),
+      carro({ id: '6', slug: 'land-rover-6', brand: 'Land Rover', model: 'Defender', body_type: 'SUV', price: 700000 }),
+    ]
+    const { f } = montar({ carregarEstoque: async () => estoque })
+    const sedan = await f.buscar_veiculos({ pergunta: 'carro', carroceria: 'sedan' }, CTX)
+    expect((sedan.dados.veiculos as Array<{ slug: string }>).map(v => v.slug)).toEqual(['mercedes-c-7'])
+    const mb = await f.buscar_veiculos({ pergunta: 'carro', marca: 'Mercedes Benz' }, CTX)
+    expect((mb.dados.veiculos as Array<{ slug: string }>).map(v => v.slug)).toEqual(['mercedes-c-7'])
+    const lr = await f.buscar_veiculos({ pergunta: 'carro', marca: 'Land-Rover' }, CTX)
+    expect((lr.dados.veiculos as Array<{ slug: string }>).map(v => v.slug)).toEqual(['land-rover-6'])
+  })
+
   it('marca casa nos dois sentidos', async () => {
     const { f } = montar()
     const r = await f.buscar_veiculos({ pergunta: 'suv', marca: 'bmw' }, CTX)
@@ -131,7 +159,7 @@ describe('detalhar_veiculo', () => {
 
   it('slug inexistente é erro', async () => {
     const { f } = montar()
-    await expect(f.detalhar_veiculo({ slug: 'nao-existe' }, CTX)).rejects.toThrow('Não há veículo')
+    await expect(f.detalhar_veiculo({ slug: 'nao-existe' }, CTX)).rejects.toThrow('pode ter sido vendido')
   })
 
   it('preço zero vira "sob consulta" e preco_brl null', async () => {
@@ -190,6 +218,24 @@ describe('registrar_interesse', () => {
     expect(entregarLead).toHaveBeenCalledTimes(2)
   })
 
+  it('pedidos diferentes do mesmo telefone não colapsam; chamadas simultâneas não duplicam', async () => {
+    const { f, entregarLead } = montar()
+    await f.registrar_interesse(base, CTX)
+    await f.registrar_interesse({ ...base, procurando: 'quero vender meu carro' }, CTX)
+    expect(entregarLead).toHaveBeenCalledTimes(2)
+    const { f: g, entregarLead: e2 } = montar()
+    const [a, b] = await Promise.all([g.registrar_interesse(base, CTX), g.registrar_interesse(base, CTX)])
+    expect([a.dados.status, b.dados.status].sort()).toEqual(['ja_registrado', 'registrado'])
+    expect(e2).toHaveBeenCalledTimes(1)
+  })
+
+  it('metadata não leva campo vazio (sairia "null" no aviso da loja)', async () => {
+    const { f, entregarLead } = montar()
+    await f.registrar_interesse(base, CTX)
+    expect(Object.values(entregarLead.mock.calls[0][0].metadata ?? {})).not.toContain(null)
+    expect(entregarLead.mock.calls[0][0].metadata).not.toHaveProperty('prazo_de_compra')
+  })
+
   it('valida telefone, prazo e carro vendido', async () => {
     const { f } = montar({ buscarPorSlug: async () => carro({ status: 'sold' }) })
     await expect(f.registrar_interesse({ ...base, telefone: '123' }, CTX)).rejects.toThrow('Telefone inválido')
@@ -216,6 +262,16 @@ describe('pedir_visita', () => {
     await expect(f.pedir_visita({ ...base, data_desejada: '2026-12-06' }, CTX)).rejects.toThrow('não abre')
     await expect(f.pedir_visita({ ...base, data_desejada: '2027-03-01' }, CTX)).rejects.toThrow('60 dias')
     await expect(f.pedir_visita({ ...base, data_desejada: '05/12/2026' }, CTX)).rejects.toThrow('AAAA-MM-DD')
+    await expect(f.pedir_visita({ ...base, data_desejada: '2026-12-31' }, CTX)).resolves.toBeTruthy()
+    await expect(f.pedir_visita({ ...base, data_desejada: '2027-01-32' }, CTX)).rejects.toThrow('data válida')
+    await expect(f.pedir_visita({ ...base, data_desejada: '2026-11-31' }, CTX)).rejects.toThrow('data válida')
+  })
+
+  it('sábado só de manhã; hoje depois de fechar não', async () => {
+    const { f } = montar()
+    await expect(f.pedir_visita({ ...base, data_desejada: '2026-12-05', periodo: 'tarde' }, CTX)).rejects.toThrow('só dá de manhã')
+    const { f: noite } = montar({ agora: () => new Date('2026-12-04T22:00:00Z') }) // 19h em Brasília
+    await expect(noite.pedir_visita({ ...base, data_desejada: '2026-12-04' }, CTX)).rejects.toThrow('já fechou hoje')
   })
 
   it('hoje vale', async () => {

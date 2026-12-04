@@ -23,7 +23,8 @@ import {
 } from './ferramentas'
 import { CELLPHONE_DISPLAY } from '@/lib/constants'
 
-export const VERSOES_SUPORTADAS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const
+// 2024-11-05 fica de fora: o transporte daquela versão é HTTP+SSE, não o Streamable HTTP.
+export const VERSOES_SUPORTADAS = ['2025-06-18', '2025-03-26'] as const
 export const VERSAO_PADRAO = '2025-06-18'
 export const NOME_DO_SERVIDOR = 'attra-estoque'
 export const VERSAO_DO_SERVIDOR = '1.0.0'
@@ -225,13 +226,32 @@ function conteudoDeErro(texto: string) {
   return { content: [{ type: 'text', text: texto }], isError: true }
 }
 
+/**
+ * Lote (array) é aceito porque a versão 2025-03-26 exige; a 2025-06-18 tirou o
+ * lote do protocolo, e os clientes atuais não mandam. Cada item é tratado como
+ * requisição avulsa; notificações não entram na resposta.
+ */
 export async function tratarRequisicao(
   corpo: unknown,
   sessao: string | null,
   deps: DependenciasDoProtocolo,
 ): Promise<RespostaHttp> {
-  if (Array.isArray(corpo)) return erroRpc(null, -32600, 'Lote (batch) não é suportado.', 400)
-  if (!corpo || typeof corpo !== 'object') return erroRpc(null, -32600, 'Requisição inválida.', 400)
+  if (!Array.isArray(corpo)) return tratarUma(corpo, sessao, deps)
+  if (corpo.length === 0) return erroRpc(null, -32600, 'Lote vazio.', 400)
+  const respostas: RespostaHttp[] = []
+  for (const item of corpo) respostas.push(await tratarUma(item, sessao, deps))
+  const corpos = respostas.map(r => r.corpo).filter(c => c !== null)
+  const cabecalhos = Object.assign({}, ...respostas.map(r => r.cabecalhos))
+  if (corpos.length === 0) return { status: 202, corpo: null, cabecalhos }
+  return { status: 200, corpo: corpos, cabecalhos }
+}
+
+async function tratarUma(
+  corpo: unknown,
+  sessao: string | null,
+  deps: DependenciasDoProtocolo,
+): Promise<RespostaHttp> {
+  if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) return erroRpc(null, -32600, 'Requisição inválida.', 400)
 
   const req = corpo as RequisicaoJsonRpc
   const metodo = typeof req.method === 'string' ? req.method : ''
@@ -249,6 +269,7 @@ export async function tratarRequisicao(
     const versao = (VERSOES_SUPORTADAS as readonly string[]).includes(pedida) ? pedida : VERSAO_PADRAO
     const info = (params.clientInfo ?? {}) as { name?: unknown }
     const clienteNome = typeof info.name === 'string' ? info.name.slice(0, 80) : null
+    deps.registrar({ metodo, ferramenta: null, cliente: slugDoCliente(clienteNome), resultados: null, sucesso: true, erro: null, duracaoMs: 0 })
     return resultado(
       id,
       {
@@ -267,6 +288,7 @@ export async function tratarRequisicao(
   if (metodo === 'ping') return resultado(id, {})
 
   if (metodo === 'tools/list') {
+    deps.registrar({ metodo, ferramenta: null, cliente: clienteDaSessao(sessao), resultados: DEFINICOES.length, sucesso: true, erro: null, duracaoMs: 0 })
     return resultado(id, {
       tools: DEFINICOES.map(d => ({
         name: d.name,
@@ -314,7 +336,8 @@ export async function tratarRequisicao(
       })
     } catch (e) {
       if (e instanceof ErroDeFerramenta) {
-        registrar(false, null, e.message.slice(0, 200))
+        // O código, nunca a mensagem: ela pode ecoar argumento do assistente (o slug, por exemplo).
+        registrar(false, null, e.codigo)
         return resultado(id, conteudoDeErro(e.message))
       }
       console.error(`[mcp] ${nome} falhou:`, e)

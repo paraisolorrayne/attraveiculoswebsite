@@ -67,7 +67,7 @@ const INTENT_MAP: Record<string, string[]> = {
 }
 
 /** Marcas escritas de formas diferentes pelo usuário e pela AutoConf. */
-const BRAND_ALIASES: Record<string, string> = {
+export const BRAND_ALIASES: Record<string, string> = {
 	mercedes: 'mercedesbenz',
 	benz: 'mercedesbenz',
 	merc: 'mercedesbenz',

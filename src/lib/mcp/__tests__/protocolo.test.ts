@@ -87,6 +87,20 @@ describe('protocolo MCP', () => {
     expect(texto).not.toContain('banco caiu')
   })
 
+  it('mcp_requests grava o código do erro, nunca a mensagem (que pode ecoar argumento)', async () => {
+    const { deps, registrar } = montar()
+    await tratarRequisicao(rpc('tools/call', { name: 'detalhar_veiculo', arguments: { slug: 'slug-secreto' } }), null, deps)
+    expect(registrar.mock.calls[0][0].erro).toBe('erro_de_uso')
+    expect(JSON.stringify(registrar.mock.calls)).not.toContain('Não há veículo')
+  })
+
+  it('initialize e tools/list também são registrados', async () => {
+    const { deps, registrar } = montar()
+    await tratarRequisicao(rpc('initialize', { clientInfo: { name: 'ChatGPT' } }), null, deps)
+    await tratarRequisicao(rpc('tools/list'), 'u.chatgpt', deps)
+    expect(registrar.mock.calls.map(c => [c[0].metodo, c[0].cliente])).toEqual([['initialize', 'chatgpt'], ['tools/list', 'chatgpt']])
+  })
+
   it('limite de taxa: não chama a ferramenta', async () => {
     const { deps, ferramentas } = montar({ limitar: () => false })
     const r = await tratarRequisicao(rpc('tools/call', { name: 'pedir_visita', arguments: {} }), null, deps)
@@ -100,8 +114,11 @@ describe('protocolo MCP', () => {
     expect((desconhecida.corpo as { error: { code: number } }).error.code).toBe(-32602)
     const metodo = await tratarRequisicao(rpc('resources/list'), null, deps)
     expect((metodo.corpo as { error: { code: number } }).error.code).toBe(-32601)
-    const lote = await tratarRequisicao([rpc('ping')], null, deps)
-    expect(lote.status).toBe(400)
+    const lote = await tratarRequisicao([rpc('ping'), { jsonrpc: '2.0', method: 'notifications/initialized' }], null, deps)
+    expect(lote.status).toBe(200)
+    expect(lote.corpo).toEqual([{ jsonrpc: '2.0', id: 1, result: {} }])
+    const vazio = await tratarRequisicao([], null, deps)
+    expect(vazio.status).toBe(400)
     const ping = await tratarRequisicao(rpc('ping'), null, deps)
     expect((ping.corpo as { result: unknown }).result).toEqual({})
   })
