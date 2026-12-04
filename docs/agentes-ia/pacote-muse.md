@@ -30,6 +30,14 @@ Já está no repositório em `public/.well-known/poppy.json` e entra no ar com o
 - A spec exige HTTPS no caminho exato, sem query. Ela não fala de Content-Type nem de CORS no trecho lido.
 - O robots libera `/.well-known/`, porque a regra `/*.json$` pegaria o arquivo.
 
+## Verificação do domínio: `/.well-known/muse-challenge/`
+
+- Desafio dado pelo Muse em 04/12: `https://attraveiculos.com.br/.well-known/muse-challenge/6df92e18fae966ebd6e1e7ab614075aeb28b6822dcd53677be065fd766fd7346`
+  responde 200, em `text/plain`, só com `muse-challenge=6df92e18fae966ebd6e1e7ab614075aeb28b6822dcd53677be065fd766fd7346`.
+- Sai por rota (`src/app/.well-known/muse-challenge/<desafio>/route.ts`), não por arquivo em `public/`: sem extensão,
+  o arquivo estático não sairia como `text/plain`. O teste `verificacao-muse` prende caminho, tipo e conteúdo.
+- Apagar a rota pode desfazer a verificação. Se o Muse der um desafio novo, troque a pasta e a linha juntas.
+
 ## 5.1 Visão geral
 
 - **Público:** pessoas no Brasil procurando carro premium seminovo.
