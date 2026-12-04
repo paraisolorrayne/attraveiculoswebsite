@@ -40,7 +40,11 @@ describe('card do estoque: caixa "Comparar"', () => {
 		const caixa = html.indexOf('type="checkbox"')
 		expect(caixa).toBeGreaterThan(-1)
 		expect(dentroDeLink(html, caixa)).toBe(false)
-		expect(html).toMatch(/Comparar<span class="sr-only">\s*Lamborghini Temerário V8 Bi-Turbo 2026 Roxo<\/span>/)
+		// O nome vai no aria-label da própria caixa e começa pelo texto visível
+		// (WCAG 2.5.3). Num <span> escondido dentro do rótulo flex, o espaço antes
+		// do nome podia sumir e o leitor de tela juntar "CompararLamborghini".
+		expect(html).toMatch(/<input type="checkbox"[^>]*aria-label="Comparar Lamborghini Temerário V8 Bi-Turbo 2026 Roxo"/)
+		expect(html).toMatch(/>Comparar<\/label>/)
 	})
 
 	it('sem comparavel (relacionados, blog, ficha vendida), não há caixa', () => {
@@ -61,14 +65,23 @@ describe('barra de comparação', () => {
 		const html = painel([A, B])
 		expect(html).toContain('2 de 3 carros')
 		expect(html).toContain(`href="/comparar?carros=${A.slug},${B.slug}"`)
-		expect(html).toMatch(/>Comparar<span[^>]*> 2 carros<\/span>/)
+		expect(html).toMatch(/<span>Comparar<span[^>]*> 2 carros<\/span><\/span>/)
 		expect(html.match(/data-vaga-vazia/g)?.length).toBe(1)
 	})
 
 	it('com 3 carros, "Comparar 3 carros" e nenhuma vaga', () => {
 		const html = painel([A, B, C])
-		expect(html).toMatch(/>Comparar<span[^>]*> 3 carros<\/span>/)
+		expect(html).toMatch(/<span>Comparar<span[^>]*> 3 carros<\/span><\/span>/)
 		expect(html).not.toContain('data-vaga-vazia')
+	})
+
+	it('"Comparar" e o número ficam num mesmo trecho de texto, para o espaço entre eles aparecer', () => {
+		// Filhos diretos do botão (inline-flex) viram itens flex, e o navegador
+		// apaga o espaço do começo de cada item: saía "Comparar3 carros" (Chrome,
+		// 04/12/2026).
+		const html = painel([A, B])
+		const botao = html.slice(html.indexOf('href="/comparar'), html.indexOf('</a>', html.indexOf('href="/comparar')))
+		expect(botao).toMatch(/^[^>]*><span>Comparar<span/)
 	})
 
 	it('no 4º carro, o aviso diz o que fazer', () => {

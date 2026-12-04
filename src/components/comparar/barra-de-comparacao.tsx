@@ -110,7 +110,10 @@ export function PainelDaComparacao({ carros, aviso, onTirar }: PainelDaComparaca
 						href={linkDaComparacao(carros.map((c) => c.slug))}
 						className="inline-flex h-11 items-center whitespace-nowrap rounded-lg border border-foreground px-3.5 text-[15px] font-medium text-foreground transition-colors hover:bg-foreground hover:text-background lg:px-5"
 					>
-						Comparar<span className="hidden min-[360px]:inline">{` ${quantos} carros`}</span>
+						{/* Um trecho só: filho direto do botão flex perde o espaço do começo ("Comparar3 carros"). */}
+						<span>
+							Comparar<span className="hidden min-[360px]:inline">{` ${quantos} carros`}</span>
+						</span>
 					</Link>
 				) : (
 					<p className="text-sm leading-snug text-foreground-secondary">Escolha mais um carro para comparar.</p>
