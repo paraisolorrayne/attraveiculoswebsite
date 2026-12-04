@@ -230,12 +230,16 @@
 
 /* Barra de comparação do estoque (barra-de-comparacao.tsx): enquanto ela está
    na tela, o foco do teclado não para atrás dela (scroll-padding) e o fim do
-   rodapé ganha folga para não ficar coberto. No celular, a folga da barra de
-   abas já vem do layout; a da comparação soma por cima. */
-html[data-barra-comparar] { scroll-padding-bottom: 7rem; }
-html[data-barra-comparar] .rodape-do-site { padding-bottom: 6rem; }
+   rodapé ganha folga para não ficar coberto. A conta usa a altura medida da
+   barra (--altura-barra-comparar), que cresce com o aviso do 4º carro.
+   Computador: a barra fica a 1,5rem do pé; folga = altura + 2rem.
+   Celular: a barra fica 4,5rem acima do pé (sobre a barra de abas), e a folga
+   da barra de abas no fim da página já vem do layout. */
+html[data-barra-comparar] { scroll-padding-bottom: calc(var(--altura-barra-comparar, 4.5rem) + 2rem); }
+html[data-barra-comparar] .rodape-do-site { padding-bottom: calc(var(--altura-barra-comparar, 4.5rem) + 2rem); }
 @media (max-width: 1023.98px) {
-  html[data-barra-comparar] { scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom)); }
+  html[data-barra-comparar] { scroll-padding-bottom: calc(var(--altura-barra-comparar, 4rem) + 5rem + env(safe-area-inset-bottom)); }
+  html[data-barra-comparar] .rodape-do-site { padding-bottom: calc(var(--altura-barra-comparar, 4rem) + 1rem); }
 }
 
 /* ── Retorno de carregamento (prévia 22/10/2026) ─────────────────────────── */

@@ -28,7 +28,7 @@ import { getWhatsAppUrl } from '@/lib/constants'
 import { trackComparacao } from '@/lib/analytics-tracking'
 import { MAX_CARROS, comEscolha, linkDaComparacao, semCarro, type CarroNaTela, type Comparacao } from '@/lib/comparar-veiculos'
 import { escolhaParaGuardar, type CarroGuardado } from '@/lib/comparacao-guardada'
-import { guardarComparacao } from '@/hooks/use-comparacao-guardada'
+import { guardarComparacao, lerComparacaoGuardada } from '@/hooks/use-comparacao-guardada'
 import { cn } from '@/lib/utils'
 import { BuscaDeVeiculo } from './busca-de-veiculo'
 
@@ -53,10 +53,12 @@ function avisoForaDoEstoque(quantos: number): string {
 
 interface ComparadorDeVeiculosProps extends Comparacao {
 	/** Os carros da tela no formato da barra do estoque (ver `comparacao-guardada.ts`). */
-	guardados: CarroGuardado[]
+	mostrados: CarroGuardado[]
+	/** Os slugs do link, para saber se a pessoa chegou pela barra do estoque. */
+	pedidos: string[]
 }
 
-export function ComparadorDeVeiculos({ opcoes, carros, linhas, mensagemDosCarros, foraDoEstoque, guardados }: ComparadorDeVeiculosProps) {
+export function ComparadorDeVeiculos({ opcoes, carros, linhas, mensagemDosCarros, foraDoEstoque, mostrados, pedidos }: ComparadorDeVeiculosProps) {
 	const router = useRouter()
 	const [trocando, startTransition] = useTransition()
 	const slugs = carros.map((c) => c.slug)
@@ -73,19 +75,17 @@ export function ComparadorDeVeiculos({ opcoes, carros, linhas, mensagemDosCarros
 		if (quantos >= 2) trackComparacao(quantos)
 	}, [chave])
 
-	// A barra do estoque mostra a comparação que a pessoa viu por último:
-	// tirar um carro aqui o tira de lá. Abrir esta página vazia não apaga a
-	// escolha do estoque (o ref só liga depois da 1ª gravação, o que também
-	// segura o efeito duplo do modo estrito).
-	const gravou = useRef(false)
+	// A escolha do estoque (a barra de /veiculos) só muda pelo que a pessoa faz
+	// aqui ou quando ela chega pela própria barra: ver `escolhaParaGuardar`.
+	// Chegar pela ficha ou pelo rodapé não desfaz o que ela marcou no estoque.
+	const pedidoDaTela = useRef<string | null>(null)
 	useEffect(() => {
-		const lista = escolhaParaGuardar(guardados, gravou.current)
-		if (!lista) return
-		gravou.current = true
-		guardarComparacao(lista)
-	}, [guardados])
+		const lista = escolhaParaGuardar({ mostrados, pedidos, naBarra: lerComparacaoGuardada(), pedidoDaTela: pedidoDaTela.current })
+		if (lista) guardarComparacao(lista)
+	}, [mostrados, pedidos])
 
 	function irPara(novos: string[]) {
+		pedidoDaTela.current = novos.join(',')
 		startTransition(() => {
 			escolherNaTela(novos)
 			router.replace(linkDaComparacao(novos), { scroll: false })

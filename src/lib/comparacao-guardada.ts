@@ -87,12 +87,31 @@ export function semGuardado(lista: CarroGuardado[], id: string): CarroGuardado[]
 	return lista.filter((c) => c.id !== id)
 }
 
+interface TelaDaComparacao {
+	/** Os carros que a tela mostra (os do link que estão no estoque). */
+	mostrados: CarroGuardado[]
+	/** Os slugs do link. */
+	pedidos: string[]
+	/** A escolha guardada agora, a da barra do estoque. */
+	naBarra: CarroGuardado[]
+	/** Os slugs da última escolha feita na própria tela (escolher ou tirar), ou null. */
+	pedidoDaTela: string | null
+}
+
 /**
- * O que a tela de /comparar grava ao mostrar os carros: tirar um carro lá
- * também o tira da barra do estoque. Abrir /comparar vazio (pelo rodapé, por
- * exemplo) não apaga a escolha que a pessoa vinha fazendo no estoque; depois
- * da primeira gravação, esvaziar a comparação esvazia a barra também.
+ * O que a tela de /comparar grava na escolha do estoque (null: não mexe).
+ *
+ * - Escolher ou tirar um carro na tela grava o resultado, até vazio: tirar um
+ *   carro lá também o tira da barra.
+ * - Chegar pela barra (o link pede exatamente os carros dela) grava o que a
+ *   tela mostra, e assim sai da barra o carro que já foi vendido.
+ * - Chegar por outra entrada não mexe: o "Comparar com outro carro" da ficha
+ *   trocava os 3 carros marcados por 1, e o link do rodapé (`/comparar`
+ *   vazio) apagava a barra (revisão de 04/12/2026).
  */
-export function escolhaParaGuardar(guardados: CarroGuardado[], jaGravou: boolean): CarroGuardado[] | null {
-	return !jaGravou && guardados.length === 0 ? null : guardados
+export function escolhaParaGuardar({ mostrados, pedidos, naBarra, pedidoDaTela }: TelaDaComparacao): CarroGuardado[] | null {
+	const chave = pedidos.join(',')
+	if (pedidoDaTela !== null && chave === pedidoDaTela) return mostrados
+	if (pedidos.length > 0 && chave === naBarra.map((c) => c.slug).join(',')) return mostrados
+	return null
 }

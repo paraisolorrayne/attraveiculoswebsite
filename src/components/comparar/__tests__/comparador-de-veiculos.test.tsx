@@ -29,7 +29,7 @@ const estoque = [A, B]
 const tela = (slugs: string[]) => {
 	const escolha = resolverEscolha(estoque, slugs)
 	return renderToStaticMarkup(
-		<ComparadorDeVeiculos {...montarComparacao(estoque, escolha, escolha.escolhidos)} guardados={escolha.escolhidos.map(carroGuardado)} />,
+		<ComparadorDeVeiculos {...montarComparacao(estoque, escolha, escolha.escolhidos)} mostrados={escolha.escolhidos.map(carroGuardado)} pedidos={slugs} />,
 	)
 }
 

@@ -392,3 +392,17 @@ Ela aprovou a recomendação da avaliação de UX, com "Sim, pode fazer e já se
   - no celular (390), a barra fica acima da barra de abas e a caixa tem alvo de 44 px de altura;
   - sem erro no console.
 - [ ] **Passo 3: prints** no computador e no celular, nos temas claro e escuro, salvos na pasta de prévias da dona.
+
+### Depois da revisão final (04/12)
+
+A revisão independente da parte do estoque não achou nada crítico. Os três problemas importantes foram corrigidos, cada um com um teste que falhou antes:
+
+1. **Celular de 360 a 389 px:** a barra quebrava em duas linhas. Agora as miniaturas são de 44 × 33 abaixo de 390 px, e com 1 carro o bloco do texto usa `min-w-0 flex-1 text-right`.
+2. **Folga do rodapé e da rolagem:** era fixa, e a barra com o aviso cobria a linha do CNPJ. Agora segue a altura medida por `ResizeObserver` (`--altura-barra-comparar`, em motion.css).
+3. **Volta de /comparar:** a assinatura mudou para `escolhaParaGuardar({ mostrados, pedidos, naBarra, pedidoDaTela }): CarroGuardado[] | null`. A tela grava só o que a pessoa faz nela (`pedidoDaTela`, ligado em `irPara`) ou a chegada pela barra (`pedidos` igual aos slugs da barra). A página passa `mostrados` e `pedidos`.
+
+O roteiro do Chrome ganhou 11 conferências, que passaram (34/34):
+- barra numa linha a 360, 375 e 414 px;
+- fim do rodapé com o aviso, no computador e no celular;
+- varredura de Tab a 375 px com o aviso;
+- ida e volta pela ficha e pelo rodapé.

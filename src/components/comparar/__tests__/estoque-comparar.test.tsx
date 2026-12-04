@@ -89,6 +89,27 @@ describe('barra de comparação', () => {
 		expect(painel([A, B, C], false)).not.toContain('Tire um para incluir este.')
 	})
 
+	it('no celular de 360 a 389 px a barra cabe numa linha: miniaturas menores e o texto de 1 carro encolhe', () => {
+		// Revisão de 04/12/2026: a 360 e 375 px o botão caía para uma 2ª linha e,
+		// com 1 carro, o texto pulava de linha até 414 px.
+		const um = painel([A])
+		const dois = painel([A, B])
+		expect(um).toMatch(/class="[^"]*\bh-\[33px\] w-11 min-\[390px\]:h-\[39px\] min-\[390px\]:w-\[52px\]/)
+		expect(um).toMatch(/<div class="min-w-0 flex-1 text-right"><p/)
+		expect(dois).toMatch(/<div class="ml-auto"><a/)
+	})
+
+	it('a folga do rodapé e da rolagem segue a altura medida da barra (aviso, quebra de linha, zoom)', () => {
+		// Com números fixos, a barra com o aviso cobria a linha do CNPJ no computador.
+		const css = readFileSync(path.resolve(__dirname, '../../../styles/motion.css'), 'utf8')
+		const regras = css.slice(css.indexOf('html[data-barra-comparar]'))
+		expect(regras).toMatch(/html\[data-barra-comparar\]\s*\{\s*scroll-padding-bottom:\s*calc\(var\(--altura-barra-comparar/)
+		expect(regras).toMatch(/\.rodape-do-site\s*\{\s*padding-bottom:\s*calc\(var\(--altura-barra-comparar/)
+		const barra = readFileSync(path.resolve(__dirname, '../barra-de-comparacao.tsx'), 'utf8')
+		expect(barra).toContain('new ResizeObserver(')
+		expect(barra).toContain("setProperty('--altura-barra-comparar'")
+	})
+
 	it('cada miniatura tira o carro, com o nome dele para leitor de tela', () => {
 		const html = painel([A, B])
 		expect(html).toContain('aria-label="Tirar Carro A da comparação"')

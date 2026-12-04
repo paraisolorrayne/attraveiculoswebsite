@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { X } from 'lucide-react'
@@ -11,7 +11,9 @@ import { guardarComparacao, lerComparacaoGuardada, useAvisoDeLimite, useComparac
 
 const semInscricao = () => () => {}
 const AVISO_DE_LIMITE = 'Já há 3 carros. Tire um para incluir este.'
-const MINIATURA = 'h-[39px] w-[52px] lg:h-12 lg:w-16'
+// Abaixo de 390 px (iPhone SE e mini, muitos Android) as miniaturas encolhem
+// para a barra caber numa linha com "Comparar 2 carros" (revisão de 04/12/2026).
+const MINIATURA = 'h-[33px] w-11 min-[390px]:h-[39px] min-[390px]:w-[52px] lg:h-12 lg:w-16'
 
 /**
  * Barra de comparação de /veiculos (avaliação de UX de 04/12/2026): aparece
@@ -22,7 +24,9 @@ const MINIATURA = 'h-[39px] w-[52px] lg:h-12 lg:w-16'
  * - Contorno escuro, nunca vermelha: a ação de venda continua sendo o
  *   WhatsApp, e o "Escolher este" de /comparar é que é vermelho.
  * - Enquanto existe, `data-barra-comparar` no <html> dá folga ao fim do rodapé
- *   e ao foco do teclado (`scroll-padding-bottom`), em motion.css.
+ *   e ao foco do teclado (`scroll-padding-bottom`), em motion.css. A folga
+ *   segue a altura medida da barra (`--altura-barra-comparar`): com o aviso
+ *   do 4º carro ela cresce, e com números fixos cobria a linha do CNPJ.
  * - Vai por portal para o <body>, como a barra de preço da ficha: um transform
  *   num ancestral faria o `position: fixed` valer para ele, e não para a tela.
  */
@@ -32,13 +36,23 @@ export function BarraDeComparacao() {
 	// false no servidor e na hidratação, true depois: o portal precisa do document.
 	const montado = useSyncExternalStore(semInscricao, () => true, () => false)
 	const visivel = montado && carros.length > 0
+	const painel = useRef<HTMLDivElement>(null)
 
 	useEffect(() => {
 		if (!visivel) return
 		const raiz = document.documentElement
+		const barra = painel.current
 		raiz.dataset.barraComparar = '1'
+		const medir = () => {
+			if (barra) raiz.style.setProperty('--altura-barra-comparar', `${Math.ceil(barra.getBoundingClientRect().height)}px`)
+		}
+		medir()
+		const observador = barra && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(medir) : null
+		if (barra) observador?.observe(barra)
 		return () => {
+			observador?.disconnect()
 			delete raiz.dataset.barraComparar
+			raiz.style.removeProperty('--altura-barra-comparar')
 		}
 	}, [visivel])
 
@@ -46,6 +60,7 @@ export function BarraDeComparacao() {
 
 	return createPortal(
 		<PainelDaComparacao
+			ref={painel}
 			carros={carros}
 			aviso={aviso}
 			onTirar={(id) => guardarComparacao(semGuardado(lerComparacaoGuardada(), id))}
@@ -58,14 +73,16 @@ interface PainelDaComparacaoProps {
 	carros: CarroGuardado[]
 	aviso: boolean
 	onTirar: (id: string) => void
+	ref?: Ref<HTMLDivElement>
 }
 
-export function PainelDaComparacao({ carros, aviso, onTirar }: PainelDaComparacaoProps) {
+export function PainelDaComparacao({ carros, aviso, onTirar, ref }: PainelDaComparacaoProps) {
 	const quantos = carros.length
 	const vagas = Array.from({ length: MAX_CARROS }, (_, i) => carros[i] ?? null)
 
 	return (
 		<div
+			ref={ref}
 			role="region"
 			aria-label="Comparação"
 			className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[calc(100vw-1rem)] -translate-x-1/2 flex-wrap items-center gap-2 rounded-[14px] border border-border bg-background-card p-2 shadow-[0_10px_30px_rgba(0,0,0,0.18)] lg:bottom-6 lg:w-[min(640px,calc(100vw-2rem))] lg:gap-3 lg:px-3 lg:py-2.5"
@@ -104,7 +121,8 @@ export function PainelDaComparacao({ carros, aviso, onTirar }: PainelDaComparaca
 				<p className="hidden flex-1 text-sm text-foreground-secondary lg:block">{`${quantos} de ${MAX_CARROS} carros`}</p>
 			)}
 
-			<div className="ml-auto">
+			{/* Com 1 carro, o texto ocupa o resto da linha e quebra dentro dela, em vez de pular para outra linha. */}
+			<div className={quantos >= 2 ? 'ml-auto' : 'min-w-0 flex-1 text-right'}>
 				{quantos >= 2 ? (
 					<Link
 						href={linkDaComparacao(carros.map((c) => c.slug))}

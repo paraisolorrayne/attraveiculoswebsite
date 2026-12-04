@@ -47,7 +47,7 @@ export default async function CompararPage({ searchParams }: CompararPageProps) 
 			</section>
 			<section className="pb-20">
 				<div className="mx-auto w-full px-4 sm:px-6 lg:w-[82%] lg:px-8">
-					<ComparadorDeVeiculos {...comparacao} guardados={escolha.escolhidos.map(carroGuardado)} />
+					<ComparadorDeVeiculos {...comparacao} mostrados={escolha.escolhidos.map(carroGuardado)} pedidos={slugs} />
 				</div>
 			</section>
 		</>

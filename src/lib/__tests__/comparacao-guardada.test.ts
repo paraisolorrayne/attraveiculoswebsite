@@ -113,15 +113,23 @@ describe('semGuardado', () => {
 })
 
 describe('escolhaParaGuardar (tela da comparação)', () => {
-	it('abrir /comparar vazio não apaga a escolha guardada', () => {
-		expect(escolhaParaGuardar([], false)).toBeNull()
+	const naBarra = [A, B, C]
+
+	it('chegar pela barra grava o que a tela mostra: o carro que foi vendido sai da barra', () => {
+		expect(escolhaParaGuardar({ mostrados: [A, C], pedidos: [A.slug, B.slug, C.slug], naBarra, pedidoDaTela: null })).toEqual([A, C])
 	})
 
-	it('a comparação com carros é gravada', () => {
-		expect(escolhaParaGuardar([A, B], false)).toEqual([A, B])
+	it('chegar pela ficha ("Comparar com outro carro") não troca os carros marcados no estoque', () => {
+		expect(escolhaParaGuardar({ mostrados: [D], pedidos: [D.slug], naBarra, pedidoDaTela: null })).toBeNull()
 	})
 
-	it('tirar o último carro na comparação também esvazia a barra', () => {
-		expect(escolhaParaGuardar([], true)).toEqual([])
+	it('abrir /comparar vazio pelo rodapé não apaga a escolha, nem depois de escolher na tela', () => {
+		expect(escolhaParaGuardar({ mostrados: [], pedidos: [], naBarra, pedidoDaTela: null })).toBeNull()
+		expect(escolhaParaGuardar({ mostrados: [], pedidos: [], naBarra: [A, B], pedidoDaTela: `${A.slug},${B.slug}` })).toBeNull()
+	})
+
+	it('escolher ou tirar carro na tela grava o resultado, até vazio', () => {
+		expect(escolhaParaGuardar({ mostrados: [D, A], pedidos: [D.slug, A.slug], naBarra, pedidoDaTela: `${D.slug},${A.slug}` })).toEqual([D, A])
+		expect(escolhaParaGuardar({ mostrados: [], pedidos: [], naBarra: [A], pedidoDaTela: '' })).toEqual([])
 	})
 })

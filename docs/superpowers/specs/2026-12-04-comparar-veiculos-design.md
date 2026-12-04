@@ -114,8 +114,15 @@ Recomendação da avaliação de UX, aprovada por ela. A maquete está em `estoq
   - Se o navegador barra o armazenamento, a escolha vale enquanto a página está aberta.
   - O que vem do armazenamento é limpo na leitura: slug no formato do site, id numérico, no máximo 3, sem repetidos e foto só https ou caminho do site.
 - **Volta de /comparar:**
-  - A tela da comparação grava os carros que mostra, então tirar um carro lá também o tira da barra.
-  - Abrir `/comparar` vazio, pelo rodapé por exemplo, não apaga a escolha guardada.
+  - A tela da comparação grava a escolha em dois casos:
+    - quando a pessoa escolhe ou tira um carro nela (tirar lá também tira da barra);
+    - quando ela chega pela própria barra, e aí sai da barra o carro que já foi vendido.
+  - Chegar por outra entrada não mexe na escolha do estoque: o "Comparar com outro carro" da ficha, o link do rodapé (`/comparar` vazio) ou um link recebido.
+  - Essa regra foi decidida na revisão final de 04/12. Antes, a ficha trocava os 3 carros marcados por 1, e o rodapé, a partir de `/comparar`, apagava a barra.
+- **Medidas que a revisão final ajustou:**
+  - abaixo de 390 px, as miniaturas encolhem para 44 × 33 e a barra cabe numa linha com "Comparar 2 carros";
+  - com 1 carro, o texto quebra dentro da linha;
+  - a folga do rodapé e da rolagem segue a altura medida da barra (`--altura-barra-comparar`), que cresce com o aviso.
 - **Acessibilidade:**
   - a barra é uma região ("Comparação") com contagem e aviso anunciados (`aria-live`);
   - `scroll-padding-bottom` enquanto a barra existe, para o foco não sumir atrás dela;
