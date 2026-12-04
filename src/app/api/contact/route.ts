@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { sendNotification, logNotificationEvent } from '@/lib/notifications'
+import { entregarLead } from '@/lib/entrega-de-lead'
 import { checkRateLimit, getClientIP, RATE_LIMIT_PRESETS } from '@/lib/rate-limit'
 import { classifyLeadSource, fonteLabels } from '@/lib/lead-source'
-import { sendFykosLead } from '@/lib/fykos'
 import { tipoDeNotificacao } from './tipo-de-notificacao'
 
 const trafficSchema = z.object({
@@ -101,30 +100,6 @@ export async function POST(request: NextRequest) {
     if (data.budgetMax) metadata.budgetMax = data.budgetMax
     if (data.details) metadata.details = data.details
 
-    // Send email and WhatsApp notifications
-    const notificationResult = await sendNotification({
-      type: notificationType,
-      senderName: data.name,
-      senderEmail: data.email || '',
-      senderPhone: data.phone,
-      subject: data.subject,
-      message: data.message,
-      sourcePage: data.sourcePage,
-      metadata: Object.keys(metadata).length > 0 ? metadata : undefined,
-    })
-
-    // Log notification event for monitoring. Considera o lead capturado
-    // se ao menos UM dos canais funcionou (email, avisa).
-    const anyChannelSuccess =
-      notificationResult.email.success ||
-      notificationResult.avisa.success
-    logNotificationEvent(notificationType, anyChannelSuccess, {
-      email: notificationResult.email,
-      avisa: notificationResult.avisa,
-      senderEmail: data.email,
-      sourcePage: data.sourcePage,
-    })
-
     // Classificação de fonte (Google Ads / Meta Ads / Orgânico / ...) a partir do traffic
     const fonte = classifyLeadSource({
       utm_source: data.traffic?.utmSource,
@@ -136,43 +111,39 @@ export async function POST(request: NextRequest) {
     })
     console.log('[Contact API] Lead source:', fonte)
 
-    // Envia o lead pro CRM Fykos (falha não bloqueia a resposta — email e
-    // Avisa acima são os canais garantidos de captura). Só vai pro Fykos
-    // com telefone: sem ele não há como a loja iniciar o atendimento.
-    const hasPhone = Boolean(data.phone?.replace(/\D/g, ''))
-    const fykosResult = hasPhone
-      ? await sendFykosLead({
-          name: data.name,
-          email: data.email,
-          phone: data.phone!,
-          message: data.message,
-          brand: data.brand,
-          model: data.model,
-          year: data.year,
-          mileage: data.mileage,
-          vehicleValue: data.vehicleValue,
-          sessionId: data.sessionId,
-          // Atribuição: leva campanha/termo/gclid pro CRM (antes era descartada)
-          traffic: data.traffic,
-          leadSource: fonteLabels[fonte],
-        })
-      : { success: false, error: 'sem telefone — não enviado ao Fykos' }
+    // E-mail, WhatsApp e Fykos (ver src/lib/entrega-de-lead.ts).
+    const resultado = await entregarLead({
+      tipo: notificationType,
+      nome: data.name,
+      email: data.email,
+      telefone: data.phone,
+      assunto: data.subject,
+      mensagem: data.message,
+      paginaDeOrigem: data.sourcePage,
+      metadata,
+      marca: data.brand,
+      modelo: data.model,
+      ano: data.year,
+      km: data.mileage,
+      valor: data.vehicleValue,
+      sessionId: data.sessionId,
+      // Atribuição: leva campanha/termo/gclid pro CRM (antes era descartada)
+      traffic: data.traffic,
+      rotuloDeOrigem: fonteLabels[fonte],
+    })
 
     // A rota respondia 200 success:true mesmo com TODOS os canais falhando. Foi
     // isso que escondeu, de 12/02/2026 a 03/08/2026, que nenhum e-mail de lead
     // saía do site: o visitante via "enviado com sucesso", a loja não recebia
     // nada e o log de erro não era lido. Se nenhum canal entregou, o lead não
     // chegou a ninguém — e a resposta precisa dizer isso.
-    const entregue =
-      notificationResult.email.success ||
-      notificationResult.avisa.success ||
-      fykosResult.success
+    const entregue = resultado.entregue
 
     if (!entregue) {
       console.error('[Contact API] NENHUM canal entregou o lead:', {
-        email: notificationResult.email.error,
-        avisa: notificationResult.avisa.error,
-        fykos: fykosResult.error,
+        email: resultado.erros.email,
+        avisa: resultado.erros.avisa,
+        fykos: resultado.erros.fykos,
         senderEmail: data.email,
         sourcePage: data.sourcePage,
       })
@@ -190,9 +161,9 @@ export async function POST(request: NextRequest) {
       success: true,
       message: 'Mensagem enviada com sucesso!',
       notifications: {
-        email: notificationResult.email.success,
-        avisa: notificationResult.avisa.success,
-        fykos: fykosResult.success,
+        email: resultado.email,
+        avisa: resultado.avisa,
+        fykos: resultado.fykos,
       }
     })
   } catch (error) {

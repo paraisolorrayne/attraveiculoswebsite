@@ -447,3 +447,10 @@ describe('Linktree — link da bio do Instagram (27/08/2026)', () => {
     expect(rotuloFonte(SEM_FONTE)).toBe(SEM_FONTE)
   })
 })
+
+describe('classificarCanal — links do servidor MCP', () => {
+  it('utm_medium=mcp é assistente de IA mesmo com cliente desconhecido', () => {
+    expect(classificarCanal({ utm_source: 'muse', utm_medium: 'mcp' })).toBe('assistente_ia')
+    expect(classificarCanal({ utm_source: 'agente-ia', utm_medium: 'MCP' })).toBe('assistente_ia')
+  })
+})

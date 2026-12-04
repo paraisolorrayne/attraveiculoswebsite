@@ -67,6 +67,9 @@ const PUBLICOS = [
 	'/_next/image?url=%2Fimages%2Fhero.jpg&w=1080&q=75',
 	'/veiculos?_rsc=1b3ag',
 	'/site.webmanifest',
+	// Descoberta para agentes de IA (Muse): o `/*.json$` não pode pegá-lo.
+	'/.well-known/poppy.json',
+	'/api/mcp/docs',
 ]
 const RESTRITOS = [
 	'/admin/',
@@ -76,6 +79,8 @@ const RESTRITOS = [
 	'/api/vehicles',
 	'/api/llm/gaps',
 	'/api/llm/monitor',
+	// O servidor MCP em si não é para rastrear: só a documentação.
+	'/api/mcp',
 	'/api/sessions/card/123',
 	'/creative/vendido/municipios.json',
 ]
@@ -83,7 +88,7 @@ const RESTRITOS = [
 describe('robots.txt publicado', () => {
 	const { texto, robots } = publicado()
 
-	it.each(['OAI-SearchBot', 'ChatGPT-User', 'Googlebot', 'Bingbot', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'OAI-AdsBot', 'robo-qualquer'])(
+	it.each(['OAI-SearchBot', 'ChatGPT-User', 'Googlebot', 'Bingbot', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'meta-externalagent', 'meta-externalfetcher', 'meta-webindexer', 'OAI-AdsBot', 'robo-qualquer'])(
 		'%s lê as páginas públicas e não as áreas restritas',
 		agente => {
 			for (const caminho of PUBLICOS) expect({ agente, caminho, ok: decidir(robots, agente, caminho).permitido }).toEqual({ agente, caminho, ok: true })
@@ -115,7 +120,7 @@ describe('robots.txt publicado', () => {
 		expect(decidir(robots, 'Googlebot-Image', '/admin/').permitido).toBe(false)
 	})
 
-	it('as exceções de API são só as duas públicas, sem a variante redundante com ?q=', () => {
+	it('as exceções de API são só as públicas, sem a variante redundante com ?q=', () => {
 		const liberadasEmApi = new Set(robots.grupos.flatMap(g => g.regras)
 			.filter(r => r.tipo === 'allow' && r.caminho.startsWith('/api/'))
 			.map(r => r.caminho))

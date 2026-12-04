@@ -1,0 +1,15 @@
+{
+  "protocol_version": "1.0",
+  "organization": {
+    "name": "Attra Veículos",
+    "domain": "attraveiculos.com.br",
+    "logo_uri": "https://attraveiculos.com.br/android-chrome-512x512.png"
+  },
+  "apis": [
+    {
+      "type": "mcp",
+      "url": "https://attraveiculos.com.br/api/mcp",
+      "description": "Estoque real da Attra Veículos (seminovos premium, Uberlândia-MG): busca, ficha do veículo, critérios de procedência, pedido de contato, agendamento de videochamada ou visita e pedido de cancelamento. Público, sem login. Documentação: https://attraveiculos.com.br/api/mcp/docs"
+    }
+  ]
+}

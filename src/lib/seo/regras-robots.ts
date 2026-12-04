@@ -33,7 +33,14 @@ import type { MetadataRoute } from 'next'
  *
  * Nenhuma das duas expõe dado que a página não mostra: é o estoque público.
  */
-export const APIS_PUBLICAS = ['/api/llm/vehicles', '/api/vehicles/search']
+export const APIS_PUBLICAS = ['/api/llm/vehicles', '/api/vehicles/search', '/api/mcp/docs']
+
+/**
+ * Documentos de descoberta para agentes de IA (`/.well-known/poppy.json`, do
+ * Personal Agent Protocol que o Muse da Meta lê). Liberação explícita porque o
+ * `/*.json$` de RESTRICOES pegaria o poppy.json, e a regra mais longa vence.
+ */
+export const DESCOBERTA = ['/.well-known/']
 
 /**
  * O que nenhum robô deve rastrear, repetido em TODOS os grupos.
@@ -91,12 +98,16 @@ const OUTROS_ROBOS_DE_IA = [
   'Applebot-Extended', // Apple — Apple Intelligence
   'Amazonbot',         // Amazon — Alexa
   'CCBot',             // Common Crawl — base de vários modelos
-  'meta-externalagent',// Meta AI
+  'meta-externalagent',// Meta — treinamento e produtos de IA
+  // Meta — busca um link a pedido do usuário (Meta AI, Muse). A Meta avisa que
+  // pode não seguir o robots.txt; a liberação fica escrita mesmo assim.
+  'meta-externalfetcher',
+  'meta-webindexer',   // Meta — índice de busca da Meta AI
 ]
 
 /** Grupo de leitura pública: o site inteiro, as APIs públicas, sem as áreas restritas. */
 function publico(userAgent: string | string[]) {
-  return { userAgent, allow: ['/', ...APIS_PUBLICAS], disallow: RESTRICOES }
+  return { userAgent, allow: ['/', ...APIS_PUBLICAS, ...DESCOBERTA], disallow: RESTRICOES }
 }
 
 export function montarRobots({
