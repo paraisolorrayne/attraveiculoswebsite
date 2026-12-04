@@ -9,7 +9,8 @@ function montar(over: Partial<DependenciasDoProtocolo> = {}) {
     detalhar_veiculo: vi.fn(async () => { throw new ErroDeFerramenta('Não há veículo') }),
     criterios_da_attra: vi.fn(async () => { throw new Error('banco caiu') }),
     registrar_interesse: vi.fn(async () => ({ texto: 'registrado', dados: { status: 'registrado' }, resultados: 1 })),
-    pedir_visita: vi.fn(async () => ({ texto: 'pedido', dados: {}, resultados: 1 })),
+    agendar_contato: vi.fn(async () => ({ texto: 'pedido', dados: {}, resultados: 1 })),
+    solicitar_cancelamento: vi.fn(async () => ({ texto: 'cancelamento', dados: {}, resultados: 1 })),
   } as unknown as Ferramentas
   const registrar = vi.fn()
   const deps: DependenciasDoProtocolo = {
@@ -49,11 +50,11 @@ describe('protocolo MCP', () => {
     expect(r).toEqual({ status: 202, corpo: null, cabecalhos: {} })
   })
 
-  it('tools/list: as 5 ferramentas, com anotações e sem o campo interno', async () => {
+  it('tools/list: as 6 ferramentas, com anotações e sem o campo interno', async () => {
     const { deps } = montar()
     const r = await tratarRequisicao(rpc('tools/list'), null, deps)
     const tools = (r.corpo as { result: { tools: Array<Record<string, unknown>> } }).result.tools
-    expect(tools.map(t => t.name)).toEqual(['buscar_veiculos', 'detalhar_veiculo', 'criterios_da_attra', 'registrar_interesse', 'pedir_visita'])
+    expect(tools.map(t => t.name)).toEqual(['buscar_veiculos', 'detalhar_veiculo', 'criterios_da_attra', 'registrar_interesse', 'agendar_contato', 'solicitar_cancelamento'])
     expect(tools.every(t => !('tipo' in t) && t.annotations && t.inputSchema)).toBe(true)
     const leitura = tools.find(t => t.name === 'buscar_veiculos')!.annotations as Record<string, boolean>
     const escrita = tools.find(t => t.name === 'registrar_interesse')!.annotations as Record<string, boolean>
@@ -103,9 +104,9 @@ describe('protocolo MCP', () => {
 
   it('limite de taxa: não chama a ferramenta', async () => {
     const { deps, ferramentas } = montar({ limitar: () => false })
-    const r = await tratarRequisicao(rpc('tools/call', { name: 'pedir_visita', arguments: {} }), null, deps)
+    const r = await tratarRequisicao(rpc('tools/call', { name: 'agendar_contato', arguments: {} }), null, deps)
     expect((r.corpo as { result: { isError: boolean } }).result.isError).toBe(true)
-    expect(ferramentas.pedir_visita).not.toHaveBeenCalled()
+    expect(ferramentas.agendar_contato).not.toHaveBeenCalled()
   })
 
   it('erros de protocolo', async () => {
@@ -132,9 +133,10 @@ describe('protocolo MCP', () => {
 
   it('descrições factuais: escrita avisa que envia dado pessoal e que não é confirmação', () => {
     const escrita = DEFINICOES.filter(d => d.tipo === 'escrita')
-    expect(escrita.map(d => d.name)).toEqual(['registrar_interesse', 'pedir_visita'])
+    expect(escrita.map(d => d.name)).toEqual(['registrar_interesse', 'agendar_contato', 'solicitar_cancelamento'])
     for (const d of escrita) expect(d.description).toContain('nome e telefone')
-    expect(DEFINICOES.find(d => d.name === 'pedir_visita')!.description).toContain('Não é agendamento confirmado')
+    expect(DEFINICOES.find(d => d.name === 'agendar_contato')!.description).toContain('Não é horário confirmado')
+    expect(DEFINICOES.find(d => d.name === 'agendar_contato')!.description).toContain('videochamada')
     expect(DEFINICOES.find(d => d.name === 'registrar_interesse')!.description).toContain('Não deduza o prazo')
   })
 

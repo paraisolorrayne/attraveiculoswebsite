@@ -32,6 +32,8 @@ const ferramentas = criarFerramentas({
   buscaSemantica: (pergunta, limite) => semanticSearch(pergunta, limite),
   entregarLead,
   agora: () => new Date(),
+  // 6 caracteres hexadecimais: curto para a pessoa repetir, raro de colidir no volume da loja.
+  novoProtocolo: () => `AT-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`,
 })
 
 /**

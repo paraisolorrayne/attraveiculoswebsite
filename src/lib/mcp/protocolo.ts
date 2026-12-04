@@ -14,6 +14,7 @@
 
 import {
   ErroDeFerramenta,
+  MODALIDADES,
   PERIODOS_DE_VISITA,
   PRAZOS_DE_COMPRA,
   slugDoCliente,
@@ -130,26 +131,53 @@ export const DEFINICOES: DefinicaoDeFerramenta[] = [
     tipo: 'escrita',
   },
   {
-    name: 'pedir_visita',
-    title: 'Pedir visita à loja da Attra',
+    name: 'agendar_contato',
+    title: 'Agendar contato com a Attra (videochamada ou visita)',
     description:
-      'Envia à equipe da Attra um PEDIDO de visita à loja em Uberlândia, para uma data desejada. ' +
-      'Não é agendamento confirmado: a equipe confirma o horário com a pessoa pelo WhatsApp, e o pedido ' +
-      'não deve ser apresentado como visita marcada. Envia nome e telefone da pessoa à Attra: use só quando ' +
-      'ela pediu a visita e confirmou os dados. A loja abre de segunda a sábado.',
+      'Envia à equipe da Attra um PEDIDO de agendamento para uma data desejada, em uma de duas modalidades: ' +
+      '"videochamada" (pelo WhatsApp, para quem está fora de Uberlândia; a Attra vende para todo o Brasil e entrega ' +
+      'em caminhão fechado) ou "visita" à loja em Uberlândia-MG (para quem está ou vai estar na cidade). ' +
+      'Pergunte à pessoa qual prefere. Não é horário confirmado: a equipe confirma com a pessoa pelo WhatsApp, e o ' +
+      'pedido não deve ser apresentado como agendamento marcado. Devolve um protocolo, usado para cancelar. ' +
+      'Envia nome e telefone da pessoa à Attra: use só quando ela pediu o agendamento e confirmou os dados. ' +
+      'Atendimento de segunda a sábado.',
     inputSchema: {
       type: 'object',
       properties: {
         ...CONTATO,
+        modalidade: { type: 'string', enum: [...MODALIDADES], description: 'videochamada (fora de Uberlândia) ou visita (na loja).' },
         data_desejada: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Data desejada, AAAA-MM-DD (até 60 dias).' },
         periodo: { type: 'string', enum: [...PERIODOS_DE_VISITA], description: 'Período preferido, se a pessoa disse.' },
-        veiculo_slug: { type: 'string', description: 'Slug do veículo que a pessoa quer ver, se houver.' },
+        cidade: { type: 'string', description: 'Cidade onde a pessoa está, se ela disse.' },
+        veiculo_slug: { type: 'string', description: 'Slug do veículo de interesse, se houver.' },
         observacao: { type: 'string', description: 'Algo que a pessoa pediu para a equipe saber.' },
       },
-      required: ['nome', 'telefone', 'data_desejada'],
+      required: ['nome', 'telefone', 'modalidade', 'data_desejada'],
       additionalProperties: false,
     },
-    annotations: { title: 'Pedir visita', ...ESCRITA },
+    annotations: { title: 'Agendar contato', ...ESCRITA },
+    tipo: 'escrita',
+  },
+  {
+    name: 'solicitar_cancelamento',
+    title: 'Solicitar cancelamento de um agendamento',
+    description:
+      'Envia à equipe da Attra o pedido de cancelamento de um agendamento (videochamada ou visita) feito antes. ' +
+      'Identifique pelo protocolo devolvido em agendar_contato ou pela data agendada. A equipe confirma o ' +
+      'cancelamento com a pessoa pelo WhatsApp. Envia nome e telefone da pessoa à Attra: use só quando ela pediu ' +
+      'para cancelar e confirmou os dados.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...CONTATO,
+        protocolo: { type: 'string', description: 'Protocolo devolvido por agendar_contato.' },
+        data_agendada: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Data do agendamento, AAAA-MM-DD, se não houver protocolo.' },
+        motivo: { type: 'string', description: 'Motivo, se a pessoa disse.' },
+      },
+      required: ['nome', 'telefone'],
+      additionalProperties: false,
+    },
+    annotations: { title: 'Solicitar cancelamento', ...ESCRITA },
     tipo: 'escrita',
   },
 ]
@@ -278,7 +306,7 @@ async function tratarUma(
         serverInfo: { name: NOME_DO_SERVIDOR, title: 'Estoque da Attra Veículos', version: VERSAO_DO_SERVIDOR },
         instructions:
           'Estoque real da Attra Veículos (Uberlândia-MG). Cite preço e disponibilidade só como vieram das ' +
-          'ferramentas, com o link da ficha. registrar_interesse e pedir_visita enviam nome e telefone da pessoa ' +
+          'ferramentas, com o link da ficha. registrar_interesse, agendar_contato e solicitar_cancelamento enviam nome e telefone da pessoa ' +
           'à equipe da Attra: use só com o pedido e a confirmação dela.',
       },
       { 'Mcp-Session-Id': novaSessao(clienteNome, deps.uuid()) },

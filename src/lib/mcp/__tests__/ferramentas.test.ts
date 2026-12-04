@@ -45,6 +45,7 @@ function montar(over: Partial<DependenciasDasFerramentas> = {}) {
     entregarLead,
     // Sexta, 04/12/2026, 10h em Brasília.
     agora: () => new Date('2026-12-04T13:00:00Z'),
+    novoProtocolo: () => 'AT-TESTE1',
     ...over,
   }
   return { f: criarFerramentas(deps), entregarLead }
@@ -244,39 +245,95 @@ describe('registrar_interesse', () => {
   })
 })
 
-describe('pedir_visita', () => {
+describe('agendar_contato', () => {
   const base = { nome: 'Pessoa Teste', telefone: '34 99999-0001' }
 
-  it('é pedido, nunca confirmação', async () => {
+  it('videochamada: é pedido, com protocolo, sem endereço da loja', async () => {
     const { f, entregarLead } = montar()
-    const r = await f.pedir_visita({ ...base, data_desejada: '2026-12-05', periodo: 'manha' }, CTX)
-    expect(r.dados.confirmado).toBe(false)
-    expect(r.texto).toContain('não um agendamento confirmado')
-    expect(entregarLead.mock.calls[0][0].mensagem).toContain('Ainda NÃO confirmado')
-    expect(entregarLead.mock.calls[0][0].mensagem).toContain('05/12/2026 (manhã)')
+    const r = await f.agendar_contato({ ...base, modalidade: 'videochamada', data_desejada: '2026-12-07', periodo: 'tarde', cidade: 'São Paulo' }, CTX)
+    expect(r.dados).toMatchObject({ status: 'pedido_enviado', confirmado: false, protocolo: 'AT-TESTE1', modalidade: 'videochamada' })
+    expect(r.dados).not.toHaveProperty('endereco')
+    expect(r.texto).toContain('não um horário confirmado')
+    expect(r.texto).toContain('solicitar_cancelamento')
+    const msg = entregarLead.mock.calls[0][0].mensagem!
+    expect(msg).toContain('PEDIDO DE VIDEOCHAMADA')
+    expect(msg).toContain('Protocolo: AT-TESTE1')
+    expect(msg).toContain('Cidade da pessoa: São Paulo')
+    expect(msg).toContain('07/12/2026 (tarde)')
   })
 
-  it('recusa data passada, domingo e mais de 60 dias', async () => {
-    const { f } = montar()
-    await expect(f.pedir_visita({ ...base, data_desejada: '2026-12-03' }, CTX)).rejects.toThrow('já passou')
-    await expect(f.pedir_visita({ ...base, data_desejada: '2026-12-06' }, CTX)).rejects.toThrow('não abre')
-    await expect(f.pedir_visita({ ...base, data_desejada: '2027-03-01' }, CTX)).rejects.toThrow('60 dias')
-    await expect(f.pedir_visita({ ...base, data_desejada: '05/12/2026' }, CTX)).rejects.toThrow('AAAA-MM-DD')
-    await expect(f.pedir_visita({ ...base, data_desejada: '2026-12-31' }, CTX)).resolves.toBeTruthy()
-    await expect(f.pedir_visita({ ...base, data_desejada: '2027-01-32' }, CTX)).rejects.toThrow('data válida')
-    await expect(f.pedir_visita({ ...base, data_desejada: '2026-11-31' }, CTX)).rejects.toThrow('data válida')
+  it('visita: traz endereço e mapa', async () => {
+    const { f, entregarLead } = montar()
+    const r = await f.agendar_contato({ ...base, modalidade: 'visita', data_desejada: '2026-12-05', periodo: 'manha' }, CTX)
+    expect(r.dados).toHaveProperty('endereco')
+    expect(entregarLead.mock.calls[0][0].mensagem).toContain('PEDIDO DE VISITA À LOJA')
   })
 
-  it('sábado só de manhã; hoje depois de fechar não', async () => {
+  it('modalidade é obrigatória', async () => {
     const { f } = montar()
-    await expect(f.pedir_visita({ ...base, data_desejada: '2026-12-05', periodo: 'tarde' }, CTX)).rejects.toThrow('só dá de manhã')
+    await expect(f.agendar_contato({ ...base, data_desejada: '2026-12-07' }, CTX)).rejects.toThrow('videochamada ou visita')
+    await expect(f.agendar_contato({ ...base, modalidade: 'telefone', data_desejada: '2026-12-07' }, CTX)).rejects.toThrow('aceita só')
+  })
+
+  it('repetição devolve o mesmo protocolo e não reenvia', async () => {
+    let n = 0
+    const { f, entregarLead } = montar({ novoProtocolo: () => `AT-${++n}` })
+    const a = await f.agendar_contato({ ...base, modalidade: 'videochamada', data_desejada: '2026-12-07' }, CTX)
+    const b = await f.agendar_contato({ ...base, modalidade: 'videochamada', data_desejada: '2026-12-07' }, CTX)
+    expect(b.dados).toMatchObject({ status: 'pedido_ja_enviado', protocolo: a.dados.protocolo })
+    expect(entregarLead).toHaveBeenCalledTimes(1)
+  })
+
+  it('recusa data passada, inexistente, domingo e mais de 60 dias', async () => {
+    const { f } = montar()
+    const c = { ...base, modalidade: 'videochamada' }
+    await expect(f.agendar_contato({ ...c, data_desejada: '2026-12-03' }, CTX)).rejects.toThrow('já passou')
+    await expect(f.agendar_contato({ ...c, data_desejada: '2026-12-06' }, CTX)).rejects.toThrow('não atende nesse dia')
+    await expect(f.agendar_contato({ ...c, data_desejada: '2027-03-01' }, CTX)).rejects.toThrow('60 dias')
+    await expect(f.agendar_contato({ ...c, data_desejada: '05/12/2026' }, CTX)).rejects.toThrow('AAAA-MM-DD')
+    await expect(f.agendar_contato({ ...c, data_desejada: '2026-11-31' }, CTX)).rejects.toThrow('data válida')
+    await expect(f.agendar_contato({ ...base, modalidade: 'visita', data_desejada: '2026-12-06' }, CTX)).rejects.toThrow('A loja não atende')
+  })
+
+  it('sábado só de manhã; hoje depois do horário não', async () => {
+    const { f } = montar()
+    await expect(f.agendar_contato({ ...base, modalidade: 'visita', data_desejada: '2026-12-05', periodo: 'tarde' }, CTX)).rejects.toThrow('só dá de manhã')
     const { f: noite } = montar({ agora: () => new Date('2026-12-04T22:00:00Z') }) // 19h em Brasília
-    await expect(noite.pedir_visita({ ...base, data_desejada: '2026-12-04' }, CTX)).rejects.toThrow('já fechou hoje')
+    await expect(noite.agendar_contato({ ...base, modalidade: 'videochamada', data_desejada: '2026-12-04' }, CTX)).rejects.toThrow('já encerrou')
   })
 
-  it('hoje vale', async () => {
+  it('hoje, dentro do horário, vale', async () => {
     const { f } = montar()
-    const r = await f.pedir_visita({ ...base, data_desejada: '2026-12-04' }, CTX)
+    const r = await f.agendar_contato({ ...base, modalidade: 'videochamada', data_desejada: '2026-12-04' }, CTX)
     expect(r.dados.status).toBe('pedido_enviado')
+  })
+})
+
+describe('solicitar_cancelamento', () => {
+  const base = { nome: 'Pessoa Teste', telefone: '34 99999-0001' }
+
+  it('envia a solicitação com protocolo; nunca dá como cancelado', async () => {
+    const { f, entregarLead } = montar()
+    const r = await f.solicitar_cancelamento({ ...base, protocolo: 'at-teste1', motivo: 'mudou de ideia' }, CTX)
+    expect(r.dados).toMatchObject({ status: 'cancelamento_solicitado', confirmado: false, protocolo: 'AT-TESTE1' })
+    const msg = entregarLead.mock.calls[0][0].mensagem!
+    expect(msg).toContain('SOLICITAÇÃO DE CANCELAMENTO')
+    expect(msg).toContain('Protocolo: AT-TESTE1')
+    expect(msg).toContain('Motivo: mudou de ideia')
+  })
+
+  it('aceita a data no lugar do protocolo; exige um dos dois', async () => {
+    const { f, entregarLead } = montar()
+    await f.solicitar_cancelamento({ ...base, data_agendada: '2026-12-07' }, CTX)
+    expect(entregarLead.mock.calls[0][0].mensagem).toContain('Data agendada: 07/12/2026')
+    await expect(f.solicitar_cancelamento(base, CTX)).rejects.toThrow('protocolo do agendamento ou a data')
+  })
+
+  it('repetição não reenvia', async () => {
+    const { f, entregarLead } = montar()
+    await f.solicitar_cancelamento({ ...base, protocolo: 'AT-1' }, CTX)
+    const r = await f.solicitar_cancelamento({ ...base, protocolo: 'AT-1' }, CTX)
+    expect(r.dados.status).toBe('cancelamento_ja_solicitado')
+    expect(entregarLead).toHaveBeenCalledTimes(1)
   })
 })

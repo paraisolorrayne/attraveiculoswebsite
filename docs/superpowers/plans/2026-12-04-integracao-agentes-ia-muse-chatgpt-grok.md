@@ -7,7 +7,11 @@ Fases 1, 2 e 4 implementadas; pacotes de submissão da Fase 3 e da Fase 4 pronto
 Como colocar no ar: `docs/agentes-ia/README.md`.
 
 Decisões tomadas na implementação (a Lorrayne pode reverter):
-- `agendar_visita` virou `pedir_visita`: pedido com data desejada, nunca confirmado pelo conector.
+- `agendar_visita` virou `agendar_contato` (decisão da Lorrayne, 04/12): o público é majoritariamente de fora
+  de Uberlândia (muito em SP) e compra online, então a modalidade é `videochamada` ou `visita` (para quem está
+  ou vai estar na cidade). É pedido com protocolo, nunca confirmado pelo conector.
+- Cancelamento: `solicitar_cancelamento` (pedido da Lorrayne, 04/12), pelo protocolo ou pela data.
+- Grok: caminho de entrada em `docs/agentes-ia/grok.md`.
 - `falar_com_vendedor` virou `registrar_interesse` (nome do spec de 16/08, com `prazo_de_compra`).
 - `buscar_veiculos` aceita pergunta e filtros. Sem índice semântico, cai na busca léxica sobre o estoque
   vivo (como o `/api/vehicles/search` já fazia) em vez de erro: o léxico é a fonte de verdade.

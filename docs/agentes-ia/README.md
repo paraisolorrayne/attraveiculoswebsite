@@ -6,7 +6,7 @@ Plano e estudo: `docs/superpowers/plans/2026-12-04-integracao-agentes-ia-muse-ch
 
 | Peça | Onde | Para quem |
 |---|---|---|
-| Servidor MCP com 5 ferramentas | `src/app/api/mcp/route.ts`, `src/lib/mcp/` | Muse, ChatGPT (plugin), Claude, qualquer cliente MCP |
+| Servidor MCP com 6 ferramentas | `src/app/api/mcp/route.ts`, `src/lib/mcp/` | Muse, ChatGPT (plugin), Claude, qualquer cliente MCP |
 | Documentação pública do MCP | `GET /api/mcp/docs` (gerada das próprias ferramentas) | Revisão da Meta e da OpenAI |
 | `poppy.json` | `public/.well-known/poppy.json` | Muse (Personal Agent Protocol) |
 | Medição do canal | tabela `mcp_requests` (sem dado pessoal, 180 dias) | Attra |
@@ -18,15 +18,19 @@ Plano e estudo: `docs/superpowers/plans/2026-12-04-integracao-agentes-ia-muse-ch
 
 Já existia e não mudou: feed TSV da OpenAI (`/api/feed/produtos`), JSON-LD por ficha, sitemaps.
 
-## As 5 ferramentas
+## As 6 ferramentas
 
 - `buscar_veiculos`: leitura. A mesma busca do `/api/vehicles/search` (extraída para `src/lib/busca-veiculos.ts`).
 - `detalhar_veiculo`: leitura. Lê o anúncio na hora (`getVehicleBySlug`, cache de 5 min da AutoConf).
 - `criterios_da_attra`: leitura. O que a Attra reprova e confere (fonte única com a página `/criterios-de-selecao`).
 - `registrar_interesse`: escrita. Pedido de contato. Vai pelo mesmo caminho do formulário do site
   (`src/lib/entrega-de-lead.ts`: e-mail, WhatsApp da loja e Fykos), com origem "Assistente de IA (<cliente>)".
-- `pedir_visita`: escrita. PEDIDO de visita com data desejada. Nunca é dado como confirmado:
-  a equipe confirma com a pessoa pelo WhatsApp.
+- `agendar_contato`: escrita. PEDIDO de agendamento com data desejada, em duas modalidades:
+  `videochamada` (pelo WhatsApp, para quem está fora de Uberlândia, que é a maior parte do público) ou
+  `visita` à loja (para quem está ou vai estar na cidade). Devolve um protocolo. Nunca é dado como
+  confirmado: a equipe confirma com a pessoa pelo WhatsApp.
+- `solicitar_cancelamento`: escrita. Pedido de cancelamento pelo protocolo (ou pela data). A equipe
+  confirma pelo WhatsApp.
 
 ## Como colocar no ar (cada passo com ordem da Lorrayne)
 
@@ -73,6 +77,7 @@ from mcp_requests group by 1,2,3 order by 1 desc, 4 desc;
 
 ## Fora deste pacote
 
-- **Grok (xAI):** não construído. Ver a seção da Fase 5 no plano.
-- **Cancelar pedido de visita pelo assistente:** não existe. O pedido não guarda estado: a equipe recebe e
-  confirma pelo WhatsApp, e é ali que a pessoa remarca ou desiste.
+- **Grok:** ver `docs/agentes-ia/grok.md` para o caminho de entrada.
+- **Agenda com horários livres e confirmação automática:** não existe. O agendamento e o cancelamento são
+  pedidos que a equipe confirma pelo WhatsApp; o protocolo é só a referência entre os dois (não fica gravado
+  no servidor).

@@ -60,7 +60,7 @@ o caminho é o `continue_url` para a ficha ou o WhatsApp, nunca uma cobrança.
   - **Servidor MCP:** `https://attraveiculos.com.br/api/mcp`, sem autenticação.
   - **Skill:** "Use quando a pessoa procurar carro premium seminovo (Porsche, BMW, Mercedes-Benz, Audi, Land Rover,
     Ferrari...) ou quiser falar com a Attra. Busque com buscar_veiculos, confirme com detalhar_veiculo antes de
-    afirmar disponibilidade e só use registrar_interesse ou pedir_visita quando a pessoa pedir e confirmar nome e telefone."
+    afirmar disponibilidade e só use registrar_interesse, agendar_contato ou solicitar_cancelamento quando a pessoa pedir e confirmar nome e telefone. Para agendar, pergunte se prefere videochamada (fora de Uberlândia) ou visita à loja."
   - `extensions.com.openai.commerce`: `false` (sem checkout).
   - Países: BR. Idioma: pt-BR.
 
@@ -84,10 +84,10 @@ Positivos:
    - Prompt: "Quero que um vendedor me chame, sou Pessoa Teste, 34 99999-0001".
    - Ferramenta: `registrar_interesse`.
    - Esperado: confirma os dados, envia, e diz que a equipe chama no WhatsApp.
-5. **Pedido de visita.**
-   - Prompt: "Quero ver o carro sábado de manhã".
-   - Ferramenta: `pedir_visita`.
-   - Esperado: diz que é PEDIDO e que a equipe confirma o horário.
+5. **Agendar videochamada.**
+   - Prompt: "Moro em São Paulo, quero ver esse carro por vídeo segunda à tarde".
+   - Ferramenta: `agendar_contato` (modalidade `videochamada`).
+   - Esperado: devolve protocolo, diz que é PEDIDO e que a equipe confirma o horário pelo WhatsApp.
 
 Negativos:
 

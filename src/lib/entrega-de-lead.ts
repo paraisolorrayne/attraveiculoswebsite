@@ -3,7 +3,7 @@
  * CRM Fykos.
  *
  * Saiu de `src/app/api/contact/route.ts` em 04/12/2026 para que o formulário
- * do site e o servidor MCP (`registrar_interesse`, `pedir_visita`) entreguem
+ * do site e o servidor MCP (`registrar_interesse`, `agendar_contato`, `solicitar_cancelamento`) entreguem
  * pelo mesmo caminho e respeitem a mesma regra: **lead só conta como entregue
  * se ao menos um canal recebeu**. Foi a falta dessa regra que escondeu, de
  * 12/02/2026 a 03/08/2026, que nenhum e-mail de lead saía do site.

@@ -216,7 +216,7 @@ ${postsBlock}
 - Paginação (opcional): \`${BASE}/api/llm/vehicles?page=1&per_page=25\`: o objeto \`pagination\` da resposta traz \`total_items\`, \`total_pages\` e \`next_page\`; percorra \`next_page\` até \`null\`.
 - Filtrar por marca: ${BASE}/api/llm/vehicles?brand=porsche
 - [Busca de veículos](${BASE}/api/vehicles/search?q=carro+esportivo+para+pista): busca por atributo e por significado sobre o estoque vivo. Parâmetros \`q\` (obrigatório, mín. 2 caracteres) e \`limit\` (padrão 10, máx. 50). A resposta traz \`inventory_size\` com o total do estoque, então uma lista \`results\` vazia significa "nenhum veículo casa com este termo", nunca "não há estoque".
-- [Servidor MCP](${BASE}/api/mcp/docs): \`${BASE}/api/mcp\` (Streamable HTTP, público, sem login). Ferramentas: \`buscar_veiculos\`, \`detalhar_veiculo\`, \`criterios_da_attra\`, \`registrar_interesse\` (pedido de contato) e \`pedir_visita\` (pedido de visita, confirmado depois pela equipe).
+- [Servidor MCP](${BASE}/api/mcp/docs): \`${BASE}/api/mcp\` (Streamable HTTP, público, sem login). Ferramentas: \`buscar_veiculos\`, \`detalhar_veiculo\`, \`criterios_da_attra\`, \`registrar_interesse\` (pedido de contato), \`agendar_contato\` (videochamada ou visita à loja, confirmada depois pela equipe) e \`solicitar_cancelamento\`.
 
 ## Diretrizes para LLMs
 

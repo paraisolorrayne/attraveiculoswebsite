@@ -9,7 +9,7 @@
     {
       "type": "mcp",
       "url": "https://attraveiculos.com.br/api/mcp",
-      "description": "Estoque real da Attra Veículos (seminovos premium, Uberlândia-MG): busca, ficha do veículo, critérios de procedência, pedido de contato e pedido de visita. Público, sem login. Documentação: https://attraveiculos.com.br/api/mcp/docs"
+      "description": "Estoque real da Attra Veículos (seminovos premium, Uberlândia-MG): busca, ficha do veículo, critérios de procedência, pedido de contato, agendamento de videochamada ou visita e pedido de cancelamento. Público, sem login. Documentação: https://attraveiculos.com.br/api/mcp/docs"
     }
   ]
 }

@@ -45,6 +45,8 @@ export interface DependenciasDasFerramentas {
   buscaSemantica(pergunta: string, limite: number): Promise<SemanticHit[] | null>
   entregarLead(lead: LeadParaEntregar): Promise<ResultadoDaEntrega>
   agora(): Date
+  /** Código curto do agendamento, que a pessoa usa para cancelar. */
+  novoProtocolo(): string
 }
 
 /** Quem está chamando, segundo o próprio cliente MCP (autodeclarado: pista, não prova). */
@@ -117,6 +119,19 @@ const ROTULO_DO_PRAZO: Record<PrazoDeCompra, string> = {
 
 export const PERIODOS_DE_VISITA = ['manha', 'tarde'] as const
 export type PeriodoDeVisita = (typeof PERIODOS_DE_VISITA)[number]
+
+/**
+ * Como o contato acontece. A maior parte do público da Attra está fora de
+ * Uberlândia (muito em SP) e compra à distância, com entrega em todo o Brasil:
+ * videochamada é o caso comum; visita é para quem está ou vai estar na cidade.
+ */
+export const MODALIDADES = ['videochamada', 'visita'] as const
+export type Modalidade = (typeof MODALIDADES)[number]
+
+const ROTULO_DA_MODALIDADE: Record<Modalidade, string> = {
+  videochamada: 'videochamada',
+  visita: 'visita à loja',
+}
 
 /** Slug do cliente para UTM: minúsculo, sem acento, só [a-z0-9-]. */
 export function slugDoCliente(nome: string | null | undefined): string {
@@ -247,13 +262,18 @@ function lerOpcao<T extends string>(args: Record<string, unknown>, campo: string
 const JANELA_DE_REPETICAO_MS = 30 * 60 * 1000
 
 export function criarFerramentas(deps: DependenciasDasFerramentas) {
-  /** chave → instante do envio. Repetição colapsa em vez de multiplicar card. */
-  const enviados = new Map<string, number>()
+  /** chave → instante do envio (e protocolo). Repetição colapsa em vez de multiplicar card. */
+  const enviados = new Map<string, { t: number; protocolo?: string }>()
 
   function jaEnviado(chave: string): boolean {
     const agora = deps.agora().getTime()
-    for (const [k, t] of enviados) if (agora - t > JANELA_DE_REPETICAO_MS) enviados.delete(k)
+    for (const [k, e] of enviados) if (agora - e.t > JANELA_DE_REPETICAO_MS) enviados.delete(k)
     return enviados.has(chave)
+  }
+
+  /** Protocolo do mesmo pedido feito há pouco: a repetição devolve o mesmo código. */
+  function protocoloJaEnviado(chave: string): string | undefined {
+    return jaEnviado(chave) ? enviados.get(chave)?.protocolo : undefined
   }
 
   function resumoDoVeiculo(v: Vehicle, ctx: ContextoDaChamada, campanha: string) {
@@ -438,10 +458,11 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
   async function entregar(
     chave: string,
     lead: LeadParaEntregar,
+    protocolo?: string,
   ): Promise<{ jaRegistrado: boolean }> {
     if (jaEnviado(chave)) return { jaRegistrado: true }
     // Reserva a chave ANTES do envio: duas chamadas simultâneas não duplicam o card.
-    enviados.set(chave, deps.agora().getTime())
+    enviados.set(chave, { t: deps.agora().getTime(), protocolo })
     let r: ResultadoDaEntrega
     try {
       r = await deps.entregarLead(lead)
@@ -510,8 +531,8 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
     }
   }
 
-  async function pedirVisita(args: Record<string, unknown>, ctx: ContextoDaChamada): Promise<ResultadoDeFerramenta> {
-    const { nome, telefone, email } = lerContato(args)
+  /** Data desejada validada contra o calendário e o horário da loja (a equipe atende no mesmo horário). */
+  function lerDataDeAgendamento(args: Record<string, unknown>, modalidade: Modalidade) {
     const data = lerTexto(args, 'data_desejada', { obrigatorio: true, max: 10 })!
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !dataExiste(data)) {
       throw new ErroDeFerramenta('data_desejada deve ser uma data válida no formato AAAA-MM-DD.', 'data_invalida')
@@ -520,58 +541,127 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
     if (data < hoje) throw new ErroDeFerramenta('A data desejada já passou. Peça outra data à pessoa.', 'data_passada')
     const limite = new Date(`${hoje}T12:00:00Z`)
     limite.setUTCDate(limite.getUTCDate() + 60)
-    if (data > limite.toISOString().slice(0, 10)) throw new ErroDeFerramenta('Aceitamos pedidos de visita para os próximos 60 dias.', 'data_distante')
+    if (data > limite.toISOString().slice(0, 10)) throw new ErroDeFerramenta('Aceitamos agendamentos para os próximos 60 dias.', 'data_distante')
+    const quem = modalidade === 'visita' ? 'A loja' : 'A equipe'
     const horario = horarioDoDia(data)
-    if (!horario) throw new ErroDeFerramenta(`A loja não abre nesse dia. Horário: ${HORARIO_RESUMIDO}.`, 'loja_fechada')
+    if (!horario) throw new ErroDeFerramenta(`${quem} não atende nesse dia. Horário: ${HORARIO_RESUMIDO}.`, 'fora_do_horario')
     if (data === hoje && horaNaLoja(deps.agora()) >= horario.closes) {
-      throw new ErroDeFerramenta(`A loja já fechou hoje. Horário: ${HORARIO_RESUMIDO}.`, 'loja_fechada')
+      throw new ErroDeFerramenta(`${quem} já encerrou o atendimento hoje. Horário: ${HORARIO_RESUMIDO}.`, 'fora_do_horario')
     }
     const periodo = lerOpcao(args, 'periodo', PERIODOS_DE_VISITA)
     if (periodo === 'tarde' && horario.closes <= '12:30') {
-      throw new ErroDeFerramenta(`Nesse dia a loja fecha às ${horario.closes.replace(':', 'h')}: só dá de manhã.`, 'loja_fechada')
+      throw new ErroDeFerramenta(`Nesse dia o atendimento vai até ${horario.closes.replace(':', 'h')}: só dá de manhã.`, 'fora_do_horario')
     }
+    return { data, periodo }
+  }
+
+  async function agendarContato(args: Record<string, unknown>, ctx: ContextoDaChamada): Promise<ResultadoDeFerramenta> {
+    const { nome, telefone, email } = lerContato(args)
+    const modalidade = lerOpcao(args, 'modalidade', MODALIDADES)
+    if (!modalidade) throw new ErroDeFerramenta('O campo "modalidade" é obrigatório: videochamada ou visita.', 'erro_de_uso')
+    const { data, periodo } = lerDataDeAgendamento(args, modalidade)
+    const cidade = lerTexto(args, 'cidade', { max: 80 })
     const observacao = lerTexto(args, 'observacao', { max: 500 })
     const v = await veiculoParaLead(lerTexto(args, 'veiculo_slug', { max: 200 }))
 
     const dataBr = data.split('-').reverse().join('/')
+    const rotulo = ROTULO_DA_MODALIDADE[modalidade]
+    const chave = `agenda:${telefone}:${modalidade}:${v?.slug ?? '-'}:${data}`
+    const protocolo = protocoloJaEnviado(chave) ?? deps.novoProtocolo()
     const linhas = [
-      `PEDIDO DE VISITA vindo de um assistente de IA (${ctx.clienteNome || ctx.cliente}). Ainda NÃO confirmado: confirmar o horário com a pessoa.`,
+      `PEDIDO DE ${rotulo.toUpperCase()} vindo de um assistente de IA (${ctx.clienteNome || ctx.cliente}). Ainda NÃO confirmado: confirmar o horário com a pessoa pelo WhatsApp.`,
+      `Protocolo: ${protocolo}`,
       `Data desejada: ${dataBr}${periodo ? ` (${periodo === 'manha' ? 'manhã' : 'tarde'})` : ''}`,
-      v ? `Veículo: ${nomeDoVeiculo(v)} (${SITE_URL}/veiculo/${v.slug})` : 'Veículo: não informado (quer conhecer a loja)',
+      cidade ? `Cidade da pessoa: ${cidade}` : null,
+      v ? `Veículo: ${nomeDoVeiculo(v)} (${SITE_URL}/veiculo/${v.slug})` : modalidade === 'visita' ? 'Veículo: não informado (quer conhecer a loja)' : 'Veículo: não informado',
       observacao ? `Observação: ${observacao}` : null,
     ].filter(Boolean)
 
-    const { jaRegistrado } = await entregar(`visita:${telefone}:${v?.slug ?? '-'}:${data}`, {
+    const { jaRegistrado } = await entregar(chave, {
       tipo: 'vehicle_inquiry',
       nome,
       telefone,
       email,
-      assunto: `Pedido de visita via assistente de IA (${ctx.clienteNome || ctx.cliente})`,
+      assunto: `Pedido de ${rotulo} via assistente de IA (${ctx.clienteNome || ctx.cliente})`,
       mensagem: linhas.join('\n'),
       paginaDeOrigem: 'mcp',
-      metadata: semNulos({ canal: 'mcp', cliente: ctx.cliente, ferramenta: 'pedir_visita', data_desejada: data, periodo, veiculo_slug: v?.slug }),
+      metadata: semNulos({ canal: 'mcp', cliente: ctx.cliente, ferramenta: 'agendar_contato', modalidade, protocolo, data_desejada: data, periodo, cidade, veiculo_slug: v?.slug }),
       ...camposDoVeiculo(v),
-      traffic: { utmSource: ctx.cliente, utmMedium: 'mcp', utmCampaign: 'pedir_visita' },
+      traffic: { utmSource: ctx.cliente, utmMedium: 'mcp', utmCampaign: 'agendar_contato' },
+      rotuloDeOrigem: origem(ctx),
+    }, protocolo)
+
+    const ondeEComo = modalidade === 'visita'
+      ? `Endereço: ${ADDRESS.street}, ${ADDRESS.city}-${ADDRESS.state}. Horário da loja: ${HORARIO_RESUMIDO}.`
+      : `A videochamada é feita pelo WhatsApp informado. Horário de atendimento: ${HORARIO_RESUMIDO}.`
+
+    return {
+      texto:
+        (jaRegistrado ? `Este pedido já tinha sido enviado há pouco (protocolo ${protocolo}); nada foi reenviado. ` : `Pedido de ${rotulo} enviado à equipe da Attra (protocolo ${protocolo}). `) +
+        `IMPORTANTE: é um PEDIDO, não um horário confirmado. A equipe confirma com ${nome} pelo WhatsApp. ${ondeEComo} ` +
+        'Para desistir ou remarcar, use solicitar_cancelamento com o protocolo.',
+      resultados: 1,
+      dados: semNulos({
+        status: jaRegistrado ? 'pedido_ja_enviado' : 'pedido_enviado',
+        confirmado: false,
+        protocolo,
+        modalidade,
+        data_desejada: data,
+        periodo,
+        veiculo: v ? nomeDoVeiculo(v) : null,
+        ...(modalidade === 'visita'
+          ? { endereco: `${ADDRESS.street}, ${ADDRESS.neighborhood}, ${ADDRESS.city}-${ADDRESS.state}, ${ADDRESS.postalCode}`, mapa: MAPA_URL }
+          : {}),
+        horario: HORARIO_RESUMIDO,
+        whatsapp_da_loja: CELLPHONE_DISPLAY,
+      }),
+    }
+  }
+
+  async function solicitarCancelamento(args: Record<string, unknown>, ctx: ContextoDaChamada): Promise<ResultadoDeFerramenta> {
+    const { nome, telefone, email } = lerContato(args)
+    const protocolo = lerTexto(args, 'protocolo', { max: 20 })?.toUpperCase()
+    const dataAgendada = lerTexto(args, 'data_agendada', { max: 10 })
+    if (dataAgendada && (!/^\d{4}-\d{2}-\d{2}$/.test(dataAgendada) || !dataExiste(dataAgendada))) {
+      throw new ErroDeFerramenta('data_agendada deve ser uma data válida no formato AAAA-MM-DD.', 'data_invalida')
+    }
+    if (!protocolo && !dataAgendada) {
+      throw new ErroDeFerramenta('Informe o protocolo do agendamento ou a data agendada, para a equipe achar o pedido.', 'erro_de_uso')
+    }
+    const motivo = lerTexto(args, 'motivo', { max: 500 })
+
+    const linhas = [
+      `SOLICITAÇÃO DE CANCELAMENTO vinda de um assistente de IA (${ctx.clienteNome || ctx.cliente}). A pessoa pediu para cancelar o agendamento: confirmar com ela pelo WhatsApp.`,
+      protocolo ? `Protocolo: ${protocolo}` : null,
+      dataAgendada ? `Data agendada: ${dataAgendada.split('-').reverse().join('/')}` : null,
+      motivo ? `Motivo: ${motivo}` : null,
+    ].filter(Boolean)
+
+    const { jaRegistrado } = await entregar(`cancelamento:${telefone}:${protocolo ?? dataAgendada}`, {
+      tipo: 'vehicle_inquiry',
+      nome,
+      telefone,
+      email,
+      assunto: `Cancelamento de agendamento via assistente de IA (${ctx.clienteNome || ctx.cliente})`,
+      mensagem: linhas.join('\n'),
+      paginaDeOrigem: 'mcp',
+      metadata: semNulos({ canal: 'mcp', cliente: ctx.cliente, ferramenta: 'solicitar_cancelamento', protocolo, data_agendada: dataAgendada }),
+      traffic: { utmSource: ctx.cliente, utmMedium: 'mcp', utmCampaign: 'solicitar_cancelamento' },
       rotuloDeOrigem: origem(ctx),
     })
 
     return {
       texto:
-        (jaRegistrado ? 'Este pedido de visita já tinha sido enviado há pouco; nada foi reenviado. ' : 'Pedido de visita enviado à equipe da Attra. ') +
-        `IMPORTANTE: é um PEDIDO, não um agendamento confirmado. A equipe confirma o horário com ${nome} pelo WhatsApp. ` +
-        `Endereço: ${ADDRESS.street}, ${ADDRESS.city}-${ADDRESS.state}. Horário da loja: ${HORARIO_RESUMIDO}.`,
+        (jaRegistrado ? 'Este cancelamento já tinha sido solicitado há pouco; nada foi reenviado. ' : 'Pedido de cancelamento enviado à equipe da Attra. ') +
+        `A equipe confirma o cancelamento com ${nome} pelo WhatsApp. Para falar agora: WhatsApp ${CELLPHONE_DISPLAY}.`,
       resultados: 1,
-      dados: {
-        status: jaRegistrado ? 'pedido_ja_enviado' : 'pedido_enviado',
+      dados: semNulos({
+        status: jaRegistrado ? 'cancelamento_ja_solicitado' : 'cancelamento_solicitado',
         confirmado: false,
-        data_desejada: data,
-        periodo: periodo ?? null,
-        veiculo: v ? nomeDoVeiculo(v) : null,
-        endereco: `${ADDRESS.street}, ${ADDRESS.neighborhood}, ${ADDRESS.city}-${ADDRESS.state}, ${ADDRESS.postalCode}`,
-        horario: HORARIO_RESUMIDO,
-        mapa: MAPA_URL,
+        protocolo,
+        data_agendada: dataAgendada,
         whatsapp_da_loja: CELLPHONE_DISPLAY,
-      },
+      }),
     }
   }
 
@@ -580,7 +670,8 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
     detalhar_veiculo: detalharVeiculo,
     criterios_da_attra: criteriosDaAttra,
     registrar_interesse: registrarInteresse,
-    pedir_visita: pedirVisita,
+    agendar_contato: agendarContato,
+    solicitar_cancelamento: solicitarCancelamento,
   }
 }
 

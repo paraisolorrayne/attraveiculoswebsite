@@ -14,8 +14,9 @@ As diretrizes (1.1) pedem que o conector **complete** a tarefa, incluindo dispon
 confirmação. Mandar o usuário terminar no site "does not meet the completion requirement". No exemplo de
 reserva, um "pending request" não pode ser tratado como reserva confirmada.
 
-Nosso conector conclui a **busca** e a **ficha**. O contato e a visita terminam como pedido, que a equipe
-confirma pelo WhatsApp, e isso está dito com clareza em cada resposta. Não existe agenda de visitas no site
+Nosso conector conclui a **busca** e a **ficha**. O contato, o agendamento (videochamada ou visita) e o
+cancelamento terminam como pedido, que a equipe confirma pelo WhatsApp, e isso está dito com clareza em cada
+resposta (com protocolo). Não existe agenda de horários no site
 nem no Fykos para confirmar na hora. Se a Meta exigir confirmação dentro do conector, será preciso construir
 essa agenda: horários livres por vendedor e confirmação automática.
 
@@ -37,7 +38,8 @@ Já está no repositório em `public/.well-known/poppy.json` e entra no ar com o
   - ver a ficha;
   - saber a procedência;
   - pedir contato de um consultor;
-  - pedir visita à loja.
+  - agendar contato por videochamada (a maior parte do público compra à distância) ou visita à loja;
+  - pedir o cancelamento de um agendamento.
 - **Restrições:** Brasil, pt-BR. Preços em reais. Entrega em todo o Brasil.
 
 ## 5.2 Empresa e termos 🔒
@@ -52,7 +54,7 @@ Já está no repositório em `public/.well-known/poppy.json` e entra no ar com o
 
 - **Quais dados:**
   - leitura: nenhum dado pessoal;
-  - escrita: nome, telefone (WhatsApp), e-mail opcional, o que a pessoa procura e a data desejada da visita.
+  - escrita: nome, telefone (WhatsApp), e-mail opcional, o que a pessoa procura, a modalidade e a data desejada do agendamento, a cidade (opcional).
 - **Por quê:** só para a equipe da Attra entrar em contato e atender o pedido.
 - **Proteção:** HTTPS em trânsito.
   - O servidor MCP não guarda nem registra em log os argumentos.
@@ -83,9 +85,10 @@ Já está no repositório em `public/.well-known/poppy.json` e entra no ar com o
 | `detalhar_veiculo` | Read | perguntar no 1º uso |
 | `criterios_da_attra` | Read | perguntar no 1º uso |
 | `registrar_interesse` | Write (dado pessoal) | **a cada uso**, mostrando nome e telefone |
-| `pedir_visita` | Write (dado pessoal) | **a cada uso**, mostrando nome, telefone e data |
+| `agendar_contato` | Write (dado pessoal) | **a cada uso**, mostrando nome, telefone, modalidade e data |
+| `solicitar_cancelamento` | Write (dado pessoal) | **a cada uso**, mostrando nome, telefone e protocolo |
 
-- **Duplicidade (4.5):** o mesmo pedido (telefone + ferramenta + carro + texto do pedido, e a data no caso da visita) em 30
+- **Duplicidade (4.5):** o mesmo pedido (telefone + ferramenta + carro + texto do pedido, ou modalidade e data no agendamento; a repetição devolve o mesmo protocolo) em 30
   minutos não é reenviado. A resposta traz `ja_registrado` ou `pedido_ja_enviado`.
 - **Estados devolvidos:**
   - `registrado`;
@@ -103,9 +106,12 @@ Já está no repositório em `public/.well-known/poppy.json` e entra no ar com o
   1. "Procuro um Porsche até 1 milhão" → `buscar_veiculos`.
   2. "Me mostra os detalhes do primeiro" → `detalhar_veiculo`.
   3. "Vocês aceitam carro de leilão?" → `criterios_da_attra`.
-  4. "Quero visitar a loja sábado de manhã para ver esse carro" → o assistente pede nome e telefone, mostra
-     o resumo, pede aprovação e chama `pedir_visita`. A resposta diz que é pedido e que a equipe confirma.
+  4. "Moro em São Paulo, quero ver esse carro por vídeo na segunda à tarde" → o assistente pede nome e
+     telefone, mostra o resumo, pede aprovação e chama `agendar_contato` (videochamada). A resposta traz o
+     protocolo e diz que é pedido e que a equipe confirma.
   5. Repetir o passo 4 → `pedido_ja_enviado`, nada reenviado.
-  6. Pedir visita num domingo → erro "A loja não abre nesse dia".
-- **Cancelar agendamento:** o plano pedia isso, mas não há agendamento confirmado, então não há o que
-  cancelar dentro do conector. A pessoa desiste ou remarca com a equipe pelo WhatsApp.
+  6. Pedir visita à loja num domingo → erro "A loja não atende nesse dia".
+  7. "Preciso cancelar aquele agendamento" → o assistente confirma os dados e chama `solicitar_cancelamento`
+     com o protocolo do passo 4 → `cancelamento_solicitado`, com a equipe confirmando pelo WhatsApp.
+- **Cancelar agendamento:** `solicitar_cancelamento` envia o pedido à equipe, que confirma pelo WhatsApp. O
+  conector nunca dá o cancelamento como concluído (estado `cancelamento_solicitado`).

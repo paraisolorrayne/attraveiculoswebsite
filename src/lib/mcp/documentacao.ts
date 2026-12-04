@@ -18,9 +18,11 @@ const EFEITOS: Record<string, string> = {
   registrar_interesse:
     'Envia nome, telefone, e-mail (opcional) e o texto do pedido à equipe da Attra (e-mail, WhatsApp da loja e CRM). ' +
     'A equipe chama a pessoa no WhatsApp. Não reserva carro, não cobra nada.',
-  pedir_visita:
-    'Envia o pedido de visita (nome, telefone, data desejada) à equipe da Attra pelos mesmos canais. ' +
-    'Não confirma horário: a confirmação é feita pela equipe, com a pessoa, pelo WhatsApp. Não cobra nada.',
+  agendar_contato:
+    'Envia o pedido de agendamento (nome, telefone, modalidade, data desejada) à equipe da Attra pelos mesmos canais, ' +
+    'com um protocolo. Não confirma horário: a confirmação é feita pela equipe, com a pessoa, pelo WhatsApp. Não cobra nada.',
+  solicitar_cancelamento:
+    'Envia à equipe da Attra o pedido de cancelamento (nome, telefone, protocolo ou data). A equipe confirma pelo WhatsApp.',
 }
 
 const SAIDAS: Record<string, string> = {
@@ -28,7 +30,8 @@ const SAIDAS: Record<string, string> = {
   detalhar_veiculo: 'Ficha do veículo: os campos da busca e mais motor, potência, opcionais, descrição e até 10 fotos. Carro vendido sai do estoque: a ficha responde `isError` "não está no estoque atual".',
   criterios_da_attra: '`reprova[]`, `confere[]`, `antes_de_vender[]`, `entrega`, `loja` (endereço, horário, WhatsApp, mapa), `paginas`.',
   registrar_interesse: '`status`: `registrado` ou `ja_registrado` (mesmo pedido nos últimos 30 minutos, nada é reenviado).',
-  pedir_visita: '`status`: `pedido_enviado` ou `pedido_ja_enviado`; `confirmado`: sempre `false`; endereço e horário da loja.',
+  agendar_contato: '`status`: `pedido_enviado` ou `pedido_ja_enviado`; `confirmado`: sempre `false`; `protocolo`; na visita, endereço e mapa.',
+  solicitar_cancelamento: '`status`: `cancelamento_solicitado` ou `cancelamento_ja_solicitado`; `confirmado`: sempre `false`.',
 }
 
 function esquemaEmTabela(schema: Record<string, unknown>): string {
@@ -79,12 +82,12 @@ ${ferramentas}
 ## Permissões e confirmação
 
 - As três ferramentas de leitura não têm efeito e não pedem dado pessoal.
-- \`registrar_interesse\` e \`pedir_visita\` enviam nome e telefone da pessoa à Attra. Devem ser chamadas só quando a pessoa pediu o contato ou a visita e confirmou os dados mostrados.
+- \`registrar_interesse\`, \`agendar_contato\` e \`solicitar_cancelamento\` enviam nome e telefone da pessoa à Attra. Devem ser chamadas só quando a pessoa pediu e confirmou os dados mostrados.
 - Nada é cobrado e nenhum carro é reservado por estas ferramentas.
 
 ## Estados e erros
 
-- Erro de uso (campo inválido, slug inexistente, carro vendido, data em que a loja não abre): resposta com \`isError: true\` e a explicação em texto, para o assistente repassar ou corrigir.
+- Erro de uso (campo inválido, slug inexistente, carro vendido, data fora do horário de atendimento): resposta com \`isError: true\` e a explicação em texto, para o assistente repassar ou corrigir.
 - Falha de entrega do pedido: \`isError: true\` com o WhatsApp da loja (${CELLPHONE_DISPLAY}). O pedido só é dado como registrado quando ao menos um canal da loja recebeu.
 - Estoque fora do ar: \`isError: true\`; o servidor não devolve lista vazia como se não houvesse carros.
 - Ferramenta desconhecida: erro JSON-RPC \`-32602\`. Método desconhecido: \`-32601\`. JSON inválido: \`-32700\`.
@@ -93,7 +96,7 @@ ${ferramentas}
 
 - Por conexão (IP + \`Mcp-Session-Id\`): 60 leituras por minuto e 5 pedidos por hora. Conta para o cliente que reenvia o cabeçalho, como manda o protocolo.
 - Teto por IP, que vale sempre: 300 leituras por minuto e 60 pedidos por hora.
-- Mesmo pedido (telefone + ferramenta + carro + texto, ou + data na visita) em 30 minutos não é reenviado.
+- Mesmo pedido (telefone + ferramenta + carro + texto, ou + modalidade e data no agendamento) em 30 minutos não é reenviado; a repetição devolve o mesmo protocolo.
 - Acima do limite, a resposta é \`isError: true\` com a orientação.
 
 ## Dados
