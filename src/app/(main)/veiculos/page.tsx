@@ -443,6 +443,10 @@ export default async function VeiculosPage({ searchParams }: VeiculosPageProps) 
                 <p className="text-foreground-secondary">
                   <span className="text-foreground font-medium">{total}</span> veículos
                   <span className="text-sm"> · estoque conferido em {formatarDataBR(new Date().toISOString())}</span>
+                  <span className="text-sm"> · </span>
+                  <Link href="/comparar" className="text-sm font-medium text-foreground underline-offset-4 hover:underline">
+                    Comparar carros
+                  </Link>
                 </p>
                 <SortDropdown currentSort={params.ordenar} />
               </div>

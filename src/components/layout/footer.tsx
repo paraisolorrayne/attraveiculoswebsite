@@ -15,6 +15,7 @@ import { PHONE_NUMBER, PHONE_DISPLAY, CELLPHONE_DISPLAY, HORARIO_RESUMIDO, getWh
 // aqui: o rodapé está em todas as páginas (handoff de SEO de 02/11/2026).
 const quickLinks = [
   { name: 'Veículos', href: '/veiculos' },
+  { name: 'Comparar veículos', href: '/comparar' },
   { name: 'Comprar carro de luxo', href: '/comprar' },
   { name: 'Sobre Nós', href: '/sobre' },
   { name: 'Financiamento', href: '/financiamento' },
