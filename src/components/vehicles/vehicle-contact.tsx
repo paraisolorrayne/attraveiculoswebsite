@@ -5,6 +5,19 @@ import { Button } from '@/components/ui/button'
 import { Vehicle } from '@/types'
 import { getWhatsAppUrl, PHONE_NUMBER } from '@/lib/constants'
 import { mensagemWhatsAppDoVeiculo, mensagemPedidoDeDocumentos } from '@/lib/mensagem-whatsapp-veiculo'
+import { linkDaComparacao } from '@/lib/comparar-veiculos'
+
+/** Abre /comparar com este carro já escolhido. Carro vendido não entra: saiu do estoque. */
+function CompararComOutro({ vehicle }: { vehicle: Vehicle }) {
+  return (
+    <a
+      href={linkDaComparacao([vehicle.slug])}
+      className="block text-center text-sm text-foreground-secondary underline-offset-4 hover:text-foreground hover:underline"
+    >
+      Comparar com outro carro
+    </a>
+  )
+}
 
 interface VehicleContactProps {
   vehicle: Vehicle
@@ -56,6 +69,7 @@ export function VehicleContact({ vehicle, compact = false }: VehicleContactProps
             Financiar
           </a>
         </div>
+        {!isSold && <CompararComOutro vehicle={vehicle} />}
       </div>
     )
   }
@@ -106,6 +120,8 @@ export function VehicleContact({ vehicle, compact = false }: VehicleContactProps
             Simular financiamento
           </a>
         )}
+
+        {!isSold && <CompararComOutro vehicle={vehicle} />}
       </div>
 
       {/* Trust badges */}

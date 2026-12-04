@@ -3,6 +3,8 @@
  * Tracks CTA clicks, scroll depth, and content consumption
  */
 
+import { pushAnalyticsEvent } from '@/hooks/use-analytics'
+
 interface AnalyticsEvent {
   event_name: string
   section?: string
@@ -132,6 +134,22 @@ export function setupSectionTraking() {
   sections.forEach((section) => observer.observe(section))
 
   return observer
+}
+
+/**
+ * Comparação feita em /comparar (2 ou mais carros na tela). Escolher carros não
+ * é lead (ver clique-nao-e-lead.test.ts): é um evento à parte.
+ *
+ * Vai pelo dataLayer (pushAnalyticsEvent): em produção o site carrega só o
+ * GTM e não existe window.gtag, então um evento só por gtag não chegava a
+ * lugar nenhum (revisão de 04/12/2026). Para virar evento no GA4, o GTM
+ * precisa de uma tag no evento personalizado `comparar_veiculos`.
+ */
+export function trackComparacao(quantidade: number) {
+  pushAnalyticsEvent('comparar_veiculos', {
+    quantidade,
+    page_path: window.location.pathname,
+  })
 }
 
 // Global type extensions for analytics
