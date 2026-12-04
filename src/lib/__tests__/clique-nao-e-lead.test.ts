@@ -50,12 +50,25 @@ describe('clique não é lead', () => {
     expect(quem((codigo) => ouveClique.test(codigo) && medeLead.test(codigo))).toEqual([])
   })
 
+  it('o clique no WhatsApp vai ao GTM sem valor em dinheiro', () => {
+    // O evento `whatsapp_click` do dataLayer levava o preço do carro como
+    // `value` ("compatível com generate_lead"): um clique com valor de lead.
+    // O Google recebe o lead encaminhado ao vendedor pelo attra-py (Data
+    // Manager, desde 04/11/2026); o clique é só interação (04/12/2026).
+    const eventosDeClique = ARQUIVOS.flatMap(({ arquivo, codigo }) =>
+      [...codigo.matchAll(/pushEvent\(\s*['"`]whatsapp_click['"`]\s*,\s*\{([\s\S]*?)\}\s*,/g)].map((m) => ({ arquivo, corpo: m[1] })),
+    )
+    expect(eventosDeClique.length).toBeGreaterThan(0)
+    expect(eventosDeClique.filter(({ corpo }) => /\b(value|currency)\s*:/.test(corpo)).map(({ arquivo }) => arquivo)).toEqual([])
+  })
+
   it('a varredura enxerga os componentes de medição', () => {
-    // Sem isto, um caminho errado deixaria os dois testes acima passando à toa.
+    // Sem isto, um caminho errado deixaria os testes acima passando à toa.
     expect(ARQUIVOS.map(({ arquivo }) => arquivo)).toEqual(
       expect.arrayContaining([
         path.join('components', 'analytics', 'openai-pixel.tsx'),
         path.join('components', 'forms', 'contact-form.tsx'),
+        path.join('hooks', 'use-analytics.ts'),
       ]),
     )
   })

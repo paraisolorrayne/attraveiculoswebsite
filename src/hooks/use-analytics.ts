@@ -318,7 +318,11 @@ export function useAnalytics() {
     }, visitorContext)
   }, [])
 
-  // Track WhatsApp click (lead generation) - enriched with geolocation
+  // Clique no WhatsApp: interação, não lead (decisão da Attra, 27/11/2026).
+  // Até 04/12/2026 o evento levava o preço do carro como `value` ("compatível
+  // com generate_lead"), um clique com valor de lead. O lead que conta vai ao
+  // Google pelo attra-py ([CRM] Lead encaminhado ao vendedor) e à Meta
+  // (LeadEncaminhadoVendedor). Ver clique-nao-e-lead.test.ts.
   const trackWhatsAppClick = useCallback((
     source: string,
     vehicleData?: Partial<VehicleData>,
@@ -330,9 +334,6 @@ export function useAnalytics() {
       vehicle_name: vehicleData?.name,
       vehicle_brand: vehicleData?.brand,
       vehicle_price: vehicleData?.price,
-      // GA4 generate_lead compatible
-      currency: 'BRL',
-      value: vehicleData?.price || 0,
     }, visitorContext)
   }, [])
 
