@@ -8,12 +8,19 @@ import { Badge } from '@/components/ui/badge'
 import { Vehicle } from '@/types'
 import { formatPrice, formatMileage } from '@/lib/utils'
 import { VehicleCardCTAs } from './vehicle-card-ctas'
+import { MarcarParaComparar } from '@/components/comparar/marcar-para-comparar'
+import { carroGuardado } from '@/lib/comparacao-guardada'
 
 interface CinematicVehicleCardProps {
   vehicle: Vehicle
   layout?: 'horizontal' | 'vertical'
   /** Primeiro card visível da lista: a foto dele costuma ser o LCP da página. */
   priority?: boolean
+  /**
+   * Caixa "Comparar" na linha de fatos (layout vertical). Só em /veiculos, que
+   * tem a barra de comparação; relacionados, blog e ficha vendida ficam sem.
+   */
+  comparavel?: boolean
 }
 
 // Premium badges based on vehicle characteristics
@@ -61,12 +68,18 @@ function getPremiumBadges(vehicle: Vehicle) {
   return badges.sort((a, b) => a.priority - b.priority).slice(0, 2)
 }
 
-export function CinematicVehicleCard({ vehicle, layout = 'horizontal', priority = false }: CinematicVehicleCardProps) {
+export function CinematicVehicleCard({ vehicle, layout = 'horizontal', priority = false, comparavel = false }: CinematicVehicleCardProps) {
   const badges = getPremiumBadges(vehicle)
   const [fotoPronta, setFotoPronta] = useState(false)
 
   if (layout === 'vertical') {
     const linhaTecnica = [vehicle.year_model, formatMileage(vehicle.mileage), vehicle.fuel_type].filter(Boolean)
+    const fatos = linhaTecnica.map((item, i) => (
+      <span key={i}>
+        {i > 0 && <span className="mx-1.5 text-foreground-secondary/60" aria-hidden="true">·</span>}
+        {item}
+      </span>
+    ))
     return (
       <article className="group flex flex-col">
         {/* Foto: entra suave por cima do esqueleto da marca. O card com
@@ -113,15 +126,16 @@ export function CinematicVehicleCard({ vehicle, layout = 'horizontal', priority 
             {vehicle.version && (
               <p className="mt-1 text-sm text-foreground-secondary line-clamp-1">{vehicle.version}</p>
             )}
-            <p className="mt-3 text-sm text-foreground-secondary">
-              {linhaTecnica.map((item, i) => (
-                <span key={i}>
-                  {i > 0 && <span className="mx-1.5 text-foreground-secondary/60" aria-hidden="true">·</span>}
-                  {item}
-                </span>
-              ))}
-            </p>
+            {!comparavel && <p className="mt-3 text-sm text-foreground-secondary">{fatos}</p>}
           </Link>
+
+          {/* Com a caixa, a linha de fatos sai do link: caixa dentro de <a> não vale. */}
+          {comparavel && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-3">
+              <p className="text-sm text-foreground-secondary">{fatos}</p>
+              <MarcarParaComparar carro={carroGuardado(vehicle)} />
+            </div>
+          )}
 
           {/* Preço e botão lado a lado; o botão fica fora do link (sem <a> dentro de <a>) */}
           <div className="mt-auto pt-4">

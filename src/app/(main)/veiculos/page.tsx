@@ -25,6 +25,7 @@ import { veiculosFAQs } from '@/lib/faq-data'
 import { Search, Globe, Shield, Check, ArrowRight, CalendarCheck } from 'lucide-react'
 import Link from 'next/link'
 import { VehicleUnavailableToast } from '@/components/vehicles/vehicle-unavailable-toast'
+import { BarraDeComparacao } from '@/components/comparar/barra-de-comparacao'
 import { MetaSearchTracker } from '@/components/analytics/meta-pixel'
 import { itemDaListaDeVeiculos } from '@/lib/vehicle-schema'
 
@@ -443,10 +444,6 @@ export default async function VeiculosPage({ searchParams }: VeiculosPageProps) 
                 <p className="text-foreground-secondary">
                   <span className="text-foreground font-medium">{total}</span> veículos
                   <span className="text-sm"> · estoque conferido em {formatarDataBR(new Date().toISOString())}</span>
-                  <span className="text-sm"> · </span>
-                  <Link href="/comparar" className="text-sm font-medium text-foreground underline-offset-4 hover:underline">
-                    Comparar carros
-                  </Link>
                 </p>
                 <SortDropdown currentSort={params.ordenar} />
               </div>
@@ -470,7 +467,7 @@ export default async function VeiculosPage({ searchParams }: VeiculosPageProps) 
                       </div>
                       <div data-lista-veiculos className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-x-6 gap-y-12">
                         {suggestedVehicles.map((vehicle) => (
-                          <CinematicVehicleCard key={vehicle.id} vehicle={vehicle} layout="vertical" />
+                          <CinematicVehicleCard key={vehicle.id} vehicle={vehicle} layout="vertical" comparavel />
                         ))}
                       </div>
                     </div>
@@ -533,7 +530,7 @@ export default async function VeiculosPage({ searchParams }: VeiculosPageProps) 
                       lista enquanto o filtro carrega (motion.css). */}
                   <div data-lista-veiculos className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-x-6 gap-y-12">
                     {vehicles.map((vehicle, index) => (
-                      <CinematicVehicleCard key={vehicle.id} vehicle={vehicle} layout="vertical" priority={index === 0} />
+                      <CinematicVehicleCard key={vehicle.id} vehicle={vehicle} layout="vertical" priority={index === 0} comparavel />
                     ))}
                   </div>
                 </Suspense>
@@ -548,6 +545,9 @@ export default async function VeiculosPage({ searchParams }: VeiculosPageProps) 
           </div>
         </div>
       </section>
+
+      {/* Aparece quando a pessoa marca "Comparar" num card (vai por portal ao pé da tela). */}
+      <BarraDeComparacao />
 
       {/* Concierge CTA */}
       <section className="py-16 bg-gradient-to-br from-primary via-primary to-primary-hover">

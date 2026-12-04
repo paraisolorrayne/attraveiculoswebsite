@@ -16,6 +16,10 @@ Pedido dela em 03/12/2026: uma página de comparação "igual à da Shift" (shif
   - página fora do Google;
   - entradas na ficha, no estoque e no rodapé;
   - duas colunas por vez no celular.
+- **Entrada do estoque, 04/12:**
+  - Sobre o link "Comparar carros" na linha da contagem, ela disse: "não sei se ficou em um bom local, chame um especialista de UX e UI".
+  - A avaliação reprovou o local: o link é lido como dado, some antes da dúvida e abre a comparação vazia. No celular, o alvo de toque tinha 18 px.
+  - Ela aprovou a recomendação ("Sim, pode fazer"): uma caixa "Comparar" em cada card do estoque e uma barra de comparação (ver "Entrada do estoque" abaixo).
 
 ## Metas, não metas e anti-metas
 
@@ -23,7 +27,7 @@ Pedido dela em 03/12/2026: uma página de comparação "igual à da Shift" (shif
 - **Não metas:**
   - comparar modelos fora do estoque;
   - comparar opcionais item a item;
-  - bandeja de comparação nos cards do estoque.
+  - caixa "Comparar" nos cards fora de `/veiculos` (relacionados, blog, ficha vendida).
 - **Anti-metas:**
   - afirmar o que o anúncio não diz;
   - cor de certo ou errado em número (na Shift, o carro com mais km sai em verde);
@@ -51,7 +55,7 @@ Pedido dela em 03/12/2026: uma página de comparação "igual à da Shift" (shif
    - O servidor busca a ficha dos carros escolhidos.
    - O link pode ser compartilhado, a página já abre com os dados e não precisa de API nova.
 2. Página só no navegador, buscando `/api/vehicles` e `/api/vehicles/[slug]`. Exige mais código no cliente, a primeira tela abre vazia e não traz ganho.
-3. Bandeja de comparação nos cards do estoque. O escopo é maior e a Shift não tem. Fica para depois, se ela pedir.
+3. Bandeja de comparação nos cards do estoque. Em 03/12 ficou para depois, por ter escopo maior. Em 04/12 voltou como a entrada do estoque, depois da avaliação de UX (ver "Entrada do estoque").
 
 ## Desenho
 
@@ -81,11 +85,41 @@ Pedido dela em 03/12/2026: uma página de comparação "igual à da Shift" (shif
 - **Celular:** rolagem para o lado, duas colunas visíveis e o rótulo da linha fixo à esquerda.
 - **Entradas:**
   - na ficha, "Comparar com outro carro" leva a `/comparar?carros=<este>`;
-  - na página do estoque, "Comparar carros";
+  - na página do estoque, a caixa "Comparar" em cada card e a barra de comparação (seção abaixo);
   - no rodapé, um link.
 - **Medição:**
   - um evento de analytics quando 2 ou mais carros estão na tela;
   - os cliques no WhatsApp já são medidos pelo ouvinte global, com a mensagem e o carro.
+
+## Entrada do estoque (04/12)
+
+Recomendação da avaliação de UX, aprovada por ela. A maquete está em `estoque-proposta-*.png`, na pasta de prévias.
+
+- **Linha da contagem:** volta a ser só "68 veículos · estoque conferido em …", sem o link.
+- **Card** (só em `/veiculos`, pela prop `comparavel`):
+  - caixa nativa "Comparar" na ponta direita da linha "2026 · 0 km · Híbrido", fora do link do card;
+  - cinza, 14 px, sem fundo, longe do preço e do "Falar com consultor", que segue como o único vermelho;
+  - alvo de toque de 44 px feito com respiro, sem crescer a linha;
+  - nome para leitor de tela: "Comparar" mais o nome do carro.
+- **Barra:** aparece a partir do 1º carro marcado.
+  - No computador: flutuante, centralizada no pé da tela, com até 640 px, longe do círculo do WhatsApp.
+  - No celular: 8 px acima da barra de abas.
+  - **1 carro:** miniatura, duas vagas tracejadas e "Escolha mais um carro para comparar."
+  - **2 ou 3 carros:** "2 de 3 carros" (no computador) e o botão de contorno escuro "Comparar 2 carros" (ou 3). Abaixo de 360 px, o botão diz só "Comparar". O botão abre `/comparar` já com os carros (`linkDaComparacao`).
+  - **4º carro:** a caixa não marca e a barra diz "Já há 3 carros. Tire um para incluir este." Nenhum carro é trocado sozinho.
+  - **Tirar:** cada miniatura tira o carro, com o nome "Tirar … da comparação" para leitor de tela.
+  - Nunca vermelha: a ação de venda continua sendo o WhatsApp.
+- **Guardar a escolha:**
+  - Fica no sessionStorage (`attra:comparar`) e vale entre páginas e filtros. As duas Range Rover Sport do mesmo preço caem em páginas diferentes.
+  - Se o navegador barra o armazenamento, a escolha vale enquanto a página está aberta.
+  - O que vem do armazenamento é limpo na leitura: slug no formato do site, id numérico, no máximo 3, sem repetidos e foto só https ou caminho do site.
+- **Volta de /comparar:**
+  - A tela da comparação grava os carros que mostra, então tirar um carro lá também o tira da barra.
+  - Abrir `/comparar` vazio, pelo rodapé por exemplo, não apaga a escolha guardada.
+- **Acessibilidade:**
+  - a barra é uma região ("Comparação") com contagem e aviso anunciados (`aria-live`);
+  - `scroll-padding-bottom` enquanto a barra existe, para o foco não sumir atrás dela;
+  - sem animação de entrada com movimento reduzido.
 
 ## Fica com quem constrói
 

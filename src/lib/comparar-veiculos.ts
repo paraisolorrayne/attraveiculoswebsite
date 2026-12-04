@@ -81,6 +81,10 @@ export interface Escolha {
 /** Formato do slug de carro do site: marca-modelo-...-ano-ID, com o id da AutoConf no fim. */
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*-\d+$/
 
+export function ehSlugDeCarro(s: string): boolean {
+	return SLUG.test(s)
+}
+
 export function lerCarrosDoLink(valor: string | string[] | undefined): string[] {
 	const partes = (Array.isArray(valor) ? valor : [valor ?? '']).flatMap((v) => v.split(','))
 	const slugs: string[] = []

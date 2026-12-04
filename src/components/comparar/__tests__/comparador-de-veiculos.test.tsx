@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { montarComparacao, resolverEscolha, type CarroComparavel } from '@/lib/comparar-veiculos'
+import { carroGuardado } from '@/lib/comparacao-guardada'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }))
 // eslint-disable-next-line @next/next/no-img-element -- substituto do next/image no teste
@@ -27,7 +28,9 @@ const estoque = [A, B]
 /** A página: resolve o link contra o estoque e usa os próprios carros como ficha completa. */
 const tela = (slugs: string[]) => {
 	const escolha = resolverEscolha(estoque, slugs)
-	return renderToStaticMarkup(<ComparadorDeVeiculos {...montarComparacao(estoque, escolha, escolha.escolhidos)} />)
+	return renderToStaticMarkup(
+		<ComparadorDeVeiculos {...montarComparacao(estoque, escolha, escolha.escolhidos)} guardados={escolha.escolhidos.map(carroGuardado)} />,
+	)
 }
 
 /** Pedaço de cada <a> até o fechamento, para conferir atributos e texto. */

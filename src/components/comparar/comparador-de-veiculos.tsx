@@ -19,7 +19,7 @@
  *   de verdade continua lá para o leitor de tela.
  */
 
-import { Fragment, useEffect, useMemo, useOptimistic, useTransition } from 'react'
+import { Fragment, useEffect, useMemo, useOptimistic, useRef, useTransition } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -27,6 +27,8 @@ import { MessageCircle, Plus } from 'lucide-react'
 import { getWhatsAppUrl } from '@/lib/constants'
 import { trackComparacao } from '@/lib/analytics-tracking'
 import { MAX_CARROS, comEscolha, linkDaComparacao, semCarro, type CarroNaTela, type Comparacao } from '@/lib/comparar-veiculos'
+import { escolhaParaGuardar, type CarroGuardado } from '@/lib/comparacao-guardada'
+import { guardarComparacao } from '@/hooks/use-comparacao-guardada'
 import { cn } from '@/lib/utils'
 import { BuscaDeVeiculo } from './busca-de-veiculo'
 
@@ -49,7 +51,12 @@ function avisoForaDoEstoque(quantos: number): string {
 		: `${quantos} carros deste link já não estão no estoque.`
 }
 
-export function ComparadorDeVeiculos({ opcoes, carros, linhas, mensagemDosCarros, foraDoEstoque }: Comparacao) {
+interface ComparadorDeVeiculosProps extends Comparacao {
+	/** Os carros da tela no formato da barra do estoque (ver `comparacao-guardada.ts`). */
+	guardados: CarroGuardado[]
+}
+
+export function ComparadorDeVeiculos({ opcoes, carros, linhas, mensagemDosCarros, foraDoEstoque, guardados }: ComparadorDeVeiculosProps) {
 	const router = useRouter()
 	const [trocando, startTransition] = useTransition()
 	const slugs = carros.map((c) => c.slug)
@@ -65,6 +72,18 @@ export function ComparadorDeVeiculos({ opcoes, carros, linhas, mensagemDosCarros
 		const quantos = chave ? chave.split(',').length : 0
 		if (quantos >= 2) trackComparacao(quantos)
 	}, [chave])
+
+	// A barra do estoque mostra a comparação que a pessoa viu por último:
+	// tirar um carro aqui o tira de lá. Abrir esta página vazia não apaga a
+	// escolha do estoque (o ref só liga depois da 1ª gravação, o que também
+	// segura o efeito duplo do modo estrito).
+	const gravou = useRef(false)
+	useEffect(() => {
+		const lista = escolhaParaGuardar(guardados, gravou.current)
+		if (!lista) return
+		gravou.current = true
+		guardarComparacao(lista)
+	}, [guardados])
 
 	function irPara(novos: string[]) {
 		startTransition(() => {

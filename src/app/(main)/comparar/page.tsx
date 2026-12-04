@@ -3,6 +3,7 @@ import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { ComparadorDeVeiculos } from '@/components/comparar/comparador-de-veiculos'
 import { getVehicleBySlug, getVehicles } from '@/lib/autoconf-api'
 import { lerCarrosDoLink, montarComparacao, resolverEscolha, todasAsPaginas } from '@/lib/comparar-veiculos'
+import { carroGuardado } from '@/lib/comparacao-guardada'
 import { metadadosDaPagina } from '@/lib/seo/page-metadata'
 
 /**
@@ -46,7 +47,7 @@ export default async function CompararPage({ searchParams }: CompararPageProps) 
 			</section>
 			<section className="pb-20">
 				<div className="mx-auto w-full px-4 sm:px-6 lg:w-[82%] lg:px-8">
-					<ComparadorDeVeiculos {...comparacao} />
+					<ComparadorDeVeiculos {...comparacao} guardados={escolha.escolhidos.map(carroGuardado)} />
 				</div>
 			</section>
 		</>

@@ -228,6 +228,16 @@
   html[data-barra-ficha] .tab-bar-celular { transform: translateY(100%); }
 }
 
+/* Barra de comparação do estoque (barra-de-comparacao.tsx): enquanto ela está
+   na tela, o foco do teclado não para atrás dela (scroll-padding) e o fim do
+   rodapé ganha folga para não ficar coberto. No celular, a folga da barra de
+   abas já vem do layout; a da comparação soma por cima. */
+html[data-barra-comparar] { scroll-padding-bottom: 7rem; }
+html[data-barra-comparar] .rodape-do-site { padding-bottom: 6rem; }
+@media (max-width: 1023.98px) {
+  html[data-barra-comparar] { scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom)); }
+}
+
 /* ── Retorno de carregamento (prévia 22/10/2026) ─────────────────────────── */
 
 /* Linha de progresso do topo (racing-progress.tsx). Anda rápido no começo e

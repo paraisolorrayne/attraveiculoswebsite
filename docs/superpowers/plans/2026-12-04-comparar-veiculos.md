@@ -271,3 +271,124 @@ Comparação: {SITE_URL}/comparar?carros={slugs}
 - [ ] **Passo 4: Chrome sem janela.** Fazer prints de `/comparar` com 3 carros no computador (1440) e no celular (390), nos temas claro e escuro.
   - Conferir as duas colunas visíveis no celular com o rótulo fixo, a busca abrindo, filtrando e escolhendo, e a troca do link.
   - Guardar os prints numa pasta da dona, fora da área temporária.
+
+---
+
+## Entrada do estoque (04/12, depois da avaliação de UX)
+
+Ela aprovou a recomendação da avaliação de UX, com "Sim, pode fazer e já segue com PR e deploy". O desenho está em "Entrada do estoque" no documento de desenho. A partir daqui há commits, porque ela deu o "pode".
+
+**Foco da revisão desta parte:**
+1. **Armazenamento barrado** (aba anônima do Safari, dados do site bloqueados): a caixa continua funcionando enquanto a página está aberta e nada quebra. Teste do armazenamento (Tarefa 5).
+2. **Lixo no sessionStorage** (JSON quebrado, `javascript:` na foto, mais de 3, repetidos, slug fora do formato): sai limpo na leitura. Teste de `lerGuardados` (Tarefa 5).
+3. **4º carro:** a caixa não marca, o aviso aparece e nenhum carro é trocado. Testes de `alternarGuardado` e do painel (Tarefa 5).
+4. **Ida e volta:**
+   - a escolha passa por páginas e filtros;
+   - tirar um carro em `/comparar` também o tira da barra;
+   - abrir `/comparar` vazio não apaga a escolha.
+   Teste de `escolhaParaGuardar` (Tarefa 5) e conferência no Chrome (Tarefa 6).
+5. **A barra não cobre o que importa:**
+   - no celular fica acima da barra de abas;
+   - no computador fica longe do círculo do WhatsApp;
+   - o fim do rodapé e o foco do teclado não ficam atrás dela.
+   Conferência no Chrome (Tarefa 6).
+
+### Task 5: Caixa "Comparar" no card e barra de comparação
+
+**Arquivos:**
+- Criar:
+  - `src/lib/comparacao-guardada.ts`
+  - `src/hooks/use-comparacao-guardada.ts`
+  - `src/components/comparar/marcar-para-comparar.tsx`
+  - `src/components/comparar/barra-de-comparacao.tsx`
+- Modificar:
+  - `src/components/vehicles/cinematic-vehicle-card.tsx` (prop `comparavel`, só no layout vertical)
+  - `src/app/(main)/veiculos/page.tsx` (tira o link da contagem; `comparavel` nas duas grades; `<BarraDeComparacao />`)
+  - `src/app/(main)/comparar/page.tsx` e `src/components/comparar/comparador-de-veiculos.tsx` (gravam a escolha)
+  - `src/components/layout/footer.tsx` (classe `rodape-do-site`)
+  - `src/styles/motion.css` (regras de `html[data-barra-comparar]`)
+- Testes:
+  - `src/lib/__tests__/comparacao-guardada.test.ts`
+  - `src/hooks/__tests__/use-comparacao-guardada.test.ts`
+  - `src/components/comparar/__tests__/estoque-comparar.test.tsx`
+
+**Interfaces:**
+- Consome:
+  - `MAX_CARROS`, `linkDaComparacao` e o formato do slug (Tarefa 1, exportado como `ehSlugDeCarro(s: string): boolean`);
+  - `tituloDoVeiculo` (`@/lib/identidade-do-veiculo`).
+- Produz:
+  - `CHAVE_DA_COMPARACAO = 'attra:comparar'`
+  - `interface CarroGuardado { id: string; slug: string; nome: string; foto: string | null }`
+  - `carroGuardado(v: Pick<Vehicle,'id'|'slug'|'brand'|'model'|'version'|'year_manufacture'|'year_model'|'color'|'photos'>): CarroGuardado`. O nome é o título do carro mais a cor.
+  - `lerGuardados(texto: string | null | undefined): CarroGuardado[]`
+  - `alternarGuardado(lista: CarroGuardado[], carro: CarroGuardado): { lista: CarroGuardado[]; cheia: boolean }`
+  - `semGuardado(lista: CarroGuardado[], id: string): CarroGuardado[]`
+  - `escolhaParaGuardar(guardados: CarroGuardado[], jaGravou: boolean): CarroGuardado[] | null`
+  - Do hook, que é de cliente:
+    - `useComparacaoGuardada(): CarroGuardado[]`
+    - `useAvisoDeLimite(): boolean`
+    - `lerComparacaoGuardada(): CarroGuardado[]`
+    - `guardarComparacao(lista: CarroGuardado[]): void`
+    - `avisarLimite(): void`
+    - `inscreverNaComparacao(f: () => void): () => void`
+  - `MarcarParaComparar({ carro }: { carro: CarroGuardado })`
+  - `BarraDeComparacao()` e o painel de apresentação `PainelDaComparacao({ carros, aviso, onTirar })`
+
+- [ ] **Passo 1: escrever os testes que falham.**
+  - **`comparacao-guardada`:**
+    - `carroGuardado`: o nome é `tituloDoVeiculo` mais a cor; a foto é a 1ª ou null.
+    - `lerGuardados`:
+      - null, `''`, JSON quebrado ou objeto devolvem `[]`;
+      - item sem slug no formato, com id não numérico ou sem nome sai;
+      - foto `javascript:…` vira null; `https://…` e `/placeholder.jpg` ficam;
+      - repetido pelo id sai, e ficam no máximo 3.
+    - `alternarGuardado`:
+      - acrescenta o carro que falta e tira o que já está;
+      - com 3 e um carro novo devolve `cheia: true` e a lista igual;
+      - com 3 e um carro que já está, tira.
+    - `escolhaParaGuardar(lista vazia, false)` devolve null. Com carros, ou depois de já ter gravado, devolve a lista.
+  - **Armazenamento** (`window` simulado com `vi.stubGlobal`):
+    - `guardarComparacao` grava JSON em `attra:comparar` e avisa quem se inscreveu;
+    - `avisarLimite` liga o aviso e `guardarComparacao` desliga;
+    - com o `sessionStorage` lançando erro, a escolha fica na memória.
+  - **Tela** (`renderToStaticMarkup`):
+    - O card com `comparavel` tem a caixa (`type="checkbox"`), o texto "Comparar" e o nome do carro só para leitor de tela, fora de qualquer `<a>`. Sem `comparavel`, não tem caixa.
+    - O painel com 1 carro tem "Escolha mais um carro para comparar.", 2 vagas vazias e nenhum link para `/comparar`.
+    - Com 2 carros tem "2 de 3 carros" e o link `href="/comparar?carros=a,b"` com "Comparar" e " 2 carros". Com 3, " 3 carros".
+    - Com `aviso` aparece "Já há 3 carros. Tire um para incluir este."
+    - Cada miniatura é um botão "Tirar {nome} da comparação".
+    - O painel é `role="region"` com `aria-label="Comparação"` e não usa `bg-primary`.
+    - O `page.tsx` do estoque não tem mais "Comparar carros" e tem `<BarraDeComparacao` e `comparavel`.
+
+- [ ] **Passo 2: rodar e ver falhar.** Rodar `npx vitest run src/lib/__tests__/comparacao-guardada.test.ts src/hooks/__tests__/use-comparacao-guardada.test.ts src/components/comparar/__tests__/estoque-comparar.test.tsx`. O esperado é FAIL, porque os módulos não existem.
+
+- [ ] **Passo 3: implementar** conforme "Entrada do estoque" no desenho:
+  - **Hook:** usa `useSyncExternalStore` com instantâneo guardado pelo texto lido (mesma referência enquanto não muda) e `[]` fixo no servidor.
+  - **Caixa:** é controlada; no 4º carro chama `avisarLimite()` e não grava. O alvo de 44 px vem de `min-h-11 -my-3`, e a cor fica em `accent-foreground`.
+  - **Barra:** portal no `<body>`, como `barra-preco-ficha.tsx`.
+    - Enquanto existe, liga `data-barra-comparar` no `<html>`. O CSS dá `scroll-padding-bottom` e folga embaixo no `.rodape-do-site`.
+    - Posição no celular: `bottom-[calc(4.5rem+env(safe-area-inset-bottom))]`.
+    - Posição no computador: `lg:bottom-6`, centralizada, com `lg:w-[min(640px,calc(100vw-2rem))]`.
+  - **`/comparar`:** a página passa `guardados={escolha.escolhidos.map(carroGuardado)}`. A tela grava `escolhaParaGuardar(guardados, gravou.current)` quando a lista de slugs muda, e o ref só vira true depois da 1ª gravação, o que protege do duplo efeito do modo estrito.
+
+- [ ] **Passo 4: rodar e ver passar.**
+  - Os três arquivos de teste do passo 2 devem dar PASS.
+  - `npx vitest run src/components src/lib/__tests__/comparar-veiculos.test.ts` também deve dar PASS.
+  - `npx eslint` nos arquivos mexidos deve sair sem erro novo.
+
+- [ ] **Passo 5: commit** `feat(comparar): caixa "Comparar" no estoque e barra de comparação`.
+
+### Task 6: Conferência da entrada do estoque
+
+- [ ] **Passo 1: suíte, lint e tipos.**
+  - `npx vitest run`: tudo passa.
+  - `npx tsc --noEmit`: os mesmos 21 erros do master.
+- [ ] **Passo 2: Chrome sem janela**, no servidor local por `localhost`, com movimento reduzido:
+  - marcar 1, 2 e 3 carros e ver a barra mudar; o 4º não marca e o aviso aparece;
+  - o ✕ tira o carro e desmarca a caixa do card;
+  - a escolha continua na página 2;
+  - "Comparar N carros" abre `/comparar` com os carros; tirar um lá e voltar faz a barra mostrar os que ficaram;
+  - abrir `/comparar` vazio e voltar não muda a barra;
+  - no celular (390), a barra fica acima da barra de abas e a caixa tem alvo de 44 px de altura;
+  - sem erro no console.
+- [ ] **Passo 3: prints** no computador e no celular, nos temas claro e escuro, salvos na pasta de prévias da dona.
