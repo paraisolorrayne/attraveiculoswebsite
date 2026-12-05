@@ -48,9 +48,9 @@ export const CONDICOES: CondicaoPage[] = [
 		],
 		categoriasDisponiveis: [
 			{ nome: 'SUVs Premium', href: '/comprar/faixa-preco/600-a-1-milhao' },
-			{ nome: 'Sedans Esportivos', href: '/comprar/modelo/bmw-m3' },
-			{ nome: 'Porsche', href: '/comprar/modelo/porsche-911' },
-			{ nome: 'BMW', href: '/comprar/modelo/bmw-x5' },
+			{ nome: 'Sedans Esportivos', href: '/comprar/bmw/m3' },
+			{ nome: 'Porsche', href: '/comprar/porsche/911' },
+			{ nome: 'BMW', href: '/comprar/bmw/x5' },
 			{ nome: 'Mercedes-Benz', href: '/comprar/modelo/mercedes-gle' },
 		],
 		ctaText: 'Consultar seminovos premium disponíveis',
@@ -82,7 +82,7 @@ export const CONDICOES: CondicaoPage[] = [
 			{ aspecto: 'Validação', descricao: 'Inspeção técnica especializada por profissionais com experiência em superesportivos. Análise de pintura, matching numbers e originalidade de componentes.' },
 		],
 		categoriasDisponiveis: [
-			{ nome: 'Porsche 911', href: '/comprar/modelo/porsche-911' },
+			{ nome: 'Porsche 911', href: '/comprar/porsche/911' },
 			{ nome: 'Acima de R$ 1 milhão', href: '/comprar/faixa-preco/acima-de-1-milhao' },
 			{ nome: 'Importação', href: '/importacao-de-veiculos-de-luxo' },
 		],

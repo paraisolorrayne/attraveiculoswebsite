@@ -29,9 +29,12 @@ import { fileURLToPath } from 'node:url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const projectRoot = resolve(__dirname, '..')
 
-const standaloneDir = resolve(projectRoot, '.next', 'standalone')
-const staticSrc = resolve(projectRoot, '.next', 'static')
-const staticDest = resolve(standaloneDir, '.next', 'static')
+// O deploy constrói em .next-novo (NEXT_DIST_DIR) enquanto o site segue no ar.
+// Dentro do standalone, o servidor procura a pasta com o mesmo nome do distDir.
+const distDir = process.env.NEXT_DIST_DIR || '.next'
+const standaloneDir = resolve(projectRoot, distDir, 'standalone')
+const staticSrc = resolve(projectRoot, distDir, 'static')
+const staticDest = resolve(standaloneDir, distDir, 'static')
 const publicSrc = resolve(projectRoot, 'public')
 const publicDest = resolve(standaloneDir, 'public')
 
@@ -58,4 +61,4 @@ function copyDir(src, dest, label) {
 copyDir(staticSrc, staticDest, '.next/static')
 copyDir(publicSrc, publicDest, 'public')
 
-console.log('[prepare-standalone] done. Start with: node .next/standalone/server.js')
+console.log(`[prepare-standalone] done. Start with: node ${distDir}/standalone/server.js`)

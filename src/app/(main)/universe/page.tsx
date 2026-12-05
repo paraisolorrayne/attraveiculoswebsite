@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { formatDate } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Container } from '@/components/ui/container'
@@ -140,7 +141,7 @@ export default function UniversePage() {
                 <p className="text-lg text-foreground-secondary max-w-2xl mb-4">{featuredPost.excerpt}</p>
                 <div className="flex items-center gap-4 text-sm text-foreground-secondary">
                   <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {featuredPost.readTime} min</span>
-                  <span>{new Date(featuredPost.date).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                  <span>{formatDate(featuredPost.date)}</span>
                 </div>
               </div>
             </div>

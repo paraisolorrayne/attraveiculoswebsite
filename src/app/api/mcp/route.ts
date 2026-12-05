@@ -45,7 +45,7 @@ const ferramentas = criarFerramentas({
  *
  * O limite por conexão é cooperativo: o Mcp-Session-Id vem do cliente, e quem
  * trocar o cabeçalho a cada chamada cai sempre num balde novo. O que segura
- * abuso de verdade é o teto por IP (e o X-Forwarded-For que o nginx repassa).
+ * abuso de verdade é o teto por IP (o IP que o nginx escreve, ver getClientIP).
  * Calibrar os números com o que mcp_requests mostrar.
  */
 const LIMITES: Record<TipoDeFerramenta, { conexao: { limit: number; windowMs: number }; ip: { limit: number; windowMs: number } }> = {

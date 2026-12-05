@@ -10,6 +10,7 @@ import {
   manualAttraTerms,
 } from '@/lib/manual-attra-data'
 import { canonicalUrl, pageTitle, IMAGEM_COMPARTILHAMENTO, descricaoSeo } from '@/lib/seo/page-metadata'
+import { artigoDePaginaFixa } from '@/lib/seo/artigo-schema'
 import { ArrowLeft, ArrowRight, Wrench } from 'lucide-react'
 
 interface ManualAttraTermPageProps {
@@ -218,27 +219,15 @@ export default async function ManualAttraTermPage({ params }: ManualAttraTermPag
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: term.title,
-            description: term.answerSnippet,
-            url: `https://attraveiculos.com.br/manual-attra/${term.slug}`,
-            author: {
-              '@type': 'Organization',
-              name: 'Attra Veículos',
-              url: 'https://attraveiculos.com.br',
-            },
-            publisher: {
-              '@type': 'Organization',
-              name: 'Attra Veículos',
-              url: 'https://attraveiculos.com.br',
-            },
-            mainEntityOfPage: {
-              '@type': 'WebPage',
-              '@id': `https://attraveiculos.com.br/manual-attra/${term.slug}`,
-            },
-          }),
+          // O Manual Attra entrou no ar em 17/02/2026.
+          __html: JSON.stringify(
+            artigoDePaginaFixa({
+              titulo: term.title,
+              descricao: term.answerSnippet,
+              url: `https://attraveiculos.com.br/manual-attra/${term.slug}`,
+              publicadoEm: '2026-02-17',
+            }),
+          ),
         }}
       />
       {term.faq.length > 0 && (

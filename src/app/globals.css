@@ -55,6 +55,9 @@
    saíam na fonte do sistema, misturados aos títulos em Montserrat. Por isso
    os papéis de fonte são definidos de novo aqui, no body, onde elas existem. */
 body {
+  /* Endereço ou palavra comprida quebra a linha em vez de alargar a página no
+     celular (dois posts com URL no texto davam rolagem lateral, 04/12/2026). */
+  overflow-wrap: break-word;
   /* Com viewport-fit=cover (layout.tsx), o celular deitado põe o entalhe sobre
      a página: as laterais recuam o que ele ocupa. Em pé, vale 0. */
   padding-left: env(safe-area-inset-left, 0px);

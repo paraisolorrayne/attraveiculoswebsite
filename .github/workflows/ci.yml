@@ -23,9 +23,57 @@ jobs:
       - name: Testes
         run: npm test
 
+      # O mesmo caminho do deploy (deploy/deploy-vps.sh): build em .next-novo
+      # enquanto a versão no ar segue em .next, e troca das pastas no fim.
       - name: Build
         run: npm run build
         env:
+          NEXT_DIST_DIR: .next-novo
           # O build acessa banco e API de estoque; sem credencial ele usa
           # fallback e conclui, que é o que interessa aqui.
           NEXT_PUBLIC_SITE_URL: https://attraveiculos.com.br
+
+      - name: Troca de versão como no deploy
+        run: |
+          set -euo pipefail
+          # "Versão anterior" com um chunk que a nova não tem: depois da troca,
+          # ele tem de continuar respondendo (quem abriu o site antes do deploy).
+          mkdir -p .next/standalone/.next/static/chunks
+          echo 'versao-anterior' > .next/standalone/.next/BUILD_ID
+          echo '// chunk da versao anterior' > .next/standalone/.next/static/chunks/chunk-da-versao-anterior.js
+          node scripts/estaticos-anteriores.mjs .next .next-novo
+          rm -rf .next.anterior && mv .next .next.anterior && mv .next-novo .next
+          PORT=3000 HOSTNAME=127.0.0.1 nohup node .next/standalone/server.js > /tmp/servidor.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:3000/robots.txt && break; sleep 1; done
+          curl -sf -o /dev/null http://127.0.0.1:3000/robots.txt
+          html="$(curl -sf http://127.0.0.1:3000/)"
+          chunk="$(printf '%s' "$html" | grep -oE '/_next/static/chunks/[^"?]+\.js' | head -1)"
+          echo "chunk da versão nova: $chunk"
+          curl -sf -o /dev/null "http://127.0.0.1:3000${chunk}"
+          curl -sf -o /dev/null http://127.0.0.1:3000/_next/static/chunks/chunk-da-versao-anterior.js
+          echo "OK: site no ar depois da troca, com os chunks das duas versões"
+
+      # Safari com "Bloquear todos os cookies": localStorage e sessionStorage
+      # lançam erro só de serem lidos, e até 04/12/2026 o site inteiro trocava
+      # a página por "This page couldn't load".
+      - name: Site abre com os cookies bloqueados
+        run: |
+          set -euo pipefail
+          # O rastreio que quebrava roda no layout de toda página; estas duas
+          # não dependem de banco (o CI não tem).
+          printf 'http://127.0.0.1:3000/\nhttp://127.0.0.1:3000/sobre\n' > /tmp/urls.txt
+          node --experimental-websocket scripts/auditoria/auditar-site.mjs \
+            --base http://127.0.0.1:3000 --urls /tmp/urls.txt --cookies-bloqueados \
+            --so-celular --abas 1 --sem-links-externos --chrome /usr/bin/google-chrome \
+            --saida /tmp/auditoria-cookies || true
+          node -e '
+            const a = require("/tmp/auditoria-cookies/achados.json")
+            if (!a.armazenamentoBloqueado) { console.log("ERRO: o Chrome não bloqueou o armazenamento; o teste não vale"); process.exit(1) }
+            const ruins = [...a.grupos.telas, ...a.grupos.nosso].filter(g => /página quebrou|SecurityError/.test(g.chave))
+            for (const g of ruins) console.log("ERRO:", g.chave)
+            process.exit(ruins.length ? 1 : 0)
+          '
+
+      - name: Log do servidor
+        if: always()
+        run: tail -50 /tmp/servidor.log || true

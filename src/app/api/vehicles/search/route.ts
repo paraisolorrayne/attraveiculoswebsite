@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { rankearVeiculos, relevanciaTotal, semanticSearch, type ScoredVehicle } from '@/lib/busca-veiculos'
 import { SITE_URL } from '@/lib/constants'
+import { getClientIP } from '@/lib/rate-limit'
 import {
 	formatMileage,
 	formatPrice,
@@ -89,7 +90,7 @@ function toCitableResult(scored: ScoredVehicle, position: number) {
  * puro é lido por um modelo como "esta loja não tem carros".
  */
 export async function GET(request: NextRequest) {
-	const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+	const ip = getClientIP(request)
 	if (!checkRateLimit(ip)) {
 		return NextResponse.json(
 			{ error: 'Rate limit exceeded. Max 10 requests per minute.' },

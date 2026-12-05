@@ -25,7 +25,7 @@ export const PERFIS_COMPRADOR: PerfilComprador[] = [
 		criteriosTecnicos: ['Isolamento acústico de referência', 'Suspensão com foco em conforto', 'Acabamento interno de primeiro nível', 'Sistema de conectividade integrado'],
 		errosComuns: ['Escolher esportivo rígido para uso diário urbano', 'Priorizar potência sobre conforto de rodagem', 'Ignorar custo de manutenção e seguro na decisão'],
 		modelosIdeais: [
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5', motivo: 'Equilíbrio entre esportividade e conforto executivo' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5', motivo: 'Equilíbrio entre esportividade e conforto executivo' },
 			{ nome: 'Mercedes GLE', href: '/comprar/modelo/mercedes-gle', motivo: 'Interior mais luxuoso da categoria com tecnologia MBUX' },
 			{ nome: 'Audi Q8', href: '/comprar/modelo/audi-q8', motivo: 'Design sofisticado com tecnologia de ponta' },
 		],
@@ -44,7 +44,7 @@ export const PERFIS_COMPRADOR: PerfilComprador[] = [
 		errosComuns: ['Escolher carro chamativo ou esportivo para uso institucional', 'Ignorar compatibilidade de blindagem na escolha do modelo', 'Priorizar design sobre funcionalidade de segurança'],
 		modelosIdeais: [
 			{ nome: 'Range Rover Sport', href: '/comprar/modelo/range-rover-sport', motivo: 'Robustez, presença discreta e excelente compatibilidade com blindagem' },
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5', motivo: 'Plataforma robusta com versões já preparadas para blindagem de fábrica' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5', motivo: 'Plataforma robusta com versões já preparadas para blindagem de fábrica' },
 			{ nome: 'Mercedes GLE', href: '/comprar/modelo/mercedes-gle', motivo: 'Conforto traseiro excepcional e estrutura preparada para proteção' },
 		],
 		quandoNaoEscolher: 'Se não há necessidade real de segurança reforçada. A blindagem impacta peso, consumo e dirigibilidade. Quando a discrição é o único objetivo, um sedan executivo padrão pode ser suficiente.',
@@ -61,8 +61,8 @@ export const PERFIS_COMPRADOR: PerfilComprador[] = [
 		criteriosTecnicos: ['Relação peso/potência favorável', 'Sistema de freios de alto desempenho (cerâmicos ideais)', 'Equilíbrio de chassi e suspensão ajustável', 'Refrigeração adequada para uso prolongado em pista'],
 		errosComuns: ['Comprar carro pesado achando que potência compensa', 'Escolher SUV esportivo para uso real de pista', 'Ignorar custo de consumíveis de pista (pneus, pastilhas, fluidos)'],
 		modelosIdeais: [
-			{ nome: 'Porsche 911', href: '/comprar/modelo/porsche-911', motivo: 'Referência absoluta em esportivos de pista com uso diário possível' },
-			{ nome: 'BMW M3', href: '/comprar/modelo/bmw-m3', motivo: 'Sedan esportivo com equilíbrio excepcional e diferencial ativo' },
+			{ nome: 'Porsche 911', href: '/comprar/porsche/911', motivo: 'Referência absoluta em esportivos de pista com uso diário possível' },
+			{ nome: 'BMW M3', href: '/comprar/bmw/m3', motivo: 'Sedan esportivo com equilíbrio excepcional e diferencial ativo' },
 		],
 		quandoNaoEscolher: 'Se o uso real de pista é esporádico (menos de 4 vezes por ano). Nesse caso, um esportivo de uso misto oferece melhor custo-benefício que um carro focado em track day.',
 		ctaText: 'Consultar esportivos disponíveis para track day',
@@ -78,7 +78,7 @@ export const PERFIS_COMPRADOR: PerfilComprador[] = [
 		criteriosTecnicos: ['Porta-malas amplo e acessível', 'Conforto de suspensão para estradas variadas', 'Acabamento que transmite sofisticação sem exagero', 'Facilidade de entrada e saída'],
 		errosComuns: ['Escolher carro esportivo sem espaço funcional', 'Priorizar performance sobre conforto de passageiros', 'Ignorar a praticidade do porta-malas para o estilo de vida'],
 		modelosIdeais: [
-			{ nome: 'Porsche Cayenne', href: '/comprar/modelo/porsche-cayenne', motivo: 'Espaço, presença e versatilidade com DNA esportivo Porsche' },
+			{ nome: 'Porsche Cayenne', href: '/comprar/porsche/cayenne', motivo: 'Espaço, presença e versatilidade com DNA esportivo Porsche' },
 			{ nome: 'Audi Q7', href: '/comprar/modelo/audi-q7', motivo: '7 lugares e espaço generoso para toda a família e equipamentos' },
 			{ nome: 'Range Rover Sport', href: '/comprar/modelo/range-rover-sport', motivo: 'Luxo britânico com capacidade off-road para acessos variados' },
 		],
@@ -96,7 +96,7 @@ export const PERFIS_COMPRADOR: PerfilComprador[] = [
 		criteriosTecnicos: ['Dirigibilidade acessível e responsiva', 'Tecnologia de assistência ao motorista', 'Tamanho adequado para uso urbano', 'Conforto de banco e posição de dirigir'],
 		errosComuns: ['Escolher SUV grande e difícil de manobrar', 'Priorizar potência desnecessária para o perfil de uso', 'Ignorar ergonomia e facilidade de uso da tecnologia'],
 		modelosIdeais: [
-			{ nome: 'Porsche Macan', href: '/comprar/modelo/porsche-macan', motivo: 'SUV compacto com dirigibilidade esportiva e tamanho ideal para cidade' },
+			{ nome: 'Porsche Macan', href: '/comprar/porsche/macan', motivo: 'SUV compacto com dirigibilidade esportiva e tamanho ideal para cidade' },
 			{ nome: 'Audi Q5', href: '/comprar/faixa-preco/400-a-600-mil', motivo: 'Tamanho médio com tecnologia Audi e conforto de referência' },
 		],
 		quandoNaoEscolher: 'Se a condutora prefere carros maiores e com mais presença. Nesse caso, um Cayenne ou X5 pode ser mais adequado que um SUV compacto.',
@@ -113,7 +113,7 @@ export const PERFIS_COMPRADOR: PerfilComprador[] = [
 		criteriosTecnicos: ['Estabilidade direcional em alta velocidade', 'Consumo eficiente para a categoria', 'Conforto de suspensão em pavimento variável', 'Bancos com múltiplos ajustes e ventilação'],
 		errosComuns: ['Escolher esportivo rígido para viagens longas', 'Priorizar potência sobre conforto de cruzeiro', 'Ignorar autonomia e consumo na decisão'],
 		modelosIdeais: [
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5', motivo: 'Equilíbrio ideal entre conforto de viagem e dirigibilidade' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5', motivo: 'Equilíbrio ideal entre conforto de viagem e dirigibilidade' },
 			{ nome: 'Audi Q7', href: '/comprar/modelo/audi-q7', motivo: 'Conforto de primeira classe com espaço para toda a família' },
 			{ nome: 'Mercedes GLE', href: '/comprar/modelo/mercedes-gle', motivo: 'Isolamento acústico e conforto de referência para longas distâncias' },
 		],
@@ -131,7 +131,7 @@ export const PERFIS_COMPRADOR: PerfilComprador[] = [
 		criteriosTecnicos: ['Dimensões compactas para a categoria', 'Sistema de câmeras e assistência de estacionamento', 'Raio de giro reduzido', 'Modos de condução urbanos eficientes'],
 		errosComuns: ['Comprar SUV grande demais para uso exclusivamente urbano', 'Ignorar custo de manutenção e consumo urbano', 'Priorizar status sobre funcionalidade diária'],
 		modelosIdeais: [
-			{ nome: 'Porsche Macan', href: '/comprar/modelo/porsche-macan', motivo: 'O SUV compacto premium com a melhor dirigibilidade da categoria' },
+			{ nome: 'Porsche Macan', href: '/comprar/porsche/macan', motivo: 'O SUV compacto premium com a melhor dirigibilidade da categoria' },
 			{ nome: 'Audi Q5', href: '/comprar/faixa-preco/400-a-600-mil', motivo: 'Tamanho ideal para cidade com tecnologia Quattro e conforto Audi' },
 		],
 		quandoNaoEscolher: 'Se há necessidade frequente de transportar mais de 4 pessoas ou equipamentos volumosos. Nesse caso, um SUV de porte médio como X5 ou Q7 é mais indicado.',

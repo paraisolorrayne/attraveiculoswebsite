@@ -126,22 +126,22 @@ export function LeadMagnetForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1.5">
+        <label htmlFor="guia-nome" className="block text-sm font-medium text-foreground mb-1.5">
           Nome completo *
         </label>
-        <Input 
-          {...register('name')} 
+        <Input id="guia-nome"
+          {...register('name')} autoComplete="name" 
           placeholder="Seu nome" 
           error={errors.name?.message}
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1.5">
+        <label htmlFor="guia-email" className="block text-sm font-medium text-foreground mb-1.5">
           E-mail *
         </label>
-        <Input 
-          {...register('email')} 
+        <Input id="guia-email"
+          {...register('email')} autoComplete="email" 
           type="email" 
           placeholder="seu@email.com" 
           error={errors.email?.message}
@@ -149,10 +149,10 @@ export function LeadMagnetForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-foreground mb-1.5">
+        <label htmlFor="guia-whatsapp" className="block text-sm font-medium text-foreground mb-1.5">
           WhatsApp <span className="text-foreground-secondary font-normal">(opcional)</span>
         </label>
-        <Input
+        <Input id="guia-whatsapp"
           {...register('phone')}
           type="tel"
           inputMode="tel"

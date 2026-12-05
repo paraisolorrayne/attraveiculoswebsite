@@ -75,11 +75,22 @@ export function getWhatsAppLink(phone: string, message?: string): string {
   return `https://wa.me/${cleanPhone}${encodedMessage ? `?text=${encodedMessage}` : ''}`
 }
 
+/**
+ * Data por extenso, igual no servidor e no navegador.
+ *
+ * Com hora (timestamp do banco), no fuso de Brasília: sem fuso fixo, o
+ * servidor (4 h à frente) e o navegador escreviam dias diferentes para o que
+ * foi publicado à noite, e o React acusava o erro #418 em 107 posts
+ * (04/12/2026). Sem hora ("2025-03-25", posts importados), é dia de calendário:
+ * new Date() lê como meia-noite UTC, e no fuso de Brasília voltaria um dia.
+ */
 export function formatDate(date: string | Date): string {
+  const soDia = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date.trim())
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
+    timeZone: soDia ? 'UTC' : 'America/Sao_Paulo',
   }).format(new Date(date))
 }
 

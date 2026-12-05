@@ -1,0 +1,38 @@
+name: Auditoria no navegador
+
+# Toda segunda o robô (scripts/auditoria/auditar-site.mjs) abre as páginas do
+# site no ar como um visitante de celular e fica vermelho se achar erro: página
+# que não abre, arquivo quebrado, erro de JavaScript, "null" na tela, foto
+# quebrada, rolagem lateral, JSON-LD com falha, link quebrado. O GitHub manda
+# e-mail quando fica vermelho; o relatório fica no artefato "auditoria".
+# Complementa a "Auditoria do catálogo" (HTML sem JS, segunda às 8h).
+on:
+  schedule:
+    # Segunda-feira, 9h em Brasília.
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Auditar produção (celular)
+        run: node scripts/auditoria/auditar-site.mjs --so-celular --abas 3 --chrome /usr/bin/google-chrome --saida auditoria
+
+      - name: Relatório
+        if: always()
+        run: cat auditoria/relatorio.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditoria
+          path: auditoria/
+          retention-days: 30

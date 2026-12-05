@@ -47,7 +47,7 @@ site em produção segue no Supabase até o cutover.
 - Instalar PostgreSQL 17 (nativo ou Docker) na VPS.
 - `CREATE DATABASE attra; CREATE ROLE attra_app LOGIN PASSWORD '…';`
 - Extensões: `CREATE EXTENSION vector; "uuid-ossp"; pgcrypto;` (e `pg_cron`/`pg_net` **não** — crons ficam no `/etc/cron.d`).
-- `DATABASE_URL=postgres://attra_app:…@127.0.0.1:5432/attra` no `.env.production` (5432 só em localhost).
+- `DATABASE_URL=postgres://attra_app:<senha>@127.0.0.1:5432/attra` no `.env.production` (5432 só em localhost).
 - Postgres de **staging** (outro DB/porta) pro desenvolvimento da migração.
 
 ### Fase 2 — Schema (⚙️ ops + código)

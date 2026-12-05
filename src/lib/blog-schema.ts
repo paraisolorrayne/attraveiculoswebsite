@@ -1,4 +1,5 @@
 import type { CarReviewFields, DualBlogPost } from '@/types'
+import { IMAGEM_COMPARTILHAMENTO } from './seo/page-metadata'
 import {
   SITE_URL, ADDRESS, PHONE_NUMBER, CELLPHONE_NUMBER,
   EMAIL, OPENING_HOURS, PERFIS_OFICIAIS, GEO, MAPA_URL,
@@ -22,8 +23,11 @@ function organization(baseUrl: string) {
     '@id': `${baseUrl}/${ORGANIZATION_ID}`,
     name: 'Attra Veículos',
     url: baseUrl,
+    // O ícone fica em public/ (até 04/12/2026 estava só na raiz do repositório
+    // e o endereço dava 404). A imagem da loja é a fachada, como o Google pede
+    // para negócio local.
     logo: `${baseUrl}/attra-openai-icon.png`,
-    image: `${baseUrl}/attra-openai-icon.png`,
+    image: `${baseUrl}${IMAGEM_COMPARTILHAMENTO.url}`,
     telephone: PHONE_NUMBER,
     email: EMAIL,
     address: {

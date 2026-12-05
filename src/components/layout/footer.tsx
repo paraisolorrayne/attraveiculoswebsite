@@ -71,7 +71,7 @@ export function Footer() {
                 src="/images/logo-white.png"
                 alt="Attra Veículos"
                 width={120}
-                height={36}
+                height={32}
                 className={cn(
                   'h-9 w-auto object-contain transition-opacity duration-300',
                   showWhiteLogo ? 'opacity-100' : 'opacity-0'
@@ -83,7 +83,7 @@ export function Footer() {
                 src="/images/logo-black.png"
                 alt="Attra Veículos"
                 width={120}
-                height={36}
+                height={32}
                 className={cn(
                   'absolute left-0 h-9 w-auto object-contain transition-opacity duration-300',
                   showWhiteLogo ? 'opacity-0' : 'opacity-100'

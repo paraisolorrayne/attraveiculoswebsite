@@ -103,13 +103,13 @@ export function TradeInForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div>
         <label htmlFor="avaliacao-nome-completo" className="block text-sm font-medium text-foreground mb-1">Nome completo</label>
-        <Input id="avaliacao-nome-completo" {...register('name')} placeholder="Seu nome" error={errors.name?.message} />
+        <Input id="avaliacao-nome-completo" {...register('name')} autoComplete="name" placeholder="Seu nome" error={errors.name?.message} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor="avaliacao-e-mail" className="block text-sm font-medium text-foreground mb-1">E-mail</label>
-          <Input id="avaliacao-e-mail" {...register('email')} type="email" placeholder="seu@email.com" error={errors.email?.message} />
+          <Input id="avaliacao-e-mail" {...register('email')} autoComplete="email" type="email" placeholder="seu@email.com" error={errors.email?.message} />
         </div>
         <div>
           <label htmlFor="avaliacao-telefone" className="block text-sm font-medium text-foreground mb-1">Telefone</label>

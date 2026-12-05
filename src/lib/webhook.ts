@@ -1,5 +1,6 @@
 import { GeoLocation } from '@/types'
 import { siglaDoEstado } from './uf'
+import { ehFalhaDeRede } from './falha-de-rede'
 import {
   collectBehavioralSignals,
   getFingerprintDbId,
@@ -47,7 +48,8 @@ export async function getGeoLocation(): Promise<GeoLocation | null> {
     console.log('[GeoLocation] Successfully fetched:', cachedGeoLocation.city, cachedGeoLocation.region)
     return cachedGeoLocation
   } catch (error) {
-    console.error('[GeoLocation] Error fetching location:', error)
+    // Bloqueador de anúncio ou rede caindo: sem localização, sem erro no console.
+    if (!ehFalhaDeRede(error)) console.error('[GeoLocation] Error fetching location:', error)
     return null
   }
 }
@@ -141,7 +143,9 @@ export function sendAbandonedLeadWebhook(
     headers: { 'Content-Type': 'application/json' },
     body: payload,
     keepalive: true,
-  }).catch(err => console.error('[Abandoned] Fetch fallback error:', err))
+  }).catch((err) => {
+    if (!ehFalhaDeRede(err)) console.error('[Abandoned] Fetch fallback error:', err)
+  })
 
   console.log('[Abandoned] Sent via fetch keepalive, reason:', reason)
   return true

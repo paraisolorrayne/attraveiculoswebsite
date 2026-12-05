@@ -4,6 +4,7 @@
  */
 
 import { normalizarParametroAnuncio } from './parametros-anuncio'
+import { guardar, lerGuardado } from './armazenamento-seguro'
 
 // Session storage keys
 const VISITOR_ID_KEY = 'attra_visitor_id'
@@ -29,17 +30,13 @@ export function setIdentifiedContact(data: IdentifiedContact): void {
     email: data.email || existing.email,
     phone: data.phone || existing.phone,
   }
-  try {
-    localStorage.setItem(IDENTIFIED_CONTACT_KEY, JSON.stringify(merged))
-  } catch {
-    // localStorage pode estar indisponível (quota/modo privado) — silencioso
-  }
+  guardar('local', IDENTIFIED_CONTACT_KEY, JSON.stringify(merged))
 }
 
 export function getIdentifiedContact(): IdentifiedContact | null {
   if (typeof window === 'undefined') return null
   try {
-    const raw = localStorage.getItem(IDENTIFIED_CONTACT_KEY)
+    const raw = lerGuardado('local', IDENTIFIED_CONTACT_KEY)
     return raw ? (JSON.parse(raw) as IdentifiedContact) : null
   } catch {
     return null
@@ -145,44 +142,44 @@ export function activeDwellSeconds(params: {
 export function getSessionId(): string {
   if (typeof window === 'undefined') return ''
 
-  const existing = sessionStorage.getItem(SESSION_ID_KEY)
+  const existing = lerGuardado('sessao', SESSION_ID_KEY)
   if (existing) return existing
 
   const newSessionId = generateId()
-  sessionStorage.setItem(SESSION_ID_KEY, newSessionId)
+  guardar('sessao', SESSION_ID_KEY, newSessionId)
   return newSessionId
 }
 
 // Get stored DB IDs
 export function getFingerprintDbId(): string | null {
   if (typeof window === 'undefined') return null
-  return localStorage.getItem(FINGERPRINT_DB_ID_KEY)
+  return lerGuardado('local', FINGERPRINT_DB_ID_KEY)
 }
 
 export function getSessionDbId(): string | null {
   if (typeof window === 'undefined') return null
-  return sessionStorage.getItem(SESSION_DB_ID_KEY)
+  return lerGuardado('sessao', SESSION_DB_ID_KEY)
 }
 
 export function setFingerprintDbId(id: string): void {
   if (typeof window === 'undefined') return
-  localStorage.setItem(FINGERPRINT_DB_ID_KEY, id)
+  guardar('local', FINGERPRINT_DB_ID_KEY, id)
 }
 
 export function setSessionDbId(id: string): void {
   if (typeof window === 'undefined') return
-  sessionStorage.setItem(SESSION_DB_ID_KEY, id)
+  guardar('sessao', SESSION_DB_ID_KEY, id)
 }
 
 // Get stored visitor ID
 export function getStoredVisitorId(): string | null {
   if (typeof window === 'undefined') return null
-  return localStorage.getItem(VISITOR_ID_KEY)
+  return lerGuardado('local', VISITOR_ID_KEY)
 }
 
 export function setStoredVisitorId(id: string): void {
   if (typeof window === 'undefined') return
-  localStorage.setItem(VISITOR_ID_KEY, id)
+  guardar('local', VISITOR_ID_KEY, id)
 }
 
 // Collect device data for fingerprinting
@@ -706,7 +703,7 @@ export function recordPageVisit(path: string, pageType: string): void {
 
   // Keep last 50 pages per session
   const trimmed = history.slice(-50)
-  sessionStorage.setItem(PAGE_HISTORY_KEY, JSON.stringify(trimmed))
+  guardar('sessao', PAGE_HISTORY_KEY, JSON.stringify(trimmed))
 }
 
 // Update dwell time on the last page visited
@@ -716,19 +713,19 @@ export function updateLastPageDwell(dwellMs: number): void {
   const history = getPageHistory()
   if (history.length > 0) {
     history[history.length - 1].dwellMs = dwellMs
-    sessionStorage.setItem(PAGE_HISTORY_KEY, JSON.stringify(history))
+    guardar('sessao', PAGE_HISTORY_KEY, JSON.stringify(history))
   }
 
   // Accumulate total dwell time
-  const totalDwell = parseInt(localStorage.getItem(TOTAL_DWELL_KEY) || '0', 10)
-  localStorage.setItem(TOTAL_DWELL_KEY, String(totalDwell + dwellMs))
+  const totalDwell = parseInt(lerGuardado('local', TOTAL_DWELL_KEY) || '0', 10)
+  guardar('local', TOTAL_DWELL_KEY, String(totalDwell + dwellMs))
 }
 
 // Get page visit history for current session
 export function getPageHistory(): PageHistoryEntry[] {
   if (typeof window === 'undefined') return []
   try {
-    return JSON.parse(sessionStorage.getItem(PAGE_HISTORY_KEY) || '[]')
+    return JSON.parse(lerGuardado('sessao', PAGE_HISTORY_KEY) || '[]')
   } catch {
     return []
   }
@@ -737,19 +734,30 @@ export function getPageHistory(): PageHistoryEntry[] {
 // Get and increment visit count (persists across sessions)
 export function getAndIncrementVisitCount(): number {
   if (typeof window === 'undefined') return 0
-  const count = parseInt(localStorage.getItem(VISIT_COUNT_KEY) || '0', 10) + 1
-  localStorage.setItem(VISIT_COUNT_KEY, String(count))
+  const count = parseInt(lerGuardado('local', VISIT_COUNT_KEY) || '0', 10) + 1
+  guardar('local', VISIT_COUNT_KEY, String(count))
   return count
+}
+
+// Aviso de lead abandonado: no máximo um por sessão do navegador.
+const LEAD_ABANDONADO_KEY = 'abandoned_lead_sent'
+
+export function jaEnviouLeadAbandonado(): boolean {
+  return lerGuardado('sessao', LEAD_ABANDONADO_KEY) === 'true'
+}
+
+export function marcarLeadAbandonadoEnviado(): void {
+  guardar('sessao', LEAD_ABANDONADO_KEY, 'true')
 }
 
 // Collect all behavioral signals for enrichment
 export function collectBehavioralSignals(): BehavioralSignals {
   const history = getPageHistory()
   const totalDwell = typeof window !== 'undefined'
-    ? parseInt(localStorage.getItem(TOTAL_DWELL_KEY) || '0', 10)
+    ? parseInt(lerGuardado('local', TOTAL_DWELL_KEY) || '0', 10)
     : 0
   const visitCount = typeof window !== 'undefined'
-    ? parseInt(localStorage.getItem(VISIT_COUNT_KEY) || '0', 10)
+    ? parseInt(lerGuardado('local', VISIT_COUNT_KEY) || '0', 10)
     : 0
 
   return {

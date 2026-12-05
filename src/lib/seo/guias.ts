@@ -27,7 +27,7 @@ export const GUIAS_OPERACIONAIS: GuiaOperacional[] = [
 		],
 		modelosCompativeis: [
 			{ nome: 'Range Rover Sport', href: '/comprar/modelo/range-rover-sport' },
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5' },
 			{ nome: 'Mercedes GLE', href: '/comprar/modelo/mercedes-gle' },
 			{ nome: 'Audi Q7', href: '/comprar/modelo/audi-q7' },
 		],
@@ -49,7 +49,7 @@ export const GUIAS_OPERACIONAIS: GuiaOperacional[] = [
 			{ heading: 'Processo de certificação', content: 'O processo envolve: filiação a um clube credenciado, inspeção veicular detalhada, análise de documentação, avaliação por comissão técnica e emissão do certificado. O prazo médio é de 2 a 6 meses dependendo da complexidade.' },
 		],
 		modelosCompativeis: [
-			{ nome: 'Porsche 911', href: '/comprar/modelo/porsche-911' },
+			{ nome: 'Porsche 911', href: '/comprar/porsche/911' },
 			{ nome: 'Land Rover Defender', href: '/comprar/modelo/land-rover-defender' },
 		],
 		ctaPrimario: 'Falar com especialista',
@@ -70,7 +70,7 @@ export const GUIAS_OPERACIONAIS: GuiaOperacional[] = [
 			{ heading: 'Erros que destroem valor', content: 'Repintura total sem necessidade, troca de interior original por personalizado, instalação de som aftermarket, rebaixamento permanente, uso de peças não originais em manutenção. Cada modificação irreversível reduz o valor de mercado.' },
 		],
 		modelosCompativeis: [
-			{ nome: 'Porsche 911', href: '/comprar/modelo/porsche-911' },
+			{ nome: 'Porsche 911', href: '/comprar/porsche/911' },
 			{ nome: 'Land Rover Defender', href: '/comprar/modelo/land-rover-defender' },
 			{ nome: 'Mercedes C63 AMG', href: '/comprar/modelo/mercedes-c63-amg' },
 		],
@@ -91,8 +91,8 @@ export const GUIAS_OPERACIONAIS: GuiaOperacional[] = [
 			{ heading: 'Erros comuns na contratação', content: 'Subestimar o valor do veículo na apólice. Não declarar opcionais que impactam o valor. Ignorar exclusões de cobertura para uso em pista. Não verificar rede de oficinas credenciadas para reparos. Contratar seguro com tabela FIPE em vez de valor de mercado.' },
 		],
 		modelosCompativeis: [
-			{ nome: 'Porsche 911', href: '/comprar/modelo/porsche-911' },
-			{ nome: 'BMW M3', href: '/comprar/modelo/bmw-m3' },
+			{ nome: 'Porsche 911', href: '/comprar/porsche/911' },
+			{ nome: 'BMW M3', href: '/comprar/bmw/m3' },
 			{ nome: 'Mercedes C63 AMG', href: '/comprar/modelo/mercedes-c63-amg' },
 		],
 		ctaPrimario: 'Falar com especialista',
@@ -113,9 +113,9 @@ export const GUIAS_OPERACIONAIS: GuiaOperacional[] = [
 			{ heading: 'Erro crítico: comprar sem validação', content: 'O erro mais caro do mercado de veículos premium é comprar sem validação profissional. Economia no processo de avaliação pode resultar em prejuízo de dezenas ou centenas de milhares de reais. A Attra realiza validação completa em cada veículo do estoque.' },
 		],
 		modelosCompativeis: [
-			{ nome: 'Porsche 911', href: '/comprar/modelo/porsche-911' },
+			{ nome: 'Porsche 911', href: '/comprar/porsche/911' },
 			{ nome: 'Land Rover Defender', href: '/comprar/modelo/land-rover-defender' },
-			{ nome: 'BMW M3', href: '/comprar/modelo/bmw-m3' },
+			{ nome: 'BMW M3', href: '/comprar/bmw/m3' },
 		],
 		ctaPrimario: 'Falar com especialista',
 		ctaSecundario: 'Avaliar veículo disponível',

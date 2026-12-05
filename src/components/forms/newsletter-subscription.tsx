@@ -67,7 +67,7 @@ export function NewsletterSubscription({
     return (
       <form onSubmit={handleSubmit(onSubmit)} className="flex gap-2">
         <Input 
-          {...register('email')} 
+          {...register('email')} autoComplete="email" 
           type="email" 
           placeholder="Seu e-mail" 
           error={errors.email?.message}
@@ -102,7 +102,7 @@ export function NewsletterSubscription({
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground-secondary" />
             <Input 
-              {...register('email')} 
+              {...register('email')} autoComplete="email" 
               type="email" 
               placeholder="Seu melhor e-mail" 
               error={errors.email?.message}
