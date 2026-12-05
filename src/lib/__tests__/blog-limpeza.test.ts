@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { limparPost } from '../blog-api'
+import { limparPost, postsImportadosLimpos, previewDoBanco } from '../blog-api'
 import { trocarStorageLegado } from '../storage/url-legada'
 import { importedBlogPosts } from '../imported-blog-posts'
 import type { DualBlogPost } from '@/types'
@@ -70,6 +70,32 @@ describe('limparPost', () => {
     const limpo = limparPost(post)
     expect(limpo.excerpt).toBe('Recentemente, avaliamos um 911.')
     expect(limpo.content).toBe('<p>Veja e também <a href="/veiculos">o estoque</a>.</p>')
+  })
+
+  it('não confunde modelo e ano ("gts-2024") com placa', () => {
+    const texto = '<p>Veja https://attraveiculos.com.br/veiculo/porsche-911-carrera-gts-2024 e https://attraveiculos.com.br/veiculo/amg-gt-2023</p>'
+    const post = { title: 'T', excerpt: 'R', content: texto } as unknown as DualBlogPost
+    expect(limparPost(post).content).toBe(texto)
+  })
+
+  it('a prévia das listagens passa pela mesma limpeza (placa, travessão, storage)', () => {
+    const p = previewDoBanco({
+      id: '1',
+      post_type: 'educativo',
+      slug: 's',
+      title: 'Título — com travessão',
+      excerpt: 'https://attraveiculos.com.br/veiculo/aventador-2015-abc-1234/Recentemente, avaliamos.',
+      featured_image: 'https://vtqcoxcclpimzlikpmzs.supabase.co/storage/v1/object/public/blog-images/a.jpg',
+      published_date: new Date('2026-11-20T01:30:00Z'),
+    })
+    expect(p.title).not.toMatch(/—/)
+    expect(p.excerpt).toBe('Recentemente, avaliamos.')
+    expect(p.featured_image).toBe('https://attraveiculos.com.br/media/blog-images/a.jpg')
+    expect(p.published_date).toBe('2026-11-20T01:30:00.000Z')
+  })
+
+  it('os posts importados são limpos uma vez só (os dados são fixos)', () => {
+    expect(postsImportadosLimpos()).toBe(postsImportadosLimpos())
   })
 
   it('mantém endereço de ficha atual (sem placa) e link de verdade', () => {

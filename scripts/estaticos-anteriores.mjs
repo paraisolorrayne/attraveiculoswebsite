@@ -1,19 +1,22 @@
 #!/usr/bin/env node
-// Depois do deploy, mantém os arquivos da versão anterior que a nova não tem.
+// Deploy sem perder o que a versão anterior já servia (deploy/deploy-vps.sh).
 //
-// Os chunks do Next têm o hash no nome. Quem abriu o site antes do deploy (ou
-// um robô com a página guardada) ainda pede os da versão anterior. Quando o
-// build novo apagava todos, eram 404: ~360 nos logs da Meta em 14 dias
-// (04/12/2026), e no navegador a navegação quebrava com ChunkLoadError.
+// 1. Antes de parar o site: copia para a versão nova os estáticos da versão no
+//    ar que a nova não tem. Os chunks do Next têm o hash no nome; quem abriu o
+//    site antes do deploy (ou um robô com a página guardada) ainda pede os da
+//    versão anterior. Quando o build novo apagava todos, eram 404: ~360 nos
+//    logs da Meta em 14 dias (04/12/2026), e a navegação quebrava com
+//    ChunkLoadError. Só copia arquivo com até 7 dias e guarda a data original,
+//    então um chunk some sozinho 7 dias depois do build que o criou.
 //
-// Também leva o cache de imagens otimizadas, para o servidor não ter de
-// reconverter todas as fotos logo depois do deploy.
+//      node scripts/estaticos-anteriores.mjs .next .next-novo
 //
-// Uso (deploy/deploy-vps.sh, depois da troca):
-//   node scripts/estaticos-anteriores.mjs .next.anterior .next
+// 2. Com o site parado, depois da troca de pastas: move o cache de imagens
+//    otimizadas para a versão nova, para o servidor não reconverter todas as
+//    fotos logo depois do deploy. Fica para depois do stop porque, rodando, o
+//    servidor ainda escreve nesse cache.
 //
-// Só copia arquivo com até 7 dias. Como a data original vai junto, um chunk
-// some sozinho 7 dias depois do build que o criou.
+//      node scripts/estaticos-anteriores.mjs --cache .next.anterior .next
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, statSync, utimesSync } from 'node:fs'
 import path from 'node:path'
@@ -45,48 +48,54 @@ function* arquivos(pasta, relativo = '') {
   }
 }
 
-/**
- * Copia para a versão nova os estáticos da anterior que ela não tem (até
- * `dias` de idade, guardando a data original) e move o cache de imagens.
- */
+/** Copia os estáticos da versão anterior que a nova não tem (até `dias` de idade). */
 export function manterEstaticosAnteriores(raizAnterior, raizNova, { dias = DIAS_PADRAO, agora = Date.now() } = {}) {
-  const resultado = { copiados: 0, cacheDeImagens: false }
+  const resultado = { copiados: 0 }
   const anterior = pastaDaVersao(raizAnterior)
   const nova = pastaDaVersao(raizNova)
   if (!anterior || !nova) return resultado
 
   const origem = path.join(anterior, 'static')
   const destino = path.join(nova, 'static')
-  if (existsSync(origem)) {
-    for (const rel of arquivos(origem)) {
-      const de = path.join(origem, rel)
-      const para = path.join(destino, rel)
-      if (existsSync(para)) continue
-      const { atime, mtime, mtimeMs } = statSync(de)
-      if (agora - mtimeMs > dias * DIA) continue
-      mkdirSync(path.dirname(para), { recursive: true })
-      copyFileSync(de, para)
-      utimesSync(para, atime, mtime)
-      resultado.copiados++
-    }
-  }
-
-  const cacheAnterior = path.join(anterior, 'cache', 'images')
-  const cacheNovo = path.join(nova, 'cache', 'images')
-  if (existsSync(cacheAnterior) && !existsSync(cacheNovo)) {
-    mkdirSync(path.dirname(cacheNovo), { recursive: true })
-    renameSync(cacheAnterior, cacheNovo)
-    resultado.cacheDeImagens = true
+  if (!existsSync(origem)) return resultado
+  for (const rel of arquivos(origem)) {
+    const de = path.join(origem, rel)
+    const para = path.join(destino, rel)
+    if (existsSync(para)) continue
+    const { atime, mtime, mtimeMs } = statSync(de)
+    if (agora - mtimeMs > dias * DIA) continue
+    mkdirSync(path.dirname(para), { recursive: true })
+    copyFileSync(de, para)
+    utimesSync(para, atime, mtime)
+    resultado.copiados++
   }
   return resultado
 }
 
+/** Move o cache de imagens otimizadas da versão anterior para a nova (site parado). */
+export function levarCacheDeImagens(raizAnterior, raizNova) {
+  const anterior = pastaDaVersao(raizAnterior)
+  const nova = pastaDaVersao(raizNova)
+  if (!anterior || !nova) return false
+  const de = path.join(anterior, 'cache', 'images')
+  const para = path.join(nova, 'cache', 'images')
+  if (!existsSync(de) || existsSync(para)) return false
+  mkdirSync(path.dirname(para), { recursive: true })
+  renameSync(de, para)
+  return true
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const [anterior, nova] = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  const soCache = args[0] === '--cache'
+  const [anterior, nova] = soCache ? args.slice(1) : args
   if (!anterior || !nova) {
-    console.error('Uso: node scripts/estaticos-anteriores.mjs <versão anterior> <versão nova>')
+    console.error('Uso: node scripts/estaticos-anteriores.mjs [--cache] <versão anterior> <versão nova>')
     process.exit(2)
   }
-  const r = manterEstaticosAnteriores(anterior, nova)
-  console.log(`    estáticos da versão anterior mantidos: ${r.copiados}; cache de imagens ${r.cacheDeImagens ? 'levado' : 'não levado'}`)
+  if (soCache) {
+    console.log(`    cache de imagens ${levarCacheDeImagens(anterior, nova) ? 'levado' : 'não levado'}`)
+  } else {
+    console.log(`    estáticos da versão anterior mantidos: ${manterEstaticosAnteriores(anterior, nova).copiados}`)
+  }
 }

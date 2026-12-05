@@ -41,6 +41,14 @@ describe('distDir do build', () => {
     expect(ler('scripts/prepare-standalone.mjs')).toMatch(/process\.env\.NEXT_DIST_DIR/)
   })
 
+  it('o prebuild limpa o cache da pasta do build, não o da versão no ar', () => {
+    // Com o caminho fixo em .next, o build em .next-novo apagava o cache
+    // (imagens otimizadas) do site rodando (revisão de 04/12/2026).
+    const pacote = JSON.parse(ler('package.json'))
+    expect(pacote.scripts.prebuild).toMatch(/NEXT_DIST_DIR/)
+    expect(pacote.scripts.prebuild).not.toMatch(/'\.next\/standalone\/\.next\/cache'/)
+  })
+
   it('as pastas de troca ficam fora do git', () => {
     const gitignore = ler('.gitignore')
     expect(gitignore).toMatch(/^\/\.next-novo\/$/m)
@@ -81,6 +89,16 @@ describe('deploy-vps.sh', () => {
     expect(parada).toBeGreaterThan(manter)
     expect(troca).toBeGreaterThan(parada)
     expect(restart).toBeGreaterThan(troca)
+  })
+
+  it('leva o cache de imagens só com o site parado, depois da troca e antes do restart', () => {
+    const build = comandos.indexOf('npm run build')
+    const troca = comandos.indexOf('mv "$NOVO" .next')
+    const cache = comandos.indexOf('node scripts/estaticos-anteriores.mjs --cache .next.anterior .next')
+    const restart = comandos.indexOf('pm2 restart attra --update-env', troca)
+    expect(cache).toBeGreaterThan(troca)
+    expect(cache).toBeLessThan(restart)
+    expect(cache).toBeGreaterThan(build)
   })
 
   it('apaga a versão guardada mais antiga antes de parar o site (apagar pasta grande leva segundos)', () => {

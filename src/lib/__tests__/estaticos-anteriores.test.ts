@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, wri
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { manterEstaticosAnteriores, pastaDaVersao } from '../../../scripts/estaticos-anteriores.mjs'
+import { levarCacheDeImagens, manterEstaticosAnteriores, pastaDaVersao } from '../../../scripts/estaticos-anteriores.mjs'
 
 /**
  * Arquivos da versão anterior depois do deploy.
@@ -79,15 +79,31 @@ describe('manterEstaticosAnteriores', () => {
     expect(existsSync(path.join(raiz, 'nova/standalone/.next-novo/static/chunks/novo-444.js'))).toBe(true)
   })
 
-  it('leva o cache de imagens otimizadas, para o servidor não reconverter tudo depois do deploy', () => {
+  it('não mexe no cache de imagens da versão no ar (o servidor ainda escreve nele)', () => {
     arquivo(path.join(raiz, 'anterior/standalone/.next/cache/images/abc/60.1.etag.webp'), 'img')
-    const r = manterEstaticosAnteriores(path.join(raiz, 'anterior'), path.join(raiz, 'nova'))
-    expect(r.cacheDeImagens).toBe(true)
-    expect(readFileSync(path.join(raiz, 'nova/standalone/.next-novo/cache/images/abc/60.1.etag.webp'), 'utf8')).toBe('img')
+    manterEstaticosAnteriores(path.join(raiz, 'anterior'), path.join(raiz, 'nova'))
+    expect(existsSync(path.join(raiz, 'anterior/standalone/.next/cache/images/abc/60.1.etag.webp'))).toBe(true)
   })
 
   it('não falha quando não há versão anterior', () => {
     const r = manterEstaticosAnteriores(path.join(raiz, 'nao-existe'), path.join(raiz, 'nova'))
-    expect(r).toEqual({ copiados: 0, cacheDeImagens: false })
+    expect(r).toEqual({ copiados: 0 })
+  })
+})
+
+describe('levarCacheDeImagens (com o site parado, depois da troca)', () => {
+  beforeEach(() => {
+    arquivo(path.join(raiz, 'anterior/standalone/.next/BUILD_ID'), 'velho')
+    arquivo(path.join(raiz, 'nova/standalone/.next-novo/BUILD_ID'), 'novo')
+  })
+
+  it('leva o cache de imagens otimizadas, para o servidor não reconverter tudo depois do deploy', () => {
+    arquivo(path.join(raiz, 'anterior/standalone/.next/cache/images/abc/60.1.etag.webp'), 'img')
+    expect(levarCacheDeImagens(path.join(raiz, 'anterior'), path.join(raiz, 'nova'))).toBe(true)
+    expect(readFileSync(path.join(raiz, 'nova/standalone/.next-novo/cache/images/abc/60.1.etag.webp'), 'utf8')).toBe('img')
+  })
+
+  it('sem cache na versão anterior, não faz nada', () => {
+    expect(levarCacheDeImagens(path.join(raiz, 'anterior'), path.join(raiz, 'nova'))).toBe(false)
   })
 })

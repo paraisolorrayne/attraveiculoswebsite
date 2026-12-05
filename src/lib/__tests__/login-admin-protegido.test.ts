@@ -38,9 +38,11 @@ describe('rota pública de login do Auth.js', () => {
     expect(rota).toMatch(/ehLoginPorFora\(/)
   })
 
-  it('a checagem de senha tem limite por e-mail, valha a rota que for', () => {
+  it('a checagem de senha tem limite de senha errada por e-mail, valha a rota que for', () => {
     const auth = readFileSync(path.join(raiz, 'src/auth.ts'), 'utf8')
-    expect(auth).toMatch(/checkRateLimit\([^)]*email/)
+    expect(auth).toMatch(/emailBloqueado\(email\)/)
+    expect(auth).toMatch(/registrarFalha\(email\)/)
+    expect(auth).toMatch(/limparFalhas\(email\)/)
   })
 })
 
@@ -49,6 +51,16 @@ describe('IP de quem pede', () => {
 
   it('usa o X-Real-IP que o nginx escreve', () => {
     expect(getClientIP(pedido({ 'x-real-ip': '203.0.113.7', 'x-forwarded-for': '1.2.3.4, 203.0.113.7' }))).toBe('203.0.113.7')
+  })
+
+  it('X-Real-IP mandado pelo cliente não vale mais que o X-Forwarded-For que o nginx acrescenta', () => {
+    // Se o nginx não reescrever o X-Real-IP, ele chega como o cliente mandou
+    // (revisão de 04/12/2026). O último valor do X-Forwarded-For é o do nginx.
+    expect(getClientIP(pedido({ 'x-real-ip': '9.9.9.9', 'x-forwarded-for': '203.0.113.9' }))).toBe('203.0.113.9')
+  })
+
+  it('sem X-Forwarded-For, usa o X-Real-IP', () => {
+    expect(getClientIP(pedido({ 'x-real-ip': '203.0.113.7' }))).toBe('203.0.113.7')
   })
 
   it('sem X-Real-IP, usa o último valor do X-Forwarded-For (o que o nginx acrescenta), não o primeiro', () => {

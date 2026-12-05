@@ -94,21 +94,22 @@ export function checkRateLimit(
 /**
  * IP de quem fez o pedido.
  *
- * O nginx escreve o X-Real-IP com o IP da conexão e ACRESCENTA esse IP no fim
- * do X-Forwarded-For. O 1º valor do X-Forwarded-For é o que o próprio cliente
- * mandou: quem ataca troca a cada tentativa e escapa do limite (inspeção de
- * segurança de 29/11/2026). Por isso: X-Real-IP, depois o último valor.
+ * O nginx ACRESCENTA o IP da conexão no fim do X-Forwarded-For
+ * ($proxy_add_x_forwarded_for). O 1º valor é o que o próprio cliente mandou:
+ * quem ataca troca a cada tentativa e escapa do limite (inspeção de segurança
+ * de 29/11/2026). O X-Real-IP só vale sem X-Forwarded-For: se o nginx não o
+ * reescrever, ele chega como o cliente mandou (revisão de 04/12/2026).
  */
 export function getClientIP(request: Request): string {
-  const realIP = request.headers.get('x-real-ip')?.trim()
-  if (realIP) {
-    return realIP
-  }
-
   const forwarded = request.headers.get('x-forwarded-for')
   if (forwarded) {
     const ultimo = forwarded.split(',').map((ip) => ip.trim()).filter(Boolean).pop()
     if (ultimo) return ultimo
+  }
+
+  const realIP = request.headers.get('x-real-ip')?.trim()
+  if (realIP) {
+    return realIP
   }
 
   // Fallback - use a hash of user agent + accept-language for basic uniqueness

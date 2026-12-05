@@ -116,8 +116,7 @@ NODE_OPTIONS="${NODE_OPTIONS//--dns-result-order=ipv4first/}"
 
 # Os chunks têm o hash no nome: quem abriu o site antes da troca (ou um robô
 # com a página guardada) ainda pede os desta versão. A nova leva os que não
-# tem, por 7 dias, e o cache de imagens otimizadas. Feito antes de parar o
-# site, para a troca levar só segundos.
+# tem, por 7 dias. Feito antes de parar o site, para a troca levar segundos.
 node scripts/estaticos-anteriores.mjs .next "$NOVO" || echo "    AVISO: não consegui manter os estáticos da versão anterior"
 
 # Troca: o site fica fora só entre o stop e o restart. A versão que estava no
@@ -128,6 +127,9 @@ rm -rf .next.anterior
 pm2 stop attra
 [ -d .next ] && mv .next .next.anterior
 mv "$NOVO" .next
+# O cache de imagens otimizadas vai junto (mover é instantâneo); só agora, com
+# o site parado, porque rodando o servidor ainda escreve nele.
+node scripts/estaticos-anteriores.mjs --cache .next.anterior .next || echo "    AVISO: não consegui levar o cache de imagens"
 pm2 restart attra --update-env
 pm2 save
 

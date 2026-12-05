@@ -28,7 +28,10 @@ export function lerGuardado(qual: AreaDeArmazenamento, chave: string): string | 
   const a = area(qual)
   if (a) {
     try {
-      return a.getItem(chave)
+      // Sem valor no navegador, vale o da memória: a leitura pode funcionar e
+      // a gravação falhar (cota cheia, Safari privado antigo), e aí o que foi
+      // "guardado" só existe aqui.
+      return a.getItem(chave) ?? memoria[qual].get(chave) ?? null
     } catch {
       // cai para a memória
     }

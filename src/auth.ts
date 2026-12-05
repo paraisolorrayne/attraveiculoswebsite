@@ -4,11 +4,7 @@ import bcrypt from 'bcryptjs'
 import { authConfig } from '@/auth.config'
 import { db } from '@/lib/db'
 import { isAdminRole, type SecoesExtras } from '@/lib/auth/roles'
-import { checkRateLimit } from '@/lib/rate-limit'
-
-// Limite por e-mail, valha a rota que for: quem tenta adivinhar a senha de
-// uma conta trocando de IP para em 10 tentativas a cada 15 minutos.
-const LIMITE_POR_EMAIL = { limit: 10, windowMs: 15 * 60 * 1000, prefix: 'login-email' }
+import { emailBloqueado, limparFalhas, registrarFalha } from '@/lib/auth/tentativas-por-email'
 
 /**
  * Config completa do Auth.js (Node) — Credentials validando email+senha
@@ -29,8 +25,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = String(credentials?.email ?? '').toLowerCase().trim()
         const password = String(credentials?.password ?? '')
         if (!email || !password) return null
-        if (!checkRateLimit(email, LIMITE_POR_EMAIL).success) {
-          console.warn('[auth] limite de tentativas por e-mail atingido')
+        // Limite de senha errada por e-mail, valha a rota que for (ver
+        // tentativas-por-email.ts): consultar não conta, só o erro.
+        if (emailBloqueado(email)) {
+          console.warn('[auth] limite de senhas erradas por e-mail atingido')
           return null
         }
 
@@ -40,11 +38,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           .where('is_active', '=', true)
           .executeTakeFirst()
 
-        if (!user || !user.password_hash) return null
-        if (!isAdminRole(user.role)) return null
+        if (!user || !user.password_hash || !isAdminRole(user.role)) {
+          registrarFalha(email)
+          return null
+        }
 
         const ok = await bcrypt.compare(password, user.password_hash)
-        if (!ok) return null
+        if (!ok) {
+          registrarFalha(email)
+          return null
+        }
+        limparFalhas(email)
 
         // Atualiza last_login (fire-and-forget)
         // O login também é um acesso: sem isto a tela mostraria o login mais

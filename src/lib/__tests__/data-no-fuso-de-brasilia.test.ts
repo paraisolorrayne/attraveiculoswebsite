@@ -31,9 +31,26 @@ describe('formatDate', () => {
   })
 })
 
+describe('formatDate com data sem hora', () => {
+  it('"2025-03-25" (posts importados) sai 25 de março, no servidor e no navegador', async () => {
+    const { formatDate } = await import('../utils')
+    // new Date('2025-03-25') é meia-noite UTC = 24/03 21h em Brasília: com o
+    // fuso de Brasília a data sem hora voltaria um dia (revisão de 04/12/2026).
+    expect(formatDate('2025-03-25')).toBe('25 de março de 2025')
+    process.env.TZ = 'America/Sao_Paulo'
+    expect(formatDate('2025-03-25')).toBe('25 de março de 2025')
+  })
+})
+
 describe('outras datas públicas', () => {
   const raiz = path.resolve(__dirname, '../../..')
-  it.each(['src/app/(main)/news/[slug]/page.tsx', 'src/app/(main)/universe/page.tsx'])('%s formata no fuso de Brasília', (arquivo) => {
+  it('/universe (datas sem hora) usa o formatDate', () => {
+    const fonte = readFileSync(path.join(raiz, 'src/app/(main)/universe/page.tsx'), 'utf8')
+    expect(fonte).toMatch(/formatDate\(featuredPost\.date\)/)
+    expect(fonte).not.toMatch(/toLocaleDateString/)
+  })
+
+  it.each(['src/app/(main)/news/[slug]/page.tsx'])('%s formata no fuso de Brasília', (arquivo) => {
     const fonte = readFileSync(path.join(raiz, arquivo), 'utf8')
     const chamadas = [...fonte.matchAll(/toLocaleDateString\(\s*'pt-BR'\s*,\s*\{([^}]*)\}/g)]
     expect(chamadas.length).toBeGreaterThan(0)

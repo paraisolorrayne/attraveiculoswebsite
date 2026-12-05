@@ -34,6 +34,10 @@ banco="$(printf '%s' "$url" | sed -nE 's#^postgres(ql)?://[^@]*@[^/]*/([^?]+).*#
 }
 echo "==> usuário do banco: $usuario, banco: $banco"
 
+# Para o SQL da volta: na URL a senha vem codificada (%40 = @) e o Postgres
+# guarda a decodificada; aspas simples dobram dentro do literal do SQL.
+antiga_sql="$(SENHA="$antiga" perl -e '$_ = $ENV{SENHA}; s/%([0-9A-Fa-f]{2})/chr(hex($1))/eg; s/\x27/\x27\x27/g; print')"
+
 # Hexadecimal: entra na URL sem escape nenhum.
 nova="$(openssl rand -hex 24)"
 
@@ -52,6 +56,7 @@ com_senha_nova "$ENV"
 [ -f "$COPIA_DO_BUILD" ] && com_senha_nova "$COPIA_DO_BUILD"
 
 # A senha vai ao psql pela entrada padrão, não como argumento (ps não mostra).
+# Recebe a senha já pronta para o literal do SQL (a nova é hexadecimal).
 mudar_senha() {
   sudo -u postgres psql -v ON_ERROR_STOP=1 -q -d postgres >/dev/null <<SQL
 ALTER ROLE "$usuario" WITH PASSWORD '$1';
@@ -60,7 +65,7 @@ SQL
 
 voltar() {
   echo "ERRO no meio da troca: voltando a senha antiga e os .env de antes." >&2
-  mudar_senha "$antiga" || echo "!! A senha antiga não voltou no Postgres. Rode o script de novo." >&2
+  mudar_senha "$antiga_sql" || echo "!! A senha antiga não voltou no Postgres. Rode o script de novo." >&2
   cp "$ENV.bak.$STAMP" "$ENV"
   rm -f "$ENV.novo" "$COPIA_DO_BUILD.novo"
   exit 1

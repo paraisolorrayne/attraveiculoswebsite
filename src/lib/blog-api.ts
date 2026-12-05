@@ -38,6 +38,21 @@ export function limparPost(post: DualBlogPost): DualBlogPost {
   )
 }
 
+/**
+ * Posts importados do WordPress, publicados e limpos. Os dados são fixos
+ * (imported-blog-posts.ts): limpa uma vez por processo, não a cada chamada.
+ */
+let importadosLimpos: DualBlogPost[] | null = null
+export function postsImportadosLimpos(): DualBlogPost[] {
+  importadosLimpos ??= importedBlogPosts.filter(p => p.is_published).map(limparPost)
+  return importadosLimpos
+}
+
+/** Linha do banco das listagens → prévia, com a mesma limpeza dos posts. */
+export function previewDoBanco(r: Record<string, unknown>): BlogPostPreview {
+  return toPreview(limparPost({ ...r, published_date: isoOrUndef(r.published_date) } as unknown as DualBlogPost))
+}
+
 /** Aplica `fn` a todo texto de um valor (objetos e listas inclusive). */
 function mapearTextos<T>(valor: T, fn: (texto: string) => string): T {
   if (typeof valor === 'string') return fn(valor) as T
@@ -54,7 +69,9 @@ function mapearTextos<T>(valor: T, fn: (texto: string) => string): T {
  * placa não deve aparecer; um post de 04/12/2026 tinha um assim colado no
  * começo do resumo, que virava a descrição no Google.
  */
-const URL_COM_PLACA = /(?<!=["'])\s?https?:\/\/(?:www\.)?attraveiculos\.com\.br\/veiculo\/[a-z0-9-]*?-[a-z]{3}-?\d[a-z0-9]\d{2}(?![a-z0-9-])\/?/gi
+// Placa antiga ("abc-1234", sem ano no lugar dos 4 números: "gts-2024" é
+// modelo e ano) ou Mercosul ("abc1d23").
+const URL_COM_PLACA = /(?<!=["'])\s?https?:\/\/(?:www\.)?attraveiculos\.com\.br\/veiculo\/[a-z0-9-]*?-(?:[a-z]{3}-(?!(?:19[5-9]\d|20[0-4]\d)(?!\d))\d{4}|[a-z]{3}\d[a-z]\d{2})(?![a-z0-9-])\/?/gi
 function semUrlComPlaca(texto: string): string {
   if (!texto.includes('/veiculo/')) return texto
   return texto.replace(URL_COM_PLACA, '').replace(/^\s+/, '')
@@ -79,10 +96,10 @@ function transformDbPost(p: Record<string, unknown>): DualBlogPost {
   return limparPost({
     id: p.id as string,
     post_type: p.post_type as BlogPostType,
-    title: semTravessao(p.title as string),
+    title: p.title as string,
     slug: p.slug as string,
-    excerpt: semTravessao(p.excerpt as string),
-    content: semTravessao(p.content as string),
+    excerpt: p.excerpt as string,
+    content: p.content as string,
     featured_image: p.featured_image as string,
     featured_image_alt: p.featured_image_alt as string,
     author: p.author as BlogAuthor,
@@ -123,7 +140,7 @@ export async function getBlogPosts(options: GetBlogPostsOptions = {}): Promise<D
 
   // Merge with imported WordPress posts. Duplicados consolidados redirecionam
   // para o post que ficou e não entram em sitemap, llms.txt nem listagens.
-  let posts = [...supabasePosts, ...importedBlogPosts.filter(p => p.is_published).map(limparPost)]
+  let posts = [...supabasePosts, ...postsImportadosLimpos()]
     .filter(p => !postConsolidado(p.slug))
 
   if (type !== 'all') {
@@ -164,9 +181,8 @@ export async function getBlogPost(slug: string): Promise<DualBlogPost | null> {
   }
 
   // Fall back to imported WordPress posts
-  const importado = importedBlogPosts.find(p => p.slug === slug && p.is_published)
-  if (!importado) return null
-  const post = limparPost(importado)
+  const post = postsImportadosLimpos().find(p => p.slug === slug)
+  if (!post) return null
 
   return {
     ...post,
@@ -241,18 +257,12 @@ async function fetchAllPreviews(): Promise<BlogPostPreview[]> {
       .where('is_published', '=', true)
       .orderBy('published_date', 'desc')
       .execute()
-    dbPreviews = rows.map(r => toPreview({
-      ...r,
-      title: semTravessao(r.title),
-      excerpt: semTravessao(r.excerpt),
-      featured_image: trocarStorageLegado(r.featured_image),
-      published_date: isoOrUndef(r.published_date),
-    } as unknown as DualBlogPost))
+    dbPreviews = rows.map(r => previewDoBanco(r as unknown as Record<string, unknown>))
   } catch (error) {
     console.error('DB error in fetchAllPreviews:', error)
   }
 
-  const imported = importedBlogPosts.filter(p => p.is_published).map(p => toPreview(limparPost(p)))
+  const imported = postsImportadosLimpos().map(toPreview)
   const posts = [...dbPreviews, ...imported].filter(p => !postConsolidado(p.slug))
   posts.sort((a, b) => new Date(b.published_date).getTime() - new Date(a.published_date).getTime())
   return posts

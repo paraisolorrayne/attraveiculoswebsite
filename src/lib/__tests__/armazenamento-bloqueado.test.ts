@@ -90,6 +90,23 @@ describe('com o armazenamento barrado', () => {
   })
 })
 
+describe('com leitura que funciona e gravação que falha (cota cheia, Safari privado antigo)', () => {
+  it('a sessão continua a mesma: o que não gravou fica na memória e volta na leitura', async () => {
+    const soLeitura = {
+      getItem: () => null,
+      setItem: () => {
+        throw new DOMException('Quota exceeded', 'QuotaExceededError')
+      },
+    }
+    definirArmazenamento(() => soLeitura, () => soLeitura)
+    const t = await import('../visitor-tracking')
+    const primeira = t.getSessionId()
+    expect(t.getSessionId()).toBe(primeira)
+    t.marcarLeadAbandonadoEnviado()
+    expect(t.jaEnviouLeadAbandonado()).toBe(true)
+  })
+})
+
 describe('com o armazenamento funcionando', () => {
   it('a sessão e os ids continuam no armazenamento do navegador', async () => {
     const local = new ArmazenamentoFalso()
