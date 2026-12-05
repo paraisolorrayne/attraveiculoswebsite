@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { getClientIP } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,10 +43,9 @@ async function upsertGeoCache(
  */
 export async function GET(request: Request) {
   try {
-    // Get client IP from headers (set by reverse proxy: Nginx/Cloudflare/etc.)
-    const forwardedFor = request.headers.get('x-forwarded-for')
-    const realIp = request.headers.get('x-real-ip')
-    const clientIp = forwardedFor?.split(',')[0]?.trim() || realIp || ''
+    // IP escrito pelo nginx (ver getClientIP). Sem IP de verdade, sem consulta.
+    const ip = getClientIP(request)
+    const clientIp = ip.startsWith('anon:') ? '' : ip
 
     // Get optional session_db_id from query params
     const url = new URL(request.url)

@@ -109,9 +109,23 @@ export interface NotificationResult {
 }
 
 /**
+ * O que a pessoa digitou entra no HTML do e-mail como texto, nunca como HTML
+ * (inspeção de segurança de 29/11/2026): senão um nome ou mensagem com tags
+ * vira link falso ou imagem de rastreio na caixa da loja.
+ */
+function escaparHtml(valor: unknown): string {
+  return String(valor ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/**
  * Generates email HTML template based on notification type
  */
-function generateEmailTemplate(data: NotificationData): string {
+export function generateEmailTemplate(data: NotificationData): string {
   const timestamp = data.timestamp || new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
   
   const typeLabels: Record<NotificationType, string> = {
@@ -141,7 +155,7 @@ function generateEmailTemplate(data: NotificationData): string {
       ${Object.entries(data.metadata).map(([key, value]) => `
         <tr>
           <td style="padding: 5px 0; color: #666;">
-            <strong>${formatMetadataKey(key)}:</strong> ${value}
+            <strong>${escaparHtml(formatMetadataKey(key))}:</strong> ${escaparHtml(value)}
           </td>
         </tr>
       `).join('')}
@@ -167,20 +181,20 @@ function generateEmailTemplate(data: NotificationData): string {
       <tr>
         <td style="padding: 10px 0;">
           <strong style="color: #333;">Nome:</strong>
-          <span style="color: #666; margin-left: 10px;">${data.senderName}</span>
+          <span style="color: #666; margin-left: 10px;">${escaparHtml(data.senderName)}</span>
         </td>
       </tr>
       <tr>
         <td style="padding: 10px 0;">
           <strong style="color: #333;">E-mail:</strong>
-          <a href="mailto:${data.senderEmail}" style="color: #C9A55C; margin-left: 10px;">${data.senderEmail}</a>
+          <a href="mailto:${escaparHtml(data.senderEmail)}" style="color: #C9A55C; margin-left: 10px;">${escaparHtml(data.senderEmail)}</a>
         </td>
       </tr>
       ${data.senderPhone ? `
       <tr>
         <td style="padding: 10px 0;">
           <strong style="color: #333;">Telefone:</strong>
-          <a href="tel:${data.senderPhone}" style="color: #C9A55C; margin-left: 10px;">${data.senderPhone}</a>
+          <a href="tel:${escaparHtml(data.senderPhone)}" style="color: #C9A55C; margin-left: 10px;">${escaparHtml(data.senderPhone)}</a>
         </td>
       </tr>
       ` : ''}
@@ -188,7 +202,7 @@ function generateEmailTemplate(data: NotificationData): string {
       <tr>
         <td style="padding: 10px 0;">
           <strong style="color: #333;">Assunto:</strong>
-          <span style="color: #666; margin-left: 10px;">${data.subject}</span>
+          <span style="color: #666; margin-left: 10px;">${escaparHtml(data.subject)}</span>
         </td>
       </tr>
       ` : ''}
@@ -200,7 +214,7 @@ function generateEmailTemplate(data: NotificationData): string {
       </tr>
       <tr>
         <td style="padding: 10px 15px; background: #f9f9f9; border-radius: 8px; color: #555;">
-          ${data.message.replace(/\n/g, '<br>')}
+          ${escaparHtml(data.message).replace(/\n/g, '<br>')}
         </td>
       </tr>
       ` : ''}
@@ -210,7 +224,7 @@ function generateEmailTemplate(data: NotificationData): string {
   
   <div style="background: #f5f5f5; padding: 20px; border-radius: 0 0 12px 12px; text-align: center;">
     <p style="margin: 0; color: #888; font-size: 12px;">
-      📍 Origem: ${data.sourcePage || 'Site'} | 🕐 ${timestamp}
+      📍 Origem: ${escaparHtml(data.sourcePage || 'Site')} | 🕐 ${escaparHtml(timestamp)}
     </p>
   </div>
 </body>

@@ -4,6 +4,11 @@ import bcrypt from 'bcryptjs'
 import { authConfig } from '@/auth.config'
 import { db } from '@/lib/db'
 import { isAdminRole, type SecoesExtras } from '@/lib/auth/roles'
+import { checkRateLimit } from '@/lib/rate-limit'
+
+// Limite por e-mail, valha a rota que for: quem tenta adivinhar a senha de
+// uma conta trocando de IP para em 10 tentativas a cada 15 minutos.
+const LIMITE_POR_EMAIL = { limit: 10, windowMs: 15 * 60 * 1000, prefix: 'login-email' }
 
 /**
  * Config completa do Auth.js (Node) — Credentials validando email+senha
@@ -24,6 +29,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = String(credentials?.email ?? '').toLowerCase().trim()
         const password = String(credentials?.password ?? '')
         if (!email || !password) return null
+        if (!checkRateLimit(email, LIMITE_POR_EMAIL).success) {
+          console.warn('[auth] limite de tentativas por e-mail atingido')
+          return null
+        }
 
         const user = await db.selectFrom('admin_users')
           .select(['id', 'email', 'role', 'name', 'password_hash', 'secoes_extras'])

@@ -9,13 +9,13 @@ set -euo pipefail
 # Uso:
 #   sudo bash deploy/setup-env-nginx.sh
 #   # sobrescrevendo a senha do banco, se você trocou:
-#   sudo DATABASE_URL='postgresql://attra:SENHA@localhost:5432/attra' bash deploy/setup-env-nginx.sh
+#   sudo DATABASE_URL='postgresql://attra:<senha>@localhost:5432/attra' bash deploy/setup-env-nginx.sh
 # ============================================================================
 
 APP_DIR="${APP_DIR:-/var/www/attra}"
 MEDIA_ROOT="${MEDIA_ROOT:-/var/www/attra-media}"
 DOMAIN="${DOMAIN:-attraveiculos.com.br}"
-DB_URL="${DATABASE_URL:-postgresql://attra:tQdWT41RqlgPZVky@localhost:5432/attra}"
+DB_URL="${DATABASE_URL:-}"
 ENV_FILE="$APP_DIR/.env.production"
 STAMP="$(date +%Y%m%d%H%M%S)"
 
@@ -37,7 +37,16 @@ set_env() {  # set_env KEY VALUE — substitui a linha existente ou acrescenta
   printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
 }
 
-set_env DATABASE_URL "$DB_URL"
+# A senha do banco nunca fica neste arquivo (o repositório é público). Sem
+# DATABASE_URL no ambiente, vale a linha que já está no .env.production.
+if [ -n "$DB_URL" ]; then
+  set_env DATABASE_URL "$DB_URL"
+elif grep -qE "^[[:space:]]*DATABASE_URL=" "$ENV_FILE"; then
+  echo "    (mantido)     DATABASE_URL já existe"
+else
+  echo "ERRO: falta DATABASE_URL. Rode com DATABASE_URL='postgresql://attra:<senha>@localhost:5432/attra'." >&2
+  exit 1
+fi
 if grep -qE "^[[:space:]]*AUTH_SECRET=" "$ENV_FILE"; then
   echo "    (mantido)     AUTH_SECRET já existe (não regenero pra não invalidar sessões)"
 else

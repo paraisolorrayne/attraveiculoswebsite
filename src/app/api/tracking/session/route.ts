@@ -114,9 +114,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Get client IP
-    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]
-      || request.headers.get('x-real-ip')
-      || null
+    const ipDoPedido = getClientIP(request)
+    const ip = ipDoPedido.startsWith('anon:') ? null : ipDoPedido
 
     // Extract referrer domain
     let referrer_domain = null
