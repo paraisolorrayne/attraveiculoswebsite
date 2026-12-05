@@ -14,7 +14,17 @@
 #   2. troca a senha no Postgres e confere a conexão;
 #   3. põe os .env novos no lugar e reinicia o site.
 # Qualquer falha depois do passo 2 volta a senha antiga e os .env de antes.
+# Se parar no restart do passo 3, a senha nova já vale no banco e nos .env:
+# rode o script de novo (ele sorteia outra e reinicia o site).
 set -euo pipefail
+
+# Pelo ssh sem terminal o node e o pm2 do nvm não estão no PATH. Em 05/12/2026
+# a troca parou no restart com "pm2: command not found". Mesmo caminho do
+# deploy-vps.sh.
+export PATH="/root/.nvm/versions/node/v20.20.0/bin:$PATH"
+# O Mac manda LC_CTYPE=UTF-8 pelo ssh, idioma que o Linux não conhece, e o perl
+# avisava em cada chamada. O que o script trata (URL e senha) é ASCII.
+export LC_ALL=C
 
 APP_DIR="${APP_DIR:-/var/www/attra}"
 cd "$APP_DIR"

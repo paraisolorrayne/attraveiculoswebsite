@@ -20,7 +20,7 @@ let log: string
 // Senha de ficção com caractere codificado (%40 = @) e aspas.
 const URL_ANTIGA = "postgresql://attra:senha%40Velha'Ficticia@localhost:5432/attra"
 
-function preparar(psqlConecta: boolean) {
+function preparar(psqlConecta: boolean, ambiente: Record<string, string | undefined> = {}) {
   pasta = mkdtempSync(path.join(tmpdir(), 'troca-senha-'))
   log = path.join(pasta, 'log.txt')
   const app = path.join(pasta, 'app')
@@ -42,7 +42,7 @@ function preparar(psqlConecta: boolean) {
     chmodSync(path.join(bin, nome), 0o755)
   }
   return spawnSync('bash', [path.join(raiz, 'deploy/trocar-senha-banco.sh')], {
-    env: { ...process.env, APP_DIR: app, LOG: log, PATH: `${bin}:${process.env.PATH}` },
+    env: { ...process.env, APP_DIR: app, LOG: log, PATH: `${bin}:${process.env.PATH}`, ...ambiente },
     encoding: 'utf8',
   })
 }
@@ -68,6 +68,14 @@ describe('trocar-senha-banco.sh', () => {
     expect(registro).toMatch(/pm2 restart attra --update-env \| host=::1/)
     // A senha nova nunca aparece na saída.
     expect(r.stdout + r.stderr).not.toContain(nova!)
+  })
+
+  it('não enche a saída de aviso de idioma do perl (o Mac manda LC_CTYPE=UTF-8 pelo ssh)', () => {
+    // Em 05/12/2026 saíram cinco blocos "perl: warning: Setting locale failed".
+    // Um idioma que não existe em sistema nenhum faz o mesmo aqui e no CI.
+    const r = preparar(true, { LC_ALL: undefined, LC_CTYPE: 'xx_XX.UTF-8' })
+    expect(r.status, r.stderr).toBe(0)
+    expect(r.stderr).not.toMatch(/locale/i)
   })
 
   it('se a senha nova não conecta, volta a antiga (decodificada e escapada) e não mexe no .env', () => {
