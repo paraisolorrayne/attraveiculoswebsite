@@ -448,8 +448,15 @@ function lerPagina() {
     .filter((e) => visivel(e))
     .filter((e) => !(e.labels && e.labels.length) && !e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby') && !e.getAttribute('title'))
     .map((e) => e.outerHTML.replace(/\s+/g, ' ').slice(0, 160))
+  let armazenamentoBloqueado = false
+  try {
+    void window.localStorage
+  } catch {
+    armazenamentoBloqueado = true
+  }
   return {
     urlFinal: location.href,
+    armazenamentoBloqueado,
     titulo: document.title,
     descricao: meta('meta[name="description"]'),
     canonica: q('link[rel="canonical"]')?.href || null,
@@ -790,6 +797,8 @@ function consolidar(resultados, extra) {
     externosRuins,
     telefones: [...extra.telefones.entries()].sort((a, b) => b[1] - a[1]),
     cabecalhos: resultados.find((r) => r.url === `${BASE}/` || r.url === BASE)?.cabecalhos || resultados[0]?.cabecalhos,
+    // Com --cookies-bloqueados, prova de que o Chrome bloqueou mesmo.
+    armazenamentoBloqueado: resultados.filter((r) => r.pagina).every((r) => r.pagina.armazenamentoBloqueado),
     totalErros,
     totalAvisos,
   }

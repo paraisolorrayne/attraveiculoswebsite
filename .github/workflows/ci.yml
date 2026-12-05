@@ -68,6 +68,7 @@ jobs:
             --saida /tmp/auditoria-cookies || true
           node -e '
             const a = require("/tmp/auditoria-cookies/achados.json")
+            if (!a.armazenamentoBloqueado) { console.log("ERRO: o Chrome não bloqueou o armazenamento; o teste não vale"); process.exit(1) }
             const ruins = [...a.grupos.telas, ...a.grupos.nosso].filter(g => /página quebrou|SecurityError/.test(g.chave))
             for (const g of ruins) console.log("ERRO:", g.chave)
             process.exit(ruins.length ? 1 : 0)
