@@ -1,9 +1,10 @@
 import { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import { Container } from '@/components/ui/container'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { MODELOS, findModelo } from '@/lib/seo'
+import { paginaDaMarcaDoModelo } from '@/lib/seo/pagina-do-modelo'
 import { pageTitle, IMAGEM_COMPARTILHAMENTO, descricaoSeo } from '@/lib/seo/page-metadata'
 import { SITE_URL, getWhatsAppUrl } from '@/lib/constants'
 import { ArrowRight, MessageCircle, Car, ShieldCheck, AlertTriangle, HelpCircle } from 'lucide-react'
@@ -18,8 +19,10 @@ interface PageProps {
 // As unidades e os preços saem no HTML (ver src/lib/seo/estoque-do-modelo.ts).
 export const revalidate = 900
 
+// As que têm página da marca equivalente redirecionam (decisão de 05/12/2026,
+// ver pagina-do-modelo.ts) e não precisam ser geradas.
 export async function generateStaticParams() {
-	return MODELOS.map(m => ({ slug: m.slug }))
+	return MODELOS.filter(m => !paginaDaMarcaDoModelo(m.slug)).map(m => ({ slug: m.slug }))
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -44,6 +47,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ModeloPage({ params }: PageProps) {
 	const { slug } = await params
+	const daMarca = paginaDaMarcaDoModelo(slug)
+	if (daMarca) permanentRedirect(daMarca)
 	const data = findModelo(slug)
 	if (!data) notFound()
 

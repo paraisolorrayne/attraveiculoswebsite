@@ -11,6 +11,7 @@ import { ArrowRight, Shield, Globe, Truck, Search } from 'lucide-react'
 import { ANO_FUNDACAO, anosDeMercado } from '@/lib/constants'
 import { IMAGEM_COMPARTILHAMENTO, descricaoSeo, pageTitle } from '@/lib/seo/page-metadata'
 import { CONDICOES, FAIXAS_PRECO, MODELOS, PERFIS_COMPRADOR, PRECOS } from '@/lib/seo'
+import { enderecoDoModelo } from '@/lib/seo/pagina-do-modelo'
 
 export const metadata: Metadata = {
 	title: pageTitle('Comprar Carros de Luxo e Supercarros no Brasil'),
@@ -34,7 +35,7 @@ const GRUPOS = [
 	{ titulo: 'Por faixa de preço', links: FAIXAS_PRECO.map(f => ({ rotulo: f.title, href: `/comprar/faixa-preco/${f.slug}` })) },
 	{ titulo: 'Por condição', links: CONDICOES.map(c => ({ rotulo: c.title, href: `/comprar/condicao/${c.slug}` })) },
 	{ titulo: 'Por perfil de uso', links: PERFIS_COMPRADOR.map(p => ({ rotulo: p.title, href: `/comprar/perfil/${p.slug}` })) },
-	{ titulo: 'Modelos mais procurados', links: MODELOS.map(m => ({ rotulo: `${m.brand} ${m.model}`, href: `/comprar/modelo/${m.slug}` })) },
+	{ titulo: 'Modelos mais procurados', links: MODELOS.map(m => ({ rotulo: `${m.brand} ${m.model}`, href: enderecoDoModelo(m.slug) })) },
 	{ titulo: 'Quanto custa no Brasil', links: PRECOS.map(p => ({ rotulo: `Preço do ${p.brand} ${p.model}`, href: `/preco/${p.slug}` })) },
 	{
 		titulo: 'Antes de comprar',
