@@ -13,9 +13,10 @@ import type { Vehicle } from '@/types'
  * AutoConf, com o modelo repetido e sem a loja nem a cidade.
  */
 
+// Carro de ficção (o repositório é público).
 const gla = {
-  id: '1196950',
-  slug: 'mercedes-gla-200-2026-1196950',
+  id: '900002',
+  slug: 'mercedes-gla-200-2026-900002',
   brand: 'Mercedes-Benz',
   model: 'GLA 200',
   version: 'AMG Line',
