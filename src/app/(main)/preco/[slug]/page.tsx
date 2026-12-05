@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Container } from '@/components/ui/container'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { PRECOS, findPreco } from '@/lib/seo'
+import { enderecoDoModelo } from '@/lib/seo/pagina-do-modelo'
 import { pageTitle, IMAGEM_COMPARTILHAMENTO, descricaoSeo } from '@/lib/seo/page-metadata'
 import { SITE_URL, getWhatsAppUrl } from '@/lib/constants'
 import { ArrowRight, MessageCircle, DollarSign, TrendingUp } from 'lucide-react'
@@ -181,7 +182,7 @@ export default async function PrecoPage({ params }: PageProps) {
 						</p>
 						<div className="flex flex-wrap justify-center gap-4 mb-8">
 							<Link
-								href={`/comprar/modelo/${data.modeloSlug}`}
+								href={enderecoDoModelo(data.modeloSlug)}
 								className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
 							>
 								Ver {data.brand} {data.model} disponíveis

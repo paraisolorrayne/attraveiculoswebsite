@@ -17,6 +17,7 @@ import { Container } from '@/components/ui/container'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { formatDate, cn } from '@/lib/utils'
+import { getWhatsAppUrl } from '@/lib/constants'
 import { ListenToContent } from './listen-to-content'
 import { BlogContentRenderer } from './blog-content-renderer'
 import { SEOInternalLinks } from './seo-internal-links'
@@ -505,12 +506,12 @@ function CTASection({ brand, model, isPrimary = false, vendido = false }: {
   isPrimary?: boolean
   vendido?: boolean
 }) {
-  const whatsappNumber = '5534991530174'
-  const whatsappMessage = encodeURIComponent(vendido
+  // O WhatsApp oficial (até 04/12/2026 ia um celular escrito à mão aqui, fora
+  // do número que o atendimento acompanha).
+  const whatsappUrl = getWhatsAppUrl(vendido
     ? `Olá! Li o review do ${brand} ${model} no blog da Attra. Esse já foi vendido. Vocês têm algo parecido?`
     : `Olá! Vi o ${brand} ${model} no blog da Attra e gostaria de mais informações.`
   )
-  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`
 
   return (
     <div className={cn(

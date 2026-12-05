@@ -44,8 +44,8 @@ export const FAIXAS_PRECO: FaixaPrecoPage[] = [
 				nome: 'SUV Premium',
 				descricao: 'SUVs de marcas premium em gerações recentes, com espaço e tecnologia de sobra.',
 				modelos: [
-					{ nome: 'Porsche Macan (seminovo)', href: '/comprar/modelo/porsche-macan' },
-					{ nome: 'BMW X5 (gerações anteriores)', href: '/comprar/modelo/bmw-x5' },
+					{ nome: 'Porsche Macan (seminovo)', href: '/comprar/porsche/macan' },
+					{ nome: 'BMW X5 (gerações anteriores)', href: '/comprar/bmw/x5' },
 					{ nome: 'Audi Q7 (seminovo)', href: '/comprar/modelo/audi-q7' },
 					{ nome: 'Mercedes GLE (seminovo)', href: '/comprar/modelo/mercedes-gle' },
 				],
@@ -54,7 +54,7 @@ export const FAIXAS_PRECO: FaixaPrecoPage[] = [
 				nome: 'Esportivo',
 				descricao: 'Sedãs esportivos de gerações anteriores, com desempenho de verdade.',
 				modelos: [
-					{ nome: 'BMW M3 (gerações anteriores)', href: '/comprar/modelo/bmw-m3' },
+					{ nome: 'BMW M3 (gerações anteriores)', href: '/comprar/bmw/m3' },
 					{ nome: 'Mercedes C63 AMG (gerações anteriores)', href: '/comprar/modelo/mercedes-c63-amg' },
 				],
 			},
@@ -88,8 +88,8 @@ export const FAIXAS_PRECO: FaixaPrecoPage[] = [
 				nome: 'SUV Luxo',
 				descricao: 'SUVs completos com tecnologia e conforto de referência.',
 				modelos: [
-					{ nome: 'BMW X5 xDrive40i', href: '/comprar/modelo/bmw-x5' },
-					{ nome: 'Porsche Cayenne (seminovo)', href: '/comprar/modelo/porsche-cayenne' },
+					{ nome: 'BMW X5 xDrive40i', href: '/comprar/bmw/x5' },
+					{ nome: 'Porsche Cayenne (seminovo)', href: '/comprar/porsche/cayenne' },
 					{ nome: 'Audi Q7 55 TFSI', href: '/comprar/modelo/audi-q7' },
 				],
 			},
@@ -97,7 +97,7 @@ export const FAIXAS_PRECO: FaixaPrecoPage[] = [
 				nome: 'Esportivo',
 				descricao: 'Sedans e cupês esportivos com performance real.',
 				modelos: [
-					{ nome: 'BMW M3 (geração anterior)', href: '/comprar/modelo/bmw-m3' },
+					{ nome: 'BMW M3 (geração anterior)', href: '/comprar/bmw/m3' },
 					{ nome: 'Mercedes C63 AMG V8 (seminovo)', href: '/comprar/modelo/mercedes-c63-amg' },
 				],
 			},
@@ -106,7 +106,7 @@ export const FAIXAS_PRECO: FaixaPrecoPage[] = [
 				descricao: 'Sedans de luxo com conforto e tecnologia de topo.',
 				modelos: [
 					{ nome: 'Mercedes GLE 300d', href: '/comprar/modelo/mercedes-gle' },
-					{ nome: 'Porsche Macan GTS', href: '/comprar/modelo/porsche-macan' },
+					{ nome: 'Porsche Macan GTS', href: '/comprar/porsche/macan' },
 				],
 			},
 		],
@@ -139,8 +139,8 @@ export const FAIXAS_PRECO: FaixaPrecoPage[] = [
 				nome: 'SUV Luxo',
 				descricao: 'SUVs de topo com motorização e acabamento superiores.',
 				modelos: [
-					{ nome: 'Porsche Cayenne S/GTS', href: '/comprar/modelo/porsche-cayenne' },
-					{ nome: 'BMW X5 M50i', href: '/comprar/modelo/bmw-x5' },
+					{ nome: 'Porsche Cayenne S/GTS', href: '/comprar/porsche/cayenne' },
+					{ nome: 'BMW X5 M50i', href: '/comprar/bmw/x5' },
 					{ nome: 'Range Rover Sport P530', href: '/comprar/modelo/range-rover-sport' },
 					{ nome: 'Audi RS Q8 (seminovo)', href: '/comprar/modelo/audi-q8' },
 				],
@@ -149,9 +149,9 @@ export const FAIXAS_PRECO: FaixaPrecoPage[] = [
 				nome: 'Esportivo',
 				descricao: 'Esportivos de referência com performance de pista.',
 				modelos: [
-					{ nome: 'BMW M3 Competition', href: '/comprar/modelo/bmw-m3' },
+					{ nome: 'BMW M3 Competition', href: '/comprar/bmw/m3' },
 					{ nome: 'Audi RS6 Avant (seminovo)', href: '/comprar/modelo/audi-rs6' },
-					{ nome: 'Porsche 911 Carrera (seminovo)', href: '/comprar/modelo/porsche-911' },
+					{ nome: 'Porsche 911 Carrera (seminovo)', href: '/comprar/porsche/911' },
 				],
 			},
 			{
@@ -192,7 +192,7 @@ export const FAIXAS_PRECO: FaixaPrecoPage[] = [
 				nome: 'SUV Luxo',
 				descricao: 'SUVs de performance extrema e versões de topo absoluto.',
 				modelos: [
-					{ nome: 'Porsche Cayenne Turbo GT', href: '/comprar/modelo/porsche-cayenne' },
+					{ nome: 'Porsche Cayenne Turbo GT', href: '/comprar/porsche/cayenne' },
 					{ nome: 'Range Rover Sport SVR', href: '/comprar/modelo/range-rover-sport' },
 					{ nome: 'Audi RS Q8', href: '/comprar/modelo/audi-q8' },
 				],
@@ -201,8 +201,8 @@ export const FAIXAS_PRECO: FaixaPrecoPage[] = [
 				nome: 'Esportivo',
 				descricao: 'Superesportivos e versões de coleção.',
 				modelos: [
-					{ nome: 'Porsche 911 Turbo S', href: '/comprar/modelo/porsche-911' },
-					{ nome: 'Porsche 911 GT3', href: '/comprar/modelo/porsche-911' },
+					{ nome: 'Porsche 911 Turbo S', href: '/comprar/porsche/911' },
+					{ nome: 'Porsche 911 GT3', href: '/comprar/porsche/911' },
 					{ nome: 'Audi RS6 Avant Performance', href: '/comprar/modelo/audi-rs6' },
 				],
 			},

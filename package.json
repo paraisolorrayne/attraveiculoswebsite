@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node -e \"require('fs').rmSync('.next/standalone/.next/cache',{recursive:true,force:true})\"",
+    "prebuild": "node -e \"const d=process.env.NEXT_DIST_DIR||'.next';require('fs').rmSync(d+'/standalone/'+d+'/cache',{recursive:true,force:true})\"",
     "build": "next build --webpack",
     "postbuild": "node scripts/prepare-standalone.mjs",
     "start": "node .next/standalone/server.js",

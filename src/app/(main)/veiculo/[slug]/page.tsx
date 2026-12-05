@@ -31,6 +31,7 @@ import { mensagemWhatsAppDoVeiculo } from '@/lib/mensagem-whatsapp-veiculo'
 import { opcionaisDoVeiculo } from '@/lib/ficha-do-anuncio'
 import { perguntasDoVeiculo } from '@/lib/faq-do-veiculo'
 import { descricaoSeo, pageTitle } from '@/lib/seo/page-metadata'
+import { descricaoDaFicha } from '@/lib/descricao-da-ficha'
 import { FichaVendida } from '@/components/vehicles/ficha-vendida'
 import { lerSlug } from '@/lib/veiculos-semelhantes'
 import { destinoDoVendido, situacaoNoRegistro, slugDaAutoConf, vendidoHaMuitoTempo } from '@/lib/veiculos-publicados'
@@ -43,24 +44,6 @@ interface VehiclePageProps {
 
 /** Uma consulta ao registro por requisição, para os metadados e a página. */
 const buscarNoRegistro = cache((slug: string) => situacaoNoRegistro(lerSlug(slug).id ?? ''))
-
-/** Build a self-contained one-line summary used as meta description
- * and Open Graph / Twitter Card text via generateMetadata().
- *
- * Modelo, ano, km, cor e preço, em até 155 caracteres (handoff de SEO de
- * 02/11/2026): com a frase da loja inteira, 48 fichas passavam de 160 e o
- * Google cortava justamente o fim. */
-function buildVehicleSummary(vehicle: Vehicle): string {
-	const name = tituloDoVeiculo(vehicle)
-	const condition = vehicle.is_new || vehicle.mileage === 0
-		? '0 km'
-		: `${vehicle.mileage.toLocaleString('pt-BR')} km`
-	const colorPart = vehicle.color ? ` ${vehicle.color.toLowerCase()}` : ''
-	const pricePart = vehicle.price > 0 ? `, por ${formatPrice(vehicle.price)}` : ''
-	return descricaoSeo(
-		`${name}${colorPart}, ${condition}${pricePart}. À venda na Attra Veículos em Uberlândia, com procedência verificada e entrega em todo o Brasil.`,
-	)
-}
 
 export async function generateMetadata({ params }: VehiclePageProps): Promise<Metadata> {
 	const { slug } = await params
@@ -102,7 +85,7 @@ export async function generateMetadata({ params }: VehiclePageProps): Promise<Me
 	}
 
 	const fullName = tituloDoVeiculo(vehicle)
-	const summary = buildVehicleSummary(vehicle)
+	const summary = descricaoDaFicha(vehicle)
 	const url = `${baseUrl}/veiculo/${vehicle.slug}`
 	const ogImages = (vehicle.photos ?? []).slice(0, 4).map(u => ({ url: u, alt: fullName }))
 
@@ -136,7 +119,9 @@ export async function generateMetadata({ params }: VehiclePageProps): Promise<Me
 			url,
 			siteName: 'Attra Veículos',
 			title: fullName,
-			description: vehicle.description || summary,
+			// A mesma linha da meta description (tipo, loja e cidade). O texto
+			// montado da AutoConf repetia o modelo e não dizia onde está o carro.
+			description: summary,
 			images: ogImages,
 		},
 		twitter: {

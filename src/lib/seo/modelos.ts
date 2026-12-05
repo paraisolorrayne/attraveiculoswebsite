@@ -20,7 +20,7 @@ export const MODELOS: ModeloPage[] = [
 		slug: 'porsche-911',
 		brand: 'Porsche',
 		model: '911',
-		metaTitle: 'Porsche 911 à Venda no Brasil | Preço e Estoque | Attra Veículos',
+		metaTitle: 'Porsche 911: Preço e Estoque no Brasil | Attra Veículos',
 		metaDescription: 'Porsche 911 à venda no Brasil com procedência verificada. Confira versões disponíveis, faixa de preço e estoque real. Attra Veículos.',
 		keywords: ['porsche 911 à venda', 'comprar porsche 911 brasil', 'porsche 911 preço', 'porsche 911 seminovo'],
 		resumo: 'O Porsche 911 é o esportivo de referência para quem busca performance pura com uso diário. Comprado por entusiastas, colecionadores e motoristas que priorizam dirigibilidade acima de tudo.',
@@ -40,9 +40,9 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o 911 em todo o Brasil?', resposta: 'Sim. A Attra realiza entrega em caminhão fechado com seguro completo e rastreamento em tempo real para todo o território nacional.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'BMW M3', href: '/comprar/modelo/bmw-m3' },
+			{ nome: 'BMW M3', href: '/comprar/bmw/m3' },
 			{ nome: 'Mercedes C63 AMG', href: '/comprar/modelo/mercedes-c63-amg' },
-			{ nome: 'Porsche Cayenne', href: '/comprar/modelo/porsche-cayenne' },
+			{ nome: 'Porsche Cayenne', href: '/comprar/porsche/cayenne' },
 		],
 	},
 	{
@@ -71,7 +71,7 @@ export const MODELOS: ModeloPage[] = [
 		modelosRelacionados: [
 			{ nome: 'Mercedes C63 AMG', href: '/comprar/modelo/mercedes-c63-amg' },
 			{ nome: 'Audi RS6', href: '/comprar/modelo/audi-rs6' },
-			{ nome: 'Porsche 911', href: '/comprar/modelo/porsche-911' },
+			{ nome: 'Porsche 911', href: '/comprar/porsche/911' },
 		],
 	},
 	{
@@ -99,7 +99,7 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o C63 em todo o Brasil?', resposta: 'Sim. Entrega em caminhão fechado com seguro completo e rastreamento para todo o país.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'BMW M3', href: '/comprar/modelo/bmw-m3' },
+			{ nome: 'BMW M3', href: '/comprar/bmw/m3' },
 			{ nome: 'Audi RS6', href: '/comprar/modelo/audi-rs6' },
 			{ nome: 'Mercedes GLE', href: '/comprar/modelo/mercedes-gle' },
 		],
@@ -128,7 +128,7 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o RS6 em todo o Brasil?', resposta: 'Sim. Entrega nacional em caminhão fechado com seguro completo.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'BMW M3', href: '/comprar/modelo/bmw-m3' },
+			{ nome: 'BMW M3', href: '/comprar/bmw/m3' },
 			{ nome: 'Mercedes C63 AMG', href: '/comprar/modelo/mercedes-c63-amg' },
 			{ nome: 'Audi Q8', href: '/comprar/modelo/audi-q8' },
 		],
@@ -137,7 +137,7 @@ export const MODELOS: ModeloPage[] = [
 		slug: 'porsche-cayenne',
 		brand: 'Porsche',
 		model: 'Cayenne',
-		metaTitle: 'Porsche Cayenne à Venda no Brasil | Preço e Estoque | Attra Veículos',
+		metaTitle: 'Porsche Cayenne: Preço e Estoque no Brasil | Attra Veículos',
 		metaDescription: 'Porsche Cayenne à venda no Brasil. SUV premium com DNA esportivo. Preço, versões e estoque real. Attra Veículos.',
 		keywords: ['porsche cayenne à venda', 'comprar porsche cayenne brasil', 'cayenne preço', 'cayenne seminovo'],
 		resumo: 'O Porsche Cayenne é o SUV que trouxe performance esportiva para o segmento de utilitários premium. Comprado por quem quer versatilidade sem abrir mão do DNA Porsche.',
@@ -157,7 +157,7 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o Cayenne em todo o Brasil?', resposta: 'Sim. Entrega nacional especializada com seguro completo.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5' },
 			{ nome: 'Audi Q8', href: '/comprar/modelo/audi-q8' },
 			{ nome: 'Range Rover Sport', href: '/comprar/modelo/range-rover-sport' },
 		],
@@ -166,7 +166,7 @@ export const MODELOS: ModeloPage[] = [
 		slug: 'porsche-macan',
 		brand: 'Porsche',
 		model: 'Macan',
-		metaTitle: 'Porsche Macan à Venda no Brasil | Preço e Estoque | Attra Veículos',
+		metaTitle: 'Porsche Macan: Preço e Estoque no Brasil | Attra Veículos',
 		metaDescription: 'Porsche Macan à venda no Brasil. SUV compacto com DNA esportivo Porsche. Preço, versões e estoque. Attra Veículos.',
 		keywords: ['porsche macan à venda', 'comprar porsche macan brasil', 'macan preço', 'macan seminovo'],
 		resumo: 'O Porsche Macan é o SUV compacto premium mais esportivo do mercado. A porta de entrada para o universo Porsche com praticidade urbana e performance real.',
@@ -187,8 +187,8 @@ export const MODELOS: ModeloPage[] = [
 		],
 		modelosRelacionados: [
 			{ nome: 'Audi Q8', href: '/comprar/modelo/audi-q8' },
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5' },
-			{ nome: 'Porsche Cayenne', href: '/comprar/modelo/porsche-cayenne' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5' },
+			{ nome: 'Porsche Cayenne', href: '/comprar/porsche/cayenne' },
 		],
 	},
 	{
@@ -215,7 +215,7 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o X5 em todo o Brasil?', resposta: 'Sim. Entrega em caminhão fechado com seguro completo para todo o território nacional.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'Porsche Cayenne', href: '/comprar/modelo/porsche-cayenne' },
+			{ nome: 'Porsche Cayenne', href: '/comprar/porsche/cayenne' },
 			{ nome: 'Mercedes GLE', href: '/comprar/modelo/mercedes-gle' },
 			{ nome: 'Audi Q7', href: '/comprar/modelo/audi-q7' },
 		],
@@ -244,8 +244,8 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o X6 em todo o Brasil?', resposta: 'Sim. Entrega nacional especializada com seguro completo.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5' },
-			{ nome: 'Porsche Cayenne', href: '/comprar/modelo/porsche-cayenne' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5' },
+			{ nome: 'Porsche Cayenne', href: '/comprar/porsche/cayenne' },
 			{ nome: 'Mercedes GLE', href: '/comprar/modelo/mercedes-gle' },
 		],
 	},
@@ -273,7 +273,7 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o Q7 em todo o Brasil?', resposta: 'Sim. Entrega nacional em caminhão fechado com seguro completo.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5' },
 			{ nome: 'Mercedes GLE', href: '/comprar/modelo/mercedes-gle' },
 			{ nome: 'Range Rover Sport', href: '/comprar/modelo/range-rover-sport' },
 		],
@@ -302,8 +302,8 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o Q8 em todo o Brasil?', resposta: 'Sim. Entrega especializada nacional com seguro completo.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'Porsche Cayenne', href: '/comprar/modelo/porsche-cayenne' },
-			{ nome: 'BMW X6', href: '/comprar/modelo/bmw-x6' },
+			{ nome: 'Porsche Cayenne', href: '/comprar/porsche/cayenne' },
+			{ nome: 'BMW X6', href: '/comprar/bmw/x6' },
 			{ nome: 'Range Rover Sport', href: '/comprar/modelo/range-rover-sport' },
 		],
 	},
@@ -332,9 +332,9 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o Range Rover Sport em todo o Brasil?', resposta: 'Sim. Entrega nacional em caminhão fechado com seguro completo.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'Porsche Cayenne', href: '/comprar/modelo/porsche-cayenne' },
+			{ nome: 'Porsche Cayenne', href: '/comprar/porsche/cayenne' },
 			{ nome: 'Land Rover Defender', href: '/comprar/modelo/land-rover-defender' },
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5' },
 		],
 	},
 	{
@@ -362,8 +362,8 @@ export const MODELOS: ModeloPage[] = [
 		],
 		modelosRelacionados: [
 			{ nome: 'Range Rover Sport', href: '/comprar/modelo/range-rover-sport' },
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5' },
-			{ nome: 'Porsche Cayenne', href: '/comprar/modelo/porsche-cayenne' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5' },
+			{ nome: 'Porsche Cayenne', href: '/comprar/porsche/cayenne' },
 		],
 	},
 	{
@@ -390,8 +390,8 @@ export const MODELOS: ModeloPage[] = [
 			{ pergunta: 'A Attra entrega o GLE em todo o Brasil?', resposta: 'Sim. Entrega em caminhão fechado com seguro completo para todo o território nacional.' },
 		],
 		modelosRelacionados: [
-			{ nome: 'BMW X5', href: '/comprar/modelo/bmw-x5' },
-			{ nome: 'Porsche Cayenne', href: '/comprar/modelo/porsche-cayenne' },
+			{ nome: 'BMW X5', href: '/comprar/bmw/x5' },
+			{ nome: 'Porsche Cayenne', href: '/comprar/porsche/cayenne' },
 			{ nome: 'Audi Q7', href: '/comprar/modelo/audi-q7' },
 		],
 	},

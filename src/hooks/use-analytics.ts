@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback } from 'react'
+import { guardar, lerGuardado } from '@/lib/armazenamento-seguro'
 
 /**
  * Custom Analytics Events for Attra Veículos
@@ -257,12 +258,12 @@ export function pushSessionStartEvent(
   const eventParams: Record<string, unknown> = {
     visitor_id: visitorId,
     session_id: sessionId,
-    is_new_visitor: !localStorage.getItem('attra_returning_visitor'),
+    is_new_visitor: !lerGuardado('local', 'attra_returning_visitor'),
     timestamp: new Date().toISOString(),
   }
 
   // Mark as returning visitor for future sessions
-  localStorage.setItem('attra_returning_visitor', 'true')
+  guardar('local', 'attra_returning_visitor', 'true')
 
   // Add device data
   if (deviceData) {

@@ -345,7 +345,7 @@ export default function ImportacaoPage() {
 				<Container size="2xl">
 					<h2 className="type-display-md text-lg mb-6">Explore mais</h2>
 					<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-						<Link href="/comprar/modelo/porsche-911" className="text-sm text-primary hover:underline">Porsche 911</Link>
+						<Link href="/comprar/porsche/911" className="text-sm text-primary hover:underline">Porsche 911</Link>
 						<Link href="/comprar/faixa-preco/acima-de-1-milhao" className="text-sm text-primary hover:underline">Acima de R$ 1 milhão</Link>
 						<Link href="/comprar/condicao/supercarros-seminovos" className="text-sm text-primary hover:underline">Supercarros seminovos</Link>
 						<Link href="/por-que-comprar-na-attra" className="text-sm text-primary hover:underline">Por que a Attra</Link>

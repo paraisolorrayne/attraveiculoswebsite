@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useMemo, useId } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { X, SlidersHorizontal, ChevronDown, Search, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -31,10 +31,13 @@ const priceRanges = [
 
 // Searchable Combobox Component for brands
 function BrandCombobox({
+  id,
   value,
   onChange,
   brands
 }: {
+  /** id do botão, para o <label> "Marca" apontar para ele. */
+  id: string
   value: string | null
   onChange: (brand: string | null) => void
   brands: string[]
@@ -73,6 +76,8 @@ function BrandCombobox({
     <div ref={containerRef} className="relative">
       {/* Trigger button */}
       <button
+        id={id}
+        type="button"
         onClick={() => {
           setIsOpen(!isOpen)
           setTimeout(() => inputRef.current?.focus(), 100)
@@ -103,6 +108,8 @@ function BrandCombobox({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar marca..."
+                name="busca-marca"
+                aria-label="Buscar marca"
                 // text-base: abaixo de 16 px o iPhone dá zoom ao tocar no campo.
                 className="w-full pl-8 pr-3 py-2 text-base bg-background border border-border rounded-md text-foreground placeholder:text-foreground-secondary focus:outline-none focus:border-primary"
               />
@@ -149,6 +156,8 @@ interface FilterSection {
 }
 
 export function AdvancedFilters() {
+  // Os filtros aparecem duas vezes (lateral e gaveta do celular): id único.
+  const idMarca = useId()
   const router = useRouter()
   const urlParams = useSearchParams()
   const [isOpen, setIsOpen] = useState(false)
@@ -336,10 +345,11 @@ export function AdvancedFilters() {
 
           {/* Brand Filter - Searchable Combobox */}
           <div className="pb-4 border-b border-border/60">
-            <label className="block pb-2 text-foreground font-medium text-[13px]">
+            <label htmlFor={idMarca} className="block pb-2 text-foreground font-medium text-[13px]">
               Marca
             </label>
             <BrandCombobox
+              id={idMarca}
               value={selectedBrand}
               onChange={handleBrandChange}
               brands={PREMIUM_BRANDS}

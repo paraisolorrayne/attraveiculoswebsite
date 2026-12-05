@@ -157,6 +157,10 @@ export function buildVehicleSchema(vehicle: Vehicle) {
       availability: availabilityFromStatus(vehicle.status),
       itemCondition: isNew ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
       seller: { '@id': `${baseUrl}/${ORGANIZATION_ID}` },
+      // Onde o carro está: a loja (o AutoDealer da página, com endereço). Sem
+      // isso, um assistente de IA que procura "SUV em Uberlândia" não liga o
+      // carro à cidade (Muse, 04/12/2026).
+      availableAtOrFrom: { '@id': `${baseUrl}/${ORGANIZATION_ID}` },
       areaServed: { '@type': 'Country', name: 'Brasil' },
     },
   }
@@ -188,6 +192,7 @@ export function buildVehicleProductSchema(vehicle: Vehicle) {
       priceCurrency: 'BRL',
       availability: availabilityFromStatus(vehicle.status),
       seller: { '@id': `${baseUrl}/${ORGANIZATION_ID}` },
+      availableAtOrFrom: { '@id': `${baseUrl}/${ORGANIZATION_ID}` },
     },
   }
 }

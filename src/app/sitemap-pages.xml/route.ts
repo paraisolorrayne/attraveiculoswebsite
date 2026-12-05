@@ -1,4 +1,5 @@
 import { ORDEM_DAS_CATEGORIAS } from '@/lib/blog-categorias'
+import { paginaDaMarcaDoModelo } from '@/lib/seo/pagina-do-modelo'
 import { SITE_URL } from '@/lib/constants'
 import { sitemapResponse, type SitemapUrl } from '@/lib/sitemap-utils'
 import { getVehicles } from '@/lib/autoconf-api'
@@ -111,8 +112,9 @@ export async function GET() {
 			changefreq: 'weekly' as const,
 			priority: 0.8,
 		})),
-		// Bloco 1 — Páginas de modelo
-		...MODELOS.map(m => ({
+		// Bloco 1 — Páginas de modelo (as que têm página da marca equivalente
+		// redirecionam para ela e ficam fora; ver pagina-do-modelo.ts)
+		...MODELOS.filter(m => !paginaDaMarcaDoModelo(m.slug)).map(m => ({
 			loc: `${BASE}/comprar/modelo/${m.slug}`,
 			lastmod: estoque,
 			changefreq: 'monthly' as const,

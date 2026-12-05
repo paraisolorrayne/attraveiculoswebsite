@@ -20,7 +20,7 @@ export default async function LinksPage() {
           src="/images/logo-black.png"
           alt="Attra Veículos"
           width={140}
-          height={42}
+          height={37}
           className="h-10 w-auto object-contain dark:hidden"
           priority
           unoptimized
@@ -29,7 +29,7 @@ export default async function LinksPage() {
           src="/images/logo-white.png"
           alt="Attra Veículos"
           width={140}
-          height={42}
+          height={37}
           className="h-10 w-auto object-contain hidden dark:block"
           priority
           unoptimized

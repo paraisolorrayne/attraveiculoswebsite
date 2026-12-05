@@ -6,8 +6,8 @@
 #   bash deploy/deploy-vps.sh "postgresql://..."       # deploy + migration de retenção + faxina + VACUUM
 #
 # A connection string é a do painel Supabase (Connect → Session pooler).
-# Passos: git pull → npm ci → build (com pm2 parado, evita o ENOTEMPTY do
-# cache standalone) → restart → crons → smoke test → [banco].
+# Passos: git pull → npm ci → build em .next-novo (o site segue no ar) →
+# troca de pasta e restart (segundos fora) → crons → smoke test → [banco].
 set -euo pipefail
 
 APP_DIR=/var/www/attra
@@ -23,17 +23,20 @@ echo "==> [2/7] env + dependências"
 set -a; source .env.production; set +a
 npm ci
 
-echo "==> [3/7] build (site fica fora do ar só nesta etapa)"
-pm2 stop attra
-
-# A versão que está no ar é GUARDADA, não apagada.
+echo "==> [3/7] build em .next-novo (o site segue no ar com a versão atual)"
+# Até 04/12/2026 o pm2 parava aqui e ficava parado durante todo o build
+# (minutos): quem abria o site via "502 Bad Gateway" do nginx. Agora o build
+# vai para outra pasta (NEXT_DIST_DIR, ver next.config.ts) enquanto o site
+# segue servindo .next, e o pm2 só para na troca, no passo 4, por segundos.
 #
-# Apagar antes de construir foi o que derrubou o site em 27/09: o build falhou,
-# e como não havia mais `.next` não existia nada para servir — o pm2 ficou em
-# `errored` e a única saída era consertar o build com o site fora. Guardando,
-# uma falha volta ao ar em segundos.
-rm -rf .next.anterior
-[ -d .next ] && mv .next .next.anterior
+# Não dá para construir em .next com o site rodando: o servidor lê arquivos
+# por caminho absoluto, e o build apaga e recria essa pasta.
+#
+# Build quebrado não derruba nada: a pasta nova é apagada e a versão no ar
+# continua como estava (em 27/09, apagar o .next antes de construir deixou o
+# site fora até o build ser consertado).
+NOVO=.next-novo
+rm -rf "$NOVO"
 # Blindagem contra ENOIDENTIFIER. Nesta VPS a porta 5432 tem DOIS donos:
 #
 #     [::1]:5432      → o Postgres do site
@@ -57,6 +60,18 @@ banco_local() {
 }
 banco_local
 echo "    banco no build: $(printf '%s' "${DATABASE_URL:-VAZIA}" | sed -E 's#^[a-z]+://[^@]*@##')"
+
+# Build e site juntos pesam na memória. Com pouca memória livre, o site para
+# durante o build, como era antes, para o build não ser morto no meio.
+PAROU_PARA_BUILD=0
+memoria_livre_mb=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
+echo "    memória livre: ${memoria_livre_mb:-?} MB"
+if [ "${memoria_livre_mb:-0}" -lt 2500 ]; then
+  echo "    menos de 2500 MB livres: o site para durante o build"
+  pm2 stop attra
+  PAROU_PARA_BUILD=1
+fi
+
 # IPv4 no build. O `next/font/google` busca o CSS da fonte em tempo de build, e
 # pelo IPv6 deste servidor a resposta do Google vem num formato que o loader não
 # consegue ler — quebra com `Cannot read properties of null (reading '1')` em
@@ -65,25 +80,22 @@ echo "    banco no build: $(printf '%s' "${DATABASE_URL:-VAZIA}" | sed -E 's#^[a
 #
 # SÓ no comando do build, nunca exportado: exportado, o `--update-env` do
 # restart levava o ipv4first para o site no ar.
-if ! NODE_OPTIONS="--dns-result-order=ipv4first${NODE_OPTIONS:+ $NODE_OPTIONS}" npm run build \
-   || [ ! -f .next/standalone/server.js ]; then
-  echo "ERRO: build falhou — restaurando a versão anterior e subindo o site"
-  rm -rf .next
-  if [ -d .next.anterior ]; then
-    mv .next.anterior .next
+if ! NEXT_DIST_DIR="$NOVO" NODE_OPTIONS="--dns-result-order=ipv4first${NODE_OPTIONS:+ $NODE_OPTIONS}" npm run build \
+   || [ ! -f "$NOVO/standalone/server.js" ]; then
+  echo "ERRO: build falhou. A versão no ar não foi tocada."
+  rm -rf "$NOVO"
+  if [ "$PAROU_PARA_BUILD" = 1 ]; then
     # --update-env: leva a DATABASE_URL blindada e tira o ipv4first que o pm2 guardou.
     export NODE_OPTIONS="${NODE_OPTIONS:-}"
     NODE_OPTIONS="${NODE_OPTIONS//--dns-result-order=ipv4first/}"
     pm2 restart attra --update-env
-    echo "    site de volta no ar com a versão anterior. Corrija o build e rode de novo."
-  else
-    echo "    NÃO havia versão anterior guardada — o site segue fora até o build passar."
+    echo "    site de volta no ar com a versão anterior."
   fi
+  echo "    Corrija o build e rode de novo."
   exit 1
 fi
-rm -rf .next.anterior
 
-echo "==> [4/7] restart"
+echo "==> [4/7] troca de versão e restart"
 # `--update-env` copia o ambiente DO SHELL, não lê .env.production. Sem o
 # source abaixo, toda variável NOVA adicionada ao arquivo nunca chegava no
 # processo: o app seguia com o ambiente salvo pelo pm2 no primeiro start, e a
@@ -101,6 +113,23 @@ banco_local
 # sobrescrever a variável tira ele do processo.
 export NODE_OPTIONS="${NODE_OPTIONS:-}"
 NODE_OPTIONS="${NODE_OPTIONS//--dns-result-order=ipv4first/}"
+
+# Os chunks têm o hash no nome: quem abriu o site antes da troca (ou um robô
+# com a página guardada) ainda pede os desta versão. A nova leva os que não
+# tem, por 7 dias. Feito antes de parar o site, para a troca levar segundos.
+node scripts/estaticos-anteriores.mjs .next "$NOVO" || echo "    AVISO: não consegui manter os estáticos da versão anterior"
+
+# Troca: o site fica fora só entre o stop e o restart. A versão que estava no
+# ar fica guardada em .next.anterior. Para voltar a ela:
+#   pm2 stop attra; rm -rf .next; mv .next.anterior .next; pm2 restart attra --update-env
+# A guardada mais antiga sai antes do stop: apagar pasta grande leva segundos.
+rm -rf .next.anterior
+pm2 stop attra
+[ -d .next ] && mv .next .next.anterior
+mv "$NOVO" .next
+# O cache de imagens otimizadas vai junto (mover é instantâneo); só agora, com
+# o site parado, porque rodando o servidor ainda escreve nele.
+node scripts/estaticos-anteriores.mjs --cache .next.anterior .next || echo "    AVISO: não consegui levar o cache de imagens"
 pm2 restart attra --update-env
 pm2 save
 

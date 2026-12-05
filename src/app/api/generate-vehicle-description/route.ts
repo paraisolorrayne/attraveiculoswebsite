@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getVehicleBySlug } from '@/lib/autoconf-api'
 import { generateVehicleDescription } from '@/lib/gemini-service'
+import { getClientIP } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,9 +30,7 @@ function checkRateLimit(ip: string): boolean {
 export async function GET(request: NextRequest) {
   try {
     // Get client IP for rate limiting
-    const ip = request.headers.get('x-forwarded-for') || 
-               request.headers.get('x-real-ip') || 
-               'anonymous'
+    const ip = getClientIP(request)
 
     // Check rate limit
     if (!checkRateLimit(ip)) {

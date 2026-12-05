@@ -77,7 +77,7 @@ SELECT cron.schedule(
         url     := 'https://attraveiculos.com.br/api/cron/blog-ai',
         headers := jsonb_build_object(
             'Content-Type', 'application/json',
-            'Authorization', 'Bearer 7ebccf573c72d2e69ad542c00a28621a6231dce696f37574b9dd532d2f5407ec'
+            'Authorization', 'Bearer <CRON_SECRET>'
         ),
         body    := '{}'::jsonb
     ) AS request_id;

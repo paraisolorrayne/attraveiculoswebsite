@@ -4,9 +4,14 @@
  * Ferrari Comercializado" × "Primeira Ferrari"; "Maior Dealer do Triângulo
  * Mineiro" × "Consolidação da estrutura empresarial").
  *
- * A confirmar com a Attra: o marco de 2023 ("500 supercarros"), que /servicos
- * e /sobre apresentam como "500+ veículos por ano", e o "maior dealer premium
- * do Triângulo Mineiro" de 2024.
+ * O marco de 2023 contava supercarros (500+) e "clientes em todos os
+ * estados". Em 05/12/2026 a Attra passou as médias de venda (70 veículos por
+ * mês de 2008 a 2020 e 35 por mês desde 2021): o total passa de 12 mil
+ * veículos em 2023 (e de 13 mil em 2026), e supercarro mesmo não chega perto
+ * de 500. O marco fala em veículos e não fala em estados.
+ *
+ * A confirmar com a Attra: o "maior dealer premium do Triângulo Mineiro" de
+ * 2024.
  */
 export interface MarcoDaTrajetoria {
   ano: number
@@ -32,8 +37,8 @@ export const TRAJETORIA_ATTRA: MarcoDaTrajetoria[] = [
   },
   {
     ano: 2023,
-    titulo: '500+ supercarros',
-    texto: 'Mais de 500 supercarros comercializados para colecionadores de todo o Brasil, com clientes em todos os estados.',
+    titulo: '12 mil veículos',
+    texto: 'A Attra passa de 12 mil veículos vendidos desde a fundação, em 2008, para clientes de todo o Brasil.',
   },
   {
     ano: 2024,

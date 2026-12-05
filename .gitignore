@@ -15,6 +15,9 @@
 
 # next.js
 /.next/
+# pastas de troca do deploy (deploy/deploy-vps.sh)
+/.next-novo/
+/.next.anterior/
 /out/
 
 # production

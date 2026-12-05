@@ -378,9 +378,10 @@ export default function JornadaPage() {
           </ul>
           <p className="mt-4 text-center text-[13px] text-foreground-secondary sm:hidden">Arraste para o lado para ver os outros carros</p>
 
-          {/* Editorial claim — based on cumulative inventory since 2008 */}
+          {/* Pelas médias da Attra (05/12/2026): 70 por mês de 2008 a 2020 e 35
+              por mês desde 2021 dão ~13,4 mil veículos até nov/2026. */}
           <p className="mt-12 text-center text-foreground-secondary">
-            Mais de <NumeroQueSobe valor={500} className="font-semibold text-foreground" /> <strong className="font-semibold text-foreground">supercarros</strong> já passaram pela Attra desde 2008.
+            Mais de <NumeroQueSobe valor={13} className="font-semibold text-foreground" /> mil <strong className="font-semibold text-foreground">veículos</strong> já passaram pela Attra desde 2008.
             Acima estão alguns dos destaques mais recentes.
           </p>
         </Container>

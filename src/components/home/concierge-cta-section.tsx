@@ -1,5 +1,6 @@
 import { CalendarCheck, ArrowRight } from 'lucide-react'
 import { Container } from '@/components/ui/container'
+import { getWhatsAppUrl } from '@/lib/constants'
 
 export function ConciergeCtaSection() {
   return (
@@ -16,7 +17,7 @@ export function ConciergeCtaSection() {
             Escolha o melhor horário para falar com um consultor especializado Attra sobre veículos premium e supercarros
           </p>
           <a
-            href="https://wa.me/553432563200?text=Ol%C3%A1!%20Gostaria%20de%20agendar%20um%20atendimento%20exclusivo%20com%20um%20consultor%20Attra."
+            href={getWhatsAppUrl('Olá! Gostaria de agendar um atendimento exclusivo com um consultor Attra.')}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-semibold px-8 py-3.5 rounded-xl transition-colors shadow-lg"
