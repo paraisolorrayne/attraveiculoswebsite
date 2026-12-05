@@ -5,6 +5,7 @@ import { importedBlogPosts } from './imported-blog-posts'
 import { processInstagramEmbeds } from './instagram-processor'
 import { db } from '@/lib/db'
 import { postConsolidado } from './blog-consolidacao'
+import { trocarStorageLegado } from './storage/url-legada'
 
 // Migrado de supabase-js → Kysely (ver docs/MIGRACAO_POSTGRES_PURO.md).
 
@@ -17,10 +18,65 @@ function isoOrUndef(v: unknown): string | undefined {
   return v instanceof Date ? v.toISOString() : String(v)
 }
 
+/**
+ * O que vale para todo post antes de ir para a tela, do banco ou importado do
+ * WordPress:
+ * - sem travessão (ver sem-travessao.ts) em título, resumo e corpo. Os posts
+ *   importados não passavam pelo filtro e 17 saíam com " – " (04/12/2026);
+ * - endereço do storage do Supabase antigo trocado pelo /media do site, em
+ *   qualquer campo (a galeria de 16 posts dava 500, ver storage/url-legada.ts).
+ */
+export function limparPost(post: DualBlogPost): DualBlogPost {
+  return mapearTextos(
+    {
+      ...post,
+      title: semTravessao(post.title),
+      excerpt: semTravessao(post.excerpt),
+      content: consertarLinkAninhado(semTravessao(post.content)),
+    },
+    (texto) => semUrlComPlaca(trocarStorageLegado(texto)),
+  )
+}
+
+/** Aplica `fn` a todo texto de um valor (objetos e listas inclusive). */
+function mapearTextos<T>(valor: T, fn: (texto: string) => string): T {
+  if (typeof valor === 'string') return fn(valor) as T
+  if (Array.isArray(valor)) return valor.map((v) => mapearTextos(v, fn)) as T
+  if (valor && typeof valor === 'object' && !(valor instanceof Date)) {
+    return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, mapearTextos(v, fn)])) as T
+  }
+  return valor
+}
+
+/**
+ * Endereço solto (fora de href) de ficha do site antigo, com a placa no fim do
+ * slug ("...-abc-1234/"). Essas páginas dão 404 de propósito desde outubro e a
+ * placa não deve aparecer; um post de 04/12/2026 tinha um assim colado no
+ * começo do resumo, que virava a descrição no Google.
+ */
+const URL_COM_PLACA = /(?<!=["'])\s?https?:\/\/(?:www\.)?attraveiculos\.com\.br\/veiculo\/[a-z0-9-]*?-[a-z]{3}-?\d[a-z0-9]\d{2}(?![a-z0-9-])\/?/gi
+function semUrlComPlaca(texto: string): string {
+  if (!texto.includes('/veiculo/')) return texto
+  return texto.replace(URL_COM_PLACA, '').replace(/^\s+/, '')
+}
+
+/**
+ * Uma versão antiga do linkador interno (blog-ai/internal-linker.ts, que hoje
+ * pula termos dentro de tags) transformou em link uma palavra que estava DENTRO
+ * do href de outro link: href="/blog/<a href="..." class="...">porsche</a>-911-...".
+ * O link de fora ia para /blog/%3Ca%20href= (404). Volta ao href original.
+ */
+function consertarLinkAninhado(html: string): string
+function consertarLinkAninhado(html: string | null | undefined): string | null | undefined
+function consertarLinkAninhado(html: string | null | undefined) {
+  if (!html || !html.includes('<a href="', 0) || !/href="[^"<]*<a /.test(html)) return html
+  return html.replace(/href="([^"<]*)<a href="[^"]*"[^>]*>([^<]*)<\/a>([^"]*)"/g, 'href="$1$2$3"')
+}
+
 // Posts do banco foram escritos pela IA antes da regra de não usar travessão;
 // o filtro vale para título, resumo e corpo (ver sem-travessao.ts).
 function transformDbPost(p: Record<string, unknown>): DualBlogPost {
-  return {
+  return limparPost({
     id: p.id as string,
     post_type: p.post_type as BlogPostType,
     title: semTravessao(p.title as string),
@@ -37,7 +93,7 @@ function transformDbPost(p: Record<string, unknown>): DualBlogPost {
     educativo: p.educativo as EducativoFields | undefined,
     car_review: p.car_review as CarReviewFields | undefined,
     seo: p.seo as BlogPostSEO,
-  }
+  })
 }
 
 // ===========================================
@@ -67,7 +123,7 @@ export async function getBlogPosts(options: GetBlogPostsOptions = {}): Promise<D
 
   // Merge with imported WordPress posts. Duplicados consolidados redirecionam
   // para o post que ficou e não entram em sitemap, llms.txt nem listagens.
-  let posts = [...supabasePosts, ...importedBlogPosts.filter(p => p.is_published)]
+  let posts = [...supabasePosts, ...importedBlogPosts.filter(p => p.is_published).map(limparPost)]
     .filter(p => !postConsolidado(p.slug))
 
   if (type !== 'all') {
@@ -108,8 +164,9 @@ export async function getBlogPost(slug: string): Promise<DualBlogPost | null> {
   }
 
   // Fall back to imported WordPress posts
-  const post = importedBlogPosts.find(p => p.slug === slug && p.is_published)
-  if (!post) return null
+  const importado = importedBlogPosts.find(p => p.slug === slug && p.is_published)
+  if (!importado) return null
+  const post = limparPost(importado)
 
   return {
     ...post,
@@ -188,13 +245,14 @@ async function fetchAllPreviews(): Promise<BlogPostPreview[]> {
       ...r,
       title: semTravessao(r.title),
       excerpt: semTravessao(r.excerpt),
+      featured_image: trocarStorageLegado(r.featured_image),
       published_date: isoOrUndef(r.published_date),
     } as unknown as DualBlogPost))
   } catch (error) {
     console.error('DB error in fetchAllPreviews:', error)
   }
 
-  const imported = importedBlogPosts.filter(p => p.is_published).map(toPreview)
+  const imported = importedBlogPosts.filter(p => p.is_published).map(p => toPreview(limparPost(p)))
   const posts = [...dbPreviews, ...imported].filter(p => !postConsolidado(p.slug))
   posts.sort((a, b) => new Date(b.published_date).getTime() - new Date(a.published_date).getTime())
   return posts

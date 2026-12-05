@@ -140,7 +140,7 @@ export default function UniversePage() {
                 <p className="text-lg text-foreground-secondary max-w-2xl mb-4">{featuredPost.excerpt}</p>
                 <div className="flex items-center gap-4 text-sm text-foreground-secondary">
                   <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {featuredPost.readTime} min</span>
-                  <span>{new Date(featuredPost.date).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                  <span>{new Date(featuredPost.date).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' })}</span>
                 </div>
               </div>
             </div>

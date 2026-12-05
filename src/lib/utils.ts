@@ -75,11 +75,17 @@ export function getWhatsAppLink(phone: string, message?: string): string {
   return `https://wa.me/${cleanPhone}${encodedMessage ? `?text=${encodedMessage}` : ''}`
 }
 
+/**
+ * Data por extenso, sempre no fuso de Brasília. Sem o fuso, o servidor (4 h à
+ * frente) e o navegador escreviam dias diferentes para o que foi publicado à
+ * noite, e o React acusava o erro #418 em 107 posts (04/12/2026).
+ */
 export function formatDate(date: string | Date): string {
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
+    timeZone: 'America/Sao_Paulo',
   }).format(new Date(date))
 }
 
