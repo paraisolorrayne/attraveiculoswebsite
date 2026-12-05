@@ -6,6 +6,7 @@ import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { GUIAS_OPERACIONAIS, findGuiaOperacional } from '@/lib/seo'
 import { pageTitle, IMAGEM_COMPARTILHAMENTO, descricaoSeo } from '@/lib/seo/page-metadata'
 import { SITE_URL, getWhatsAppUrl } from '@/lib/constants'
+import { artigoDePaginaFixa } from '@/lib/seo/artigo-schema'
 import { ArrowRight, BookOpen, MessageCircle } from 'lucide-react'
 
 interface PageProps {
@@ -153,15 +154,15 @@ export default async function GuiaPage({ params }: PageProps) {
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{
-					__html: JSON.stringify({
-						'@context': 'https://schema.org',
-						'@type': 'Article',
-						name: data.title,
-						description: data.metaDescription,
-						url: `${SITE_URL}/guia/${slug}`,
-						author: { '@type': 'Organization', name: 'Attra Veículos', url: SITE_URL },
-						publisher: { '@type': 'Organization', name: 'Attra Veículos', url: SITE_URL },
-					}),
+					// Os guias entraram no ar em 03/05/2026.
+					__html: JSON.stringify(
+						artigoDePaginaFixa({
+							titulo: data.title,
+							descricao: data.metaDescription,
+							url: `${SITE_URL}/guia/${slug}`,
+							publicadoEm: '2026-05-03',
+						}),
+					),
 				}}
 			/>
 		</main>
