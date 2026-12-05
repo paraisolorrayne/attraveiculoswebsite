@@ -90,6 +90,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // O deploy constrói em outra pasta (NEXT_DIST_DIR=.next-novo) enquanto o
+  // site segue servindo .next, e troca as duas no fim (deploy/deploy-vps.sh).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -312,8 +315,9 @@ const nextConfig: NextConfig = {
     ],
     // Higher quality settings for vehicle images
     qualities: [60, 75, 85, 90, 100],
-    // Device sizes for responsive images
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    // Até 1920: é a largura das fotos da AutoConf. 2048 e 3840 só gastavam
+    // conversão no servidor (o robô do Muse pedia w=3840) sem mais detalhe.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     // Image sizes for thumbnails and smaller images
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     // Increase default quality
