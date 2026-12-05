@@ -30,6 +30,8 @@ import {
   HEARTBEAT_INTERVAL_MS,
   type InteractionType,
   type ClickIds,
+  jaEnviouLeadAbandonado,
+  marcarLeadAbandonadoEnviado,
 } from '@/lib/visitor-tracking'
 import {
   pushSessionStartEvent,
@@ -39,6 +41,7 @@ import {
 } from '@/hooks/use-analytics'
 import { identifyClarityUser, setClarityTag } from '@/components/analytics/microsoft-clarity'
 import { sendAbandonedLeadWebhook } from '@/lib/webhook'
+import { ehFalhaDeRede } from '@/lib/falha-de-rede'
 import { ehRotaInterna } from '@/lib/rotas-internas'
 import { linkComCodigo, novoCodigo } from '@/lib/codigo-whatsapp'
 
@@ -301,7 +304,7 @@ export function VisitorTrackingProvider({ children }: Props) {
             geolocationRef.current = geoData
           }
         } catch (e) {
-          console.error('[VisitorTracking] Geolocation fetch error:', e)
+          if (!ehFalhaDeRede(e)) console.error('[VisitorTracking] Geolocation fetch error:', e)
         }
 
         // Push session_start event to dataLayer with all collected data
@@ -375,7 +378,8 @@ export function VisitorTrackingProvider({ children }: Props) {
           })
         }
       } catch (error) {
-        console.error('[VisitorTracking] Init error:', error)
+        // Com bloqueador de anúncio o /api/tracking não sai: não é erro do site.
+        if (!ehFalhaDeRede(error)) console.error('[VisitorTracking] Init error:', error)
       }
     }
 
@@ -845,7 +849,7 @@ export function VisitorTrackingProvider({ children }: Props) {
         }
       })
       .catch((err) => {
-        console.error('[VisitorTracking] Identify fetch error:', err)
+        if (!ehFalhaDeRede(err)) console.error('[VisitorTracking] Identify fetch error:', err)
       })
 
     // Push visitor_identified event to dataLayer
@@ -889,8 +893,8 @@ export function VisitorTrackingProvider({ children }: Props) {
   // Exit intent (mouseleave) + beforeunload
   // =====================================================
   useEffect(() => {
-    // Check sessionStorage flag on mount (prevents re-fires within same session)
-    if (typeof window !== 'undefined' && sessionStorage.getItem('abandoned_lead_sent') === 'true') {
+    // Um aviso por sessão do navegador (lê sem lançar com o armazenamento barrado).
+    if (jaEnviouLeadAbandonado()) {
       abandonedLeadSentRef.current = true
     }
 
@@ -921,7 +925,7 @@ export function VisitorTrackingProvider({ children }: Props) {
       const sent = sendAbandonedLeadWebhook(reason, geolocationRef.current)
       if (sent) {
         abandonedLeadSentRef.current = true
-        sessionStorage.setItem('abandoned_lead_sent', 'true')
+        marcarLeadAbandonadoEnviado()
         console.log('[Abandoned] Webhook sent successfully, reason:', reason)
       }
     }
