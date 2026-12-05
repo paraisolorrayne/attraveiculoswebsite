@@ -27,7 +27,7 @@ export function AberturaAttra() {
           src="/images/logo-white.png"
           alt="Attra Veículos"
           width={140}
-          height={40}
+          height={37}
           loading="eager"
           unoptimized
           className="abertura__logo h-auto"

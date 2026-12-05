@@ -47,7 +47,7 @@ function BlogPostCard({ post }: BlogPostCardProps) {
               src="/images/logo-white.png"
               alt="Attra Veículos"
               width={160}
-              height={48}
+              height={43}
               className="opacity-60 group-hover:opacity-80 transition-opacity duration-300"
               unoptimized
             />

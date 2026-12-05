@@ -195,7 +195,7 @@ export function Header() {
                 src="/images/logo-white.png"
                 alt="Attra Veículos"
                 width={140}
-                height={40}
+                height={37}
                 className={cn(
                   'h-10 w-auto object-contain transition-opacity duration-300',
                   (!isScrolled || !isLightMode) ? 'opacity-100' : 'opacity-0'
@@ -213,7 +213,7 @@ export function Header() {
                 src="/images/logo-black.png"
                 alt="Attra Veículos"
                 width={140}
-                height={40}
+                height={37}
                 className={cn(
                   'absolute left-0 h-10 w-auto object-contain transition-opacity duration-300',
                   isScrolled && isLightMode ? 'opacity-100' : 'opacity-0'
