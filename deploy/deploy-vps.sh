@@ -123,8 +123,9 @@ node scripts/estaticos-anteriores.mjs .next "$NOVO" || echo "    AVISO: não con
 # Troca: o site fica fora só entre o stop e o restart. A versão que estava no
 # ar fica guardada em .next.anterior. Para voltar a ela:
 #   pm2 stop attra; rm -rf .next; mv .next.anterior .next; pm2 restart attra --update-env
-pm2 stop attra
+# A guardada mais antiga sai antes do stop: apagar pasta grande leva segundos.
 rm -rf .next.anterior
+pm2 stop attra
 [ -d .next ] && mv .next .next.anterior
 mv "$NOVO" .next
 pm2 restart attra --update-env

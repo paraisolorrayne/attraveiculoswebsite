@@ -83,6 +83,14 @@ describe('deploy-vps.sh', () => {
     expect(restart).toBeGreaterThan(troca)
   })
 
+  it('apaga a versão guardada mais antiga antes de parar o site (apagar pasta grande leva segundos)', () => {
+    const build = comandos.indexOf('npm run build')
+    const parada = comandos.indexOf('pm2 stop attra', build)
+    const apagar = comandos.indexOf('rm -rf .next.anterior', build)
+    expect(apagar).toBeGreaterThan(build)
+    expect(apagar).toBeLessThan(parada)
+  })
+
   it('com build quebrado, apaga só a pasta nova e não mexe no site no ar', () => {
     const falha = comandos.slice(comandos.indexOf('npm run build'), comandos.indexOf('exit 1'))
     expect(falha).toMatch(/rm -rf "\$NOVO"/)
