@@ -218,6 +218,9 @@ export function Header() {
                   'absolute left-0 h-10 w-auto object-contain transition-opacity duration-300',
                   isScrolled && isLightMode ? 'opacity-100' : 'opacity-0'
                 )}
+                // Está na primeira tela (só transparente): com o lazy padrão o
+                // Chrome aponta "imagem lazy na área visível". Eager, sem preload.
+                loading="eager"
                 unoptimized
               />
             </Link>

@@ -102,6 +102,8 @@ export function VehicleSearchBar() {
         <input
           ref={inputRef}
           type="search"
+          name="q"
+          aria-label="Buscar no estoque"
           enterKeyHint="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
