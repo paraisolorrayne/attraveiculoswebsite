@@ -32,6 +32,7 @@ import {
   problemasDeJsonLd,
   objetosComTipo,
   repetidos,
+  imagensDoJsonLd,
 } from './regras.mjs'
 
 // ---------------------------------------------------------------- opções
@@ -677,13 +678,30 @@ async function principal() {
   const aConferir = [...internos.keys()].filter((u) => !auditadas.has(u)).slice(0, 3000)
   console.log(`Conferindo ${aConferir.length} links internos e ${SEM_LINKS_EXTERNOS ? 0 : externos.size} externos...`)
   const linksInternos = (await emParalelo(aConferir, 6, (u) => seguir(u))).map((x) => ({ ...x, em: [...internos.get(x.url)].slice(0, 5) }))
+
+  // Imagens que o Google e as prévias de link leem: og:image e JSON-LD.
+  const imagens = new Map()
+  for (const r of resultados) {
+    const p = r.pagina
+    if (!p) continue
+    const achadas = new Set([p.og?.imagem].filter(Boolean))
+    for (const j of p.jsonld) if (j.ok) imagensDoJsonLd(j.dado, achadas)
+    for (const u of achadas) {
+      let abs
+      try { abs = new URL(u, r.url).toString() } catch { continue }
+      if (!imagens.has(abs)) imagens.set(abs, new Set())
+      imagens.get(abs).add(r.url)
+    }
+  }
+  console.log(`Conferindo ${imagens.size} imagens de og:image e JSON-LD...`)
+  const imagensDeMetadados = (await emParalelo([...imagens.keys()], 6, (u) => seguir(u))).map((x) => ({ ...x, em: [...imagens.get(x.url)].slice(0, 5) }))
   const ehSocial = (u) => /instagram\.com|facebook\.com|linkedin\.com|tiktok\.com|wa\.me|whatsapp\.com|youtube\.com|youtu\.be|x\.com|twitter\.com|google\.[a-z.]+\/maps|maps\.app\.goo\.gl|g\.page/i.test(u)
   const linksExternos = SEM_LINKS_EXTERNOS
     ? []
     : (await emParalelo([...externos.keys()], 6, (u) => seguir(u))).map((x) => ({ ...x, em: [...externos.get(x.url)].slice(0, 5), social: ehSocial(x.url) }))
 
   // ---------------- consolidação
-  const rel = consolidar(resultados, { linksInternos, linksExternos, telefones, paginaInexistente })
+  const rel = consolidar(resultados, { linksInternos, linksExternos, imagensDeMetadados, telefones, paginaInexistente })
   writeFileSync(join(SAIDA, 'achados.json'), JSON.stringify(rel, null, 1))
   const md = relatorio(rel, resultados)
   writeFileSync(join(SAIDA, 'relatorio.md'), md)
@@ -771,7 +789,10 @@ function consolidar(resultados, extra) {
   const titulosRepetidos = repetidos(paginasCelular, 'titulo')
   const descricoesRepetidas = repetidos(paginasCelular, 'descricao')
   const internosRuins = extra.linksInternos.filter((l) => l.status !== 200 || l.cadeia.length > 1)
-  const externosRuins = extra.linksExternos.filter((l) => l.erro || (l.status >= 400 && !(l.social && [403, 429, 999].includes(l.status))))
+  const imagensRuins = (extra.imagensDeMetadados || []).filter((l) => l.status !== 200)
+  // Rede social recusa robô (o Facebook responde 400 até com cabeçalho de
+  // navegador; a página existe): não dá para verificar daqui.
+  const externosRuins = extra.linksExternos.filter((l) => l.erro || (l.status >= 400 && !(l.social && [400, 403, 429, 999].includes(l.status))))
   const ehErro = (x) => x.nivel !== 'aviso'
   const grupos = {
     sitemap: agrupar(sitemap, (x) => `${x.tipo}: ${x.texto}`),
@@ -782,7 +803,7 @@ function consolidar(resultados, extra) {
     jsonld: agrupar(jsonld, (x) => x.tipo),
   }
   const totalErros =
-    sitemap.length + nosso.filter(ehErro).length + telas.filter(ehErro).length + jsonld.length + internosRuins.filter((l) => l.status !== 200).length + externosRuins.length + problemasGerais.length
+    sitemap.length + nosso.filter(ehErro).length + telas.filter(ehErro).length + jsonld.length + internosRuins.filter((l) => l.status !== 200).length + externosRuins.length + imagensRuins.length + problemasGerais.length
   const totalAvisos = terceiros.length + telas.filter((x) => !ehErro(x)).length + seo.length + titulosRepetidos.length + descricoesRepetidas.length + internosRuins.filter((l) => l.status === 200).length
   return {
     base: BASE,
@@ -795,6 +816,7 @@ function consolidar(resultados, extra) {
     descricoesRepetidas,
     internosRuins,
     externosRuins,
+    imagensRuins,
     telefones: [...extra.telefones.entries()].sort((a, b) => b[1] - a[1]),
     cabecalhos: resultados.find((r) => r.url === `${BASE}/` || r.url === BASE)?.cabecalhos || resultados[0]?.cabecalhos,
     // Com --cookies-bloqueados, prova de que o Chrome bloqueou mesmo.
@@ -835,6 +857,8 @@ function relatorio(rel) {
   for (const t of rel.descricoesRepetidas.slice(0, 30)) l.push(`- "${t.valor.slice(0, 90)}...": ${t.urls.slice(0, 4).join(', ')}${t.urls.length > 4 ? ` e mais ${t.urls.length - 4}` : ''}`)
   l.push(`\n## Links internos com problema (${rel.internosRuins.length})\n`)
   for (const x of rel.internosRuins.slice(0, 60)) l.push(`- ${x.url}: ${x.status ?? x.erro}${x.cadeia.length ? ` depois de ${x.cadeia.map((c) => `${c.status}→${c.para}`).join(' | ')}` : ''}. Em: ${x.em.slice(0, 3).join(', ')}`)
+  l.push(`\n## Imagens de og:image e JSON-LD que não abrem (${rel.imagensRuins.length})\n`)
+  for (const x of rel.imagensRuins.slice(0, 40)) l.push(`- ${x.url}: ${x.status ?? x.erro}. Em: ${x.em.slice(0, 3).join(', ')}`)
   l.push(`\n## Links externos com problema (${rel.externosRuins.length})\n`)
   for (const x of rel.externosRuins.slice(0, 60)) l.push(`- ${x.url}: ${x.status ?? x.erro}. Em: ${x.em.slice(0, 3).join(', ')}`)
   secao('Terceiros (GTM, Meta, Google...) com os scripts de medição bloqueados', rel.grupos.terceiros, 25)

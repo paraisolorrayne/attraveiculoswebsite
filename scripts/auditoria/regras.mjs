@@ -160,6 +160,26 @@ export function objetosComTipo(dado, saida = []) {
   return saida
 }
 
+/**
+ * Endereços de imagem citados no JSON-LD (image, logo, thumbnailUrl,
+ * contentUrl, em texto, lista ou ImageObject). O Google lê esses endereços; um
+ * logo em 404 passou despercebido até 04/12/2026.
+ */
+export function imagensDoJsonLd(dado, saida = new Set()) {
+  if (Array.isArray(dado)) dado.forEach((d) => imagensDoJsonLd(d, saida))
+  else if (dado && typeof dado === 'object') {
+    for (const [k, v] of Object.entries(dado)) {
+      if (['image', 'logo', 'thumbnailUrl', 'contentUrl'].includes(k)) {
+        for (const item of [].concat(v)) {
+          if (typeof item === 'string') saida.add(item)
+          else if (item && typeof item === 'object' && typeof item.url === 'string') saida.add(item.url)
+        }
+      } else if (v && typeof v === 'object') imagensDoJsonLd(v, saida)
+    }
+  }
+  return saida
+}
+
 /** Títulos ou descrições repetidos entre páginas diferentes. */
 export function repetidos(paginas, campo) {
   const mapa = new Map()
