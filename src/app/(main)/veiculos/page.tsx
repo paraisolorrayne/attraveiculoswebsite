@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { getWhatsAppUrl } from '@/lib/constants'
 import { Metadata } from 'next'
 import { Container } from '@/components/ui/container'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
@@ -86,7 +87,10 @@ export async function generateMetadata({ searchParams }: VeiculosPageProps): Pro
     // Título distinto por página: com o mesmo título, as páginas 2 a 6 se
     // apresentavam como cópia da 1ª.
     title: pageTitle(pagina > 1 ? `Veículos premium à venda, página ${pagina}` : 'Veículos Premium | Supercarros e Veículos de Luxo em Uberlândia'),
-    description: 'Estoque da Attra Veículos em Uberlândia: supercarros, importados e carros de luxo com procedência verificada e entrega em todo o Brasil.',
+    // Descrição também distinta por página (a 2 repetia a 1ª, auditoria de 04/12/2026).
+    description: pagina > 1
+      ? `Estoque da Attra Veículos em Uberlândia, página ${pagina}: supercarros, importados e carros de luxo com procedência verificada.`
+      : 'Estoque da Attra Veículos em Uberlândia: supercarros, importados e carros de luxo com procedência verificada e entrega em todo o Brasil.',
     alternates: { canonical },
     robots: listingRobots(params, FILTROS_INDEXAVEIS),
     // og:url apontava para a home, contradizendo o canonical.
@@ -561,7 +565,7 @@ export default async function VeiculosPage({ searchParams }: VeiculosPageProps) 
               Escolha o melhor horário para falar com um consultor especializado Attra sobre veículos premium e supercarros
             </p>
             <a
-              href="https://wa.me/553432563200?text=Ol%C3%A1!%20Gostaria%20de%20agendar%20um%20atendimento%20exclusivo%20com%20um%20consultor%20Attra."
+              href={getWhatsAppUrl('Olá! Gostaria de agendar um atendimento exclusivo com um consultor Attra.')}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-white text-primary font-semibold px-8 py-3.5 rounded-xl hover:bg-white/90 transition-colors shadow-lg"
