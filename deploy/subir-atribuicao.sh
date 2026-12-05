@@ -146,10 +146,11 @@ azul "4/6  Migration (wbraid/gbraid)"
 ok "colunas wbraid/gbraid no lugar"
 
 # ── 5. Deploy ────────────────────────────────────────────────────────────────
-azul "5/6  Deploy (o site sai do ar só durante o build)"
+azul "5/6  Deploy (o site fica no ar durante o build e só para por segundos, na troca)"
 if ! "${SSH[@]}" "$HOST" "cd $APP && bash deploy/deploy-vps.sh"; then
   printf '\033[1;31m\n  O DEPLOY FALHOU. Tentando subir a versão anterior...\033[0m\n'
-  "${SSH[@]}" "$HOST" "pm2 start attra >/dev/null 2>&1 || pm2 restart attra >/dev/null 2>&1" || true
+  # Pelo ssh sem terminal o pm2 do nvm não está no PATH: vai junto no comando.
+  "${SSH[@]}" "$HOST" "export PATH=\"/root/.nvm/versions/node/v20.20.0/bin:\$PATH\"; pm2 start attra >/dev/null 2>&1 || pm2 restart attra >/dev/null 2>&1" || true
   "${SSH[@]}" "$HOST" "curl -s -o /dev/null -w '  site: %{http_code}\n' --max-time 20 http://localhost:3000/" || true
   erro "deploy interrompido — a saída acima diz onde parou"
 fi
@@ -174,8 +175,9 @@ esac
 # Separa "não consegui olhar" de "olhei e não está lá". Tratar os dois como
 # falha daria alarme falso depois de um deploy que deu certo, se o `pm2 env`
 # não existir nesta versão — e alarme falso no fim de um deploy é pior que
-# silêncio, porque ensina a ignorar o script.
-if AMBIENTE=$("${SSH[@]}" "$HOST" "pm2 env attra 2>/dev/null") && [ -n "$AMBIENTE" ]; then
+# silêncio, porque ensina a ignorar o script. (Até 05/12/2026 caía sempre no
+# "não consegui": o pm2 do nvm não estava no PATH do ssh.)
+if AMBIENTE=$("${SSH[@]}" "$HOST" "export PATH=\"/root/.nvm/versions/node/v20.20.0/bin:\$PATH\"; pm2 env attra 2>/dev/null") && [ -n "$AMBIENTE" ]; then
   if grep -q FYKOS_AVISO_CLIQUE_URL <<<"$AMBIENTE"; then
     ok "aviso de clique configurado no processo"
   else
