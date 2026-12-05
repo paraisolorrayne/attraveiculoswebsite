@@ -139,7 +139,7 @@ export function VehicleAlertSubscription() {
 
         <div>
           <Input 
-            {...register('email')} 
+            {...register('email')} autoComplete="email" 
             type="email" 
             placeholder="Seu melhor e-mail" 
             error={errors.email?.message}
