@@ -1,11 +1,12 @@
 import { semTravessao } from './sem-travessao'
 import { unstable_cache } from 'next/cache'
-import type { DualBlogPost, BlogPostType, BlogAuthor, EducativoFields, CarReviewFields, BlogPostSEO } from '@/types'
+import type { DualBlogPost, BlogPostType, BlogAuthor, EducativoFields, CarReviewFields, CarReviewGalleryImage, BlogPostSEO } from '@/types'
 import { importedBlogPosts } from './imported-blog-posts'
 import { processInstagramEmbeds } from './instagram-processor'
 import { db } from '@/lib/db'
 import { postConsolidado } from './blog-consolidacao'
 import { trocarStorageLegado } from './storage/url-legada'
+import { fotoPerdida } from './storage/fotos-perdidas'
 
 // Migrado de supabase-js → Kysely (ver docs/MIGRACAO_POSTGRES_PURO.md).
 
@@ -24,18 +25,30 @@ function isoOrUndef(v: unknown): string | undefined {
  * - sem travessão (ver sem-travessao.ts) em título, resumo e corpo. Os posts
  *   importados não passavam pelo filtro e 17 saíam com " – " (04/12/2026);
  * - endereço do storage do Supabase antigo trocado pelo /media do site, em
- *   qualquer campo (a galeria de 16 posts dava 500, ver storage/url-legada.ts).
+ *   qualquer campo (a galeria de 16 posts dava 500, ver storage/url-legada.ts);
+ * - sem as fotos dessas galerias que se perderam com o Supabase (268 de 320,
+ *   ver storage/fotos-perdidas.ts): no /media cada uma dava 404.
  */
 export function limparPost(post: DualBlogPost): DualBlogPost {
-  return mapearTextos(
-    {
-      ...post,
-      title: semTravessao(post.title),
-      excerpt: semTravessao(post.excerpt),
-      content: consertarLinkAninhado(semTravessao(post.content)),
-    },
-    (texto) => semUrlComPlaca(trocarStorageLegado(texto)),
+  return semFotosPerdidas(
+    mapearTextos(
+      {
+        ...post,
+        title: semTravessao(post.title),
+        excerpt: semTravessao(post.excerpt),
+        content: consertarLinkAninhado(semTravessao(post.content)),
+      },
+      (texto) => semUrlComPlaca(trocarStorageLegado(texto)),
+    ),
   )
+}
+
+function semFotosPerdidas(post: DualBlogPost): DualBlogPost {
+  const galeria = post.car_review?.gallery_images as (string | CarReviewGalleryImage)[] | undefined
+  if (!post.car_review || !galeria?.length) return post
+  const restantes = galeria.filter((foto) => !fotoPerdida(typeof foto === 'string' ? foto : foto?.url ?? ''))
+  if (restantes.length === galeria.length) return post
+  return { ...post, car_review: { ...post.car_review, gallery_images: restantes as CarReviewFields['gallery_images'] } }
 }
 
 /**

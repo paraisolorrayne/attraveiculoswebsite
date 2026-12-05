@@ -7,10 +7,11 @@ import type { DualBlogPost } from '@/types'
 /**
  * O que sai do blog para a tela (auditoria de 04/12/2026):
  *
- * - 16 posts tinham a galeria inteira (~40 fotos cada) apontando para o
+ * - 16 posts tinham a galeria inteira (20 fotos cada) apontando para o
  *   storage do Supabase antigo, que não existe mais: o /_next/image respondia
- *   500 em 640 endereços. Os arquivos já estão no servidor, em /media; a troca
- *   de endereços da migração não passou pelo campo car_review.
+ *   500 em 320 endereços (640 visitas, celular e computador); a troca de
+ *   endereços da migração não passou pelo campo car_review. Só 52 dessas fotos
+ *   estão no /media; as outras se perderam (blog-galeria-sem-foto-perdida).
  * - Os posts importados do WordPress não passavam pelo filtro de travessão
  *   que os posts do banco já usam: 17 posts com " – " na tela.
  */
