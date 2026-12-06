@@ -22,8 +22,10 @@ function isoOrUndef(v: unknown): string | undefined {
 /**
  * O que vale para todo post antes de ir para a tela, do banco ou importado do
  * WordPress:
- * - sem travessão (ver sem-travessao.ts) em título, resumo e corpo. Os posts
- *   importados não passavam pelo filtro e 17 saíam com " – " (04/12/2026);
+ * - sem travessão (ver sem-travessao.ts) em todo texto: título, resumo, corpo
+ *   e os campos do review (opcionais, perguntas). Os posts importados não
+ *   passavam pelo filtro e 17 saíam com " – " (04/12/2026); os opcionais de um
+ *   review ainda tinham um em 05/12/2026;
  * - endereço do storage do Supabase antigo trocado pelo /media do site, em
  *   qualquer campo (a galeria de 16 posts dava 500, ver storage/url-legada.ts);
  * - sem as fotos dessas galerias que se perderam com o Supabase (268 de 320,
@@ -38,7 +40,7 @@ export function limparPost(post: DualBlogPost): DualBlogPost {
         excerpt: semTravessao(post.excerpt),
         content: consertarLinkAninhado(semTravessao(post.content)),
       },
-      (texto) => semUrlComPlaca(trocarStorageLegado(texto)),
+      (texto) => semUrlComPlaca(trocarStorageLegado(semTravessao(texto))),
     ),
   )
 }

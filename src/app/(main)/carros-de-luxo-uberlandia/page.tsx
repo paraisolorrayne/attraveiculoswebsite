@@ -83,7 +83,7 @@ export default function CarrosDeLuxoUberlandiaPage() {
   }
 
   return (
-    <main>
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
@@ -211,6 +211,6 @@ export default function CarrosDeLuxoUberlandiaPage() {
           </a>
         </Container>
       </section>
-    </main>
+    </div>
   )
 }

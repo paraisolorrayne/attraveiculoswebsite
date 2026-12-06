@@ -62,7 +62,7 @@ export default async function ModeloPage({ params }: PageProps) {
 	]
 
 	return (
-		<main>
+		<div>
 			{/* Hero + CTA topo */}
 			<section className="relative py-16 lg:py-24 bg-gradient-to-b from-background to-background-card">
 				<Container>
@@ -327,6 +327,6 @@ export default async function ModeloPage({ params }: PageProps) {
 					}),
 				}}
 			/>
-		</main>
+		</div>
 	)
 }

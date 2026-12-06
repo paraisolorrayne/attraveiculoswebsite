@@ -31,6 +31,7 @@ export function BlogCardStatic({ post }: { post: BlogPostPreview }) {
               width={160}
               height={43}
               className="opacity-60 group-hover:opacity-80 transition-opacity duration-300"
+              loading="eager"
               unoptimized
             />
           </div>

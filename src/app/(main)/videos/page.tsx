@@ -31,7 +31,7 @@ export default async function VideosPage() {
   const totalCount = feed.videos.length + feed.shorts.length
 
   return (
-    <main className="bg-background min-h-screen">
+    <div className="bg-background min-h-screen">
       <section className="pt-28 pb-12 bg-gradient-to-b from-background-soft to-background">
         <Container>
           <Breadcrumb items={breadcrumbItems} afterHero />
@@ -68,7 +68,7 @@ export default async function VideosPage() {
           )}
         </Container>
       </section>
-    </main>
+    </div>
   )
 }
 

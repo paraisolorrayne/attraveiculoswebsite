@@ -156,7 +156,7 @@ export default async function SuperesportivosPage() {
 	const performance = marcasPorCategoria('performance')
 
 	return (
-		<main>
+		<div>
 			<MarcaAnalytics tipo="categoria" categoria="superesportivo" />
 
 			{/* Hero — linguagem comercial, não institucional.
@@ -333,6 +333,6 @@ export default async function SuperesportivosPage() {
 					}),
 				}}
 			/>
-		</main>
+		</div>
 	)
 }

@@ -52,7 +52,7 @@ export default async function BlogPage() {
 		.slice(0, 6)
 
 	return (
-		<main className="bg-background min-h-screen">
+		<div className="bg-background min-h-screen">
 			{/* Hero Section */}
 			<section className="pt-28 pb-12 bg-gradient-to-b from-background-soft to-background">
 				<Container>
@@ -120,6 +120,6 @@ export default async function BlogPage() {
 					/>
 				</Container>
 			</section>
-		</main>
+		</div>
 	)
 }

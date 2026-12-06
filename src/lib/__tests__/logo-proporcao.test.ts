@@ -33,4 +33,24 @@ describe('logos da Attra', () => {
     expect(vistos).toBeGreaterThan(5)
     expect(fora).toEqual([])
   })
+
+  // O logo do rodapé ia com o lazy padrão do next/image, e o Chrome avisava
+  // "imagem lazy na primeira tela" em 160 páginas (auditoria de 05/12/2026).
+  // Lazy não economiza nada aqui: é o mesmo arquivo que o cabeçalho já baixou.
+  it('nenhum logo carrega com lazy', () => {
+    const arquivos = execFileSync('git', ['grep', '-l', '/images/logo-', '--', 'src'], { cwd: raiz, encoding: 'utf8' })
+      .split('\n')
+      .filter((f) => f.endsWith('.tsx'))
+    const lazy: string[] = []
+    let vistos = 0
+    for (const f of arquivos) {
+      const fonte = readFileSync(path.join(raiz, f), 'utf8')
+      for (const m of fonte.matchAll(/<Image\b(?:(?!\/>)[\s\S])*?src="\/images\/logo-(?:white|black)\.png"[\s\S]*?\/>/g)) {
+        vistos++
+        if (!/loading="eager"|\bpriority\b/.test(m[0])) lazy.push(`${f}: ${m[0].match(/logo-\w+/)?.[0]}`)
+      }
+    }
+    expect(vistos).toBeGreaterThan(5)
+    expect(lazy).toEqual([])
+  })
 })

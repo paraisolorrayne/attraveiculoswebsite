@@ -31,7 +31,7 @@ const OUTROS = [
 
 export default function GuiasPage() {
 	return (
-		<main>
+		<div>
 			<section className="relative py-16 lg:py-24 bg-gradient-to-b from-background to-background-card">
 				<Container>
 					<Breadcrumb items={[{ label: 'Guias', href: '/guia' }]} className="mb-8" />
@@ -80,6 +80,6 @@ export default function GuiasPage() {
 					</div>
 				</Container>
 			</section>
-		</main>
+		</div>
 	)
 }

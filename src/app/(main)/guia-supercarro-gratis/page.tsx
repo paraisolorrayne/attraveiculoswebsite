@@ -60,7 +60,7 @@ const guideChapters = [
 
 export default function GuiaSupercarroPage() {
   return (
-    <main className="bg-gradient-to-b from-background-soft to-background min-h-screen">
+    <div className="bg-gradient-to-b from-background-soft to-background min-h-screen">
       {/* Hero Section */}
       <section className="pt-28 pb-16">
         <Container>
@@ -155,7 +155,7 @@ export default function GuiaSupercarroPage() {
           </div>
         </Container>
       </section>
-    </main>
+    </div>
   )
 }
 

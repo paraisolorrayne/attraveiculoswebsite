@@ -214,7 +214,7 @@ export default async function VehiclePage({ params }: VehiclePageProps) {
 	const opcionais = opcionaisDoVeiculo(vehicle)
 
 	return (
-		<main className="min-h-screen bg-background">
+		<div className="min-h-screen bg-background">
 			{schemas.map((schema, i) => (
 				<script
 					key={i}
@@ -355,6 +355,6 @@ export default async function VehiclePage({ params }: VehiclePageProps) {
 				preco={formatPrice(vehicle.price)}
 				whatsappUrl={getWhatsAppUrl(mensagemWhatsAppDoVeiculo(vehicle))}
 			/>
-		</main>
+		</div>
 	)
 }

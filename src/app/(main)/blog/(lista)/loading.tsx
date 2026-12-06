@@ -8,7 +8,7 @@ import { Skeleton, BlogGridSkeleton } from '@/components/ui/skeleton'
 
 export default function BlogLoading() {
   return (
-    <main className="bg-background min-h-screen">
+    <div className="bg-background min-h-screen">
       {/* Hero Section - matches pt-28 pb-12 from actual page */}
       <section className="pt-28 pb-12 bg-gradient-to-b from-background-soft to-background">
         <Container>
@@ -41,7 +41,7 @@ export default function BlogLoading() {
           <BlogGridSkeleton count={6} />
         </Container>
       </section>
-    </main>
+    </div>
   )
 }
 

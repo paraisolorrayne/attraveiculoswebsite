@@ -69,6 +69,20 @@ describe('galeria dos reviews', () => {
     expect(post.car_review?.gallery_images).toEqual([])
   })
 
+  it('o travessão sai de todo texto do post, não só do corpo (opcionais, perguntas)', () => {
+    // Auditoria de 05/12/2026: "Cor Especial – Viola Pasifae" nos opcionais
+    // de um review importado.
+    const post = postComGaleria([])
+    post.car_review = {
+      ...post.car_review!,
+      optionals: ['Cor Especial – Viola Pasifae', 'Interior em couro'],
+      faq: [{ question: 'Qual a cor?', answer: 'Roxo — muda com a luz.' }],
+    } as typeof post.car_review
+    const limpo = limparPost(post)
+    expect(limpo.car_review?.optionals).toEqual(['Cor Especial, Viola Pasifae', 'Interior em couro'])
+    expect(limpo.car_review?.faq?.[0].answer).toBe('Roxo, muda com a luz.')
+  })
+
   it('post sem review continua sem review', () => {
     const semReview = { ...postComGaleria([]), car_review: undefined } as DualBlogPost
     expect(limparPost(semReview).car_review).toBeUndefined()
