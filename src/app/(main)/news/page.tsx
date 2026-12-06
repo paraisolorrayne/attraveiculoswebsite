@@ -256,7 +256,7 @@ export default async function NewsPage() {
   const hasContent = news.featured.length > 0 || news.formula1.length > 0 || news.premiumMarket.length > 0
 
   return (
-    <main className="bg-background min-h-screen">
+    <div className="bg-background min-h-screen">
       {/* Hero */}
       <section className="pt-28 pb-12 bg-gradient-to-b from-background-soft to-background">
         <Container>
@@ -331,7 +331,7 @@ export default async function NewsPage() {
           )}
         </>
       )}
-    </main>
+    </div>
   )
 }
 

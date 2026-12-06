@@ -2,6 +2,7 @@ import NextAuth from 'next-auth'
 import { NextResponse } from 'next/server'
 import { authConfig } from '@/auth.config'
 import { AREAS_SO_ADMIN, isAdminRole, rotaPermitidaParaAgencia } from '@/lib/auth/roles'
+import { respostaDaImagemLegada } from '@/lib/storage/imagem-legada'
 
 // Auth.js edge-safe (sem providers/DB) só pra ler a sessão (JWT) no middleware.
 // Migrado do Supabase GoTrue → Auth.js (ver docs/MIGRACAO_POSTGRES_PURO.md).
@@ -88,6 +89,14 @@ export default function middleware(
   req: Parameters<typeof comAutenticacao>[0],
   ctx: Parameters<typeof comAutenticacao>[1],
 ) {
+  // Foto do storage do Supabase antigo pedida ao otimizador por quem guardou o
+  // endereço: 410 se ela se perdeu, 308 para o /media se veio. Ver
+  // storage/imagem-legada.ts. O matcher só deixa esses pedidos chegarem aqui.
+  if (req.nextUrl.pathname === '/_next/image') {
+    const legada = respostaDaImagemLegada(req.nextUrl)
+    if (!legada) return NextResponse.next()
+    return legada.status === 410 ? new NextResponse(null, { status: 410 }) : NextResponse.redirect(legada.destino, 308)
+  }
   // Blog em minúsculas: /Blog/Reviews, do site antigo, ainda tem link e clique
   // (handoff de SEO de 02/11/2026). Aqui e não no next.config, onde o redirect
   // não diferencia maiúscula e /blog/reviews cairia na mesma regra.
@@ -107,5 +116,15 @@ export default function middleware(
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/admin/:path*', '/veiculo/:path*', '/Blog', '/Blog/:path*', '/BLOG/:path*', '/blog/:path*'],
+  matcher: [
+    '/admin/:path*',
+    '/api/admin/:path*',
+    '/veiculo/:path*',
+    '/Blog',
+    '/Blog/:path*',
+    '/BLOG/:path*',
+    '/blog/:path*',
+    // Só as fotos do Supabase antigo: as outras imagens nem passam por aqui.
+    { source: '/_next/image', has: [{ type: 'query', key: 'url', value: 'https://[a-z0-9]+\\.supabase\\.co/storage/.*' }] },
+  ],
 }

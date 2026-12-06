@@ -79,7 +79,7 @@ export default async function FaixaPrecoPage({ params }: PageProps) {
 	const conferidoEm = formatarDataBR(new Date().toISOString())
 
 	return (
-		<main>
+		<div>
 			<section className="relative py-16 lg:py-24 bg-gradient-to-b from-background to-background-card">
 				<Container>
 					<Breadcrumb items={breadcrumbItems} className="mb-8" />
@@ -257,6 +257,6 @@ export default async function FaixaPrecoPage({ params }: PageProps) {
 					}),
 				}}
 			/>
-		</main>
+		</div>
 	)
 }

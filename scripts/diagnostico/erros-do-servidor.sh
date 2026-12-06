@@ -51,8 +51,11 @@ ler | awk -F'"' -v robo="$ROBO" '{ split($3,s," "); split($2,r," "); if (s[1]==4
   | sed -E 's/\?.*//' | sort | uniq -c | sort -rn | head -25
 echo "  (logs desde ${DESDE:-?} entram todos; os mais antigos também)"
 
-echo; echo "== 9. Cabeçalhos que o nginx manda ao app (X-Real-IP precisa estar aqui)"
-grep -rhE "proxy_set_header" /etc/nginx/sites-enabled/ 2>/dev/null | sed -E 's/^[[:space:]]+//' | sort | uniq -c
+echo; echo "== 9. Cabeçalhos que o nginx manda ao app (X-Real-IP e X-Forwarded-For precisam estar aqui)"
+# nginx -T: a configuração que o nginx está usando, com tudo que ela inclui. O
+# grep recursivo no sites-enabled saiu vazio em 05/12/2026: lá ficam links, e
+# ele não os segue.
+nginx -T 2>/dev/null | grep -E '^[[:space:]]*proxy_set_header' | sed -E 's/^[[:space:]]+//' | sort | uniq -c
 
 echo; echo "== 10. Máquina"
 free -m | awk 'NR<=2'; df -h / | awk 'NR<=2'

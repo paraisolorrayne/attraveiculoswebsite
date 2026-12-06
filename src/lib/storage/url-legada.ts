@@ -8,6 +8,10 @@
  * galeria inteira no Supabase antigo, que não existe mais, e o /_next/image
  * respondia 500 em 640 fotos. A troca na leitura cobre esse e qualquer outro
  * campo que tenha sobrado, sem depender de mexer no banco.
+ *
+ * Das 320 fotos dessas galerias, só 52 estavam no /media (conferido em
+ * 05/12/2026); as outras se perderam com o projeto e saem das galerias (ver
+ * fotos-perdidas.ts).
  */
 
 const MEDIA = (process.env.MEDIA_PUBLIC_URL || 'https://attraveiculos.com.br/media').replace(/\/$/, '')

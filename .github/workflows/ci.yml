@@ -74,6 +74,26 @@ jobs:
             process.exit(ruins.length ? 1 : 0)
           '
 
+      # Foto do Supabase antigo (projeto apagado) pedida ao otimizador: até
+      # 05/12/2026 dava 500 para os robôs que guardaram o endereço. Confere no
+      # servidor de verdade que o middleware atende esses pedidos, e só eles.
+      - name: Fotos do Supabase antigo não dão 500
+        run: |
+          set -euo pipefail
+          sb='https%3A%2F%2Fvtqcoxcclpimzlikpmzs.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fblog-images%2Fsnapshots%2F'
+          perdida="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000/_next/image?url=${sb}snapshot-1780365695312-1ma23g.jpg&w=750&q=75")"
+          veio="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://127.0.0.1:3000/_next/image?url=${sb}snapshot-1780365695327-kud2we.jpg&w=750&q=75")"
+          echo "perdida: $perdida"
+          echo "veio: $veio"
+          [ "$perdida" = 410 ] || { echo "ERRO: esperava 410 para a foto perdida"; exit 1; }
+          case "$veio" in
+            "308 "*"/_next/image?url=https%3A%2F%2Fattraveiculos.com.br%2Fmedia%2Fblog-images%2Fsnapshots%2Fsnapshot-1780365695327-kud2we.jpg&w=750&q=75") ;;
+            *) echo "ERRO: esperava 308 para o /media"; exit 1 ;;
+          esac
+          # Imagem comum continua passando direto pelo otimizador.
+          curl -sf -o /dev/null "http://127.0.0.1:3000/_next/image?url=%2Fimages%2Flogo-white.png&w=640&q=75"
+          echo "OK: 410 para a perdida, 308 para a que veio, imagem comum normal"
+
       - name: Log do servidor
         if: always()
         run: tail -50 /tmp/servidor.log || true

@@ -72,7 +72,7 @@ export default async function BlogArchivePage({ searchParams }: { searchParams: 
   const posts = allPosts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   return (
-    <main className="bg-background min-h-screen">
+    <div className="bg-background min-h-screen">
       <section className="pt-28 pb-10 bg-gradient-to-b from-background-soft to-background">
         <Container>
           <Breadcrumb items={[{ label: 'Blog', href: '/blog' }, { label: 'Arquivo' }]} afterHero />
@@ -130,6 +130,6 @@ export default async function BlogArchivePage({ searchParams }: { searchParams: 
           )}
         </Container>
       </section>
-    </main>
+    </div>
   )
 }

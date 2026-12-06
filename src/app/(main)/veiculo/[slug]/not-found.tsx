@@ -44,7 +44,7 @@ export default async function VeiculoNaoEncontrado() {
     : 'Olá! Vi um veículo no site que não está mais disponível. Podem me ajudar a encontrar algo parecido?'
 
   return (
-    <main className="py-16 lg:py-20">
+    <div className="py-16 lg:py-20">
       <Container>
         <div className="max-w-2xl mx-auto text-center">
           <div className="bg-primary/10 p-5 rounded-full inline-flex mb-6">
@@ -103,7 +103,7 @@ export default async function VeiculoNaoEncontrado() {
           </a>
         </div>
       </Container>
-    </main>
+    </div>
   )
 }
 

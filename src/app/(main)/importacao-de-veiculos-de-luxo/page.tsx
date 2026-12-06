@@ -41,7 +41,7 @@ export default function ImportacaoPage() {
 	const breadcrumbItems = [{ label: 'Importação' }]
 
 	return (
-		<main>
+		<div>
 			{/* Banner (27/10/2026): o caminhão da Attra, foto inteira. No
 			    computador o topo fica atrás do menu (ali só tem a fachada); até o
 			    tablet o menu cobriria os letreiros, então a foto começa abaixo
@@ -369,6 +369,6 @@ export default function ImportacaoPage() {
 					}),
 				}}
 			/>
-		</main>
+		</div>
 	)
 }

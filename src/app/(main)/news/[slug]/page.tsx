@@ -164,7 +164,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
   ])
 
   return (
-    <main className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       {/* Hero Image */}
       <div className="relative w-full h-[40vh] lg:h-[50vh] bg-background-soft">
         {article.image_url ? (
@@ -277,7 +277,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
           </div>
         </article>
       </Container>
-    </main>
+    </div>
   )
 }
 

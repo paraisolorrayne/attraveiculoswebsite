@@ -91,7 +91,7 @@ export default function CriteriosDeSelecaoPage() {
   }
 
   return (
-    <main>
+    <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
 
       <section className="relative py-16 lg:py-24 bg-gradient-to-b from-background to-background-card">
@@ -218,6 +218,6 @@ export default function CriteriosDeSelecaoPage() {
           </a>
         </Container>
       </section>
-    </main>
+    </div>
   )
 }

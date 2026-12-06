@@ -75,7 +75,7 @@ export default async function ComprarHubPage() {
 	]
 
 	return (
-		<main>
+		<div>
 			{/* Hero Section */}
 			<section className="relative py-16 lg:py-24 bg-gradient-to-b from-background to-background-card">
 				<Container>
@@ -260,6 +260,6 @@ export default async function ComprarHubPage() {
 					}),
 				}}
 			/>
-		</main>
+		</div>
 	)
 }
