@@ -9,13 +9,15 @@ import {
 import { MONTSERRAT } from '@/components/ui/cabecalho-secao'
 import { anosDeMercado } from '@/lib/constants'
 import { ENTREGAS_EM_CURTO } from '@/lib/entregas-attra'
+import { ITENS_DO_LAUDO } from '@/lib/criterios-attra'
 import { cn } from '@/lib/utils'
 
 const pillars = [
   { icon: Compass,     title: `${anosDeMercado()} anos`, line: 'curando veículos premium' },
   { icon: Globe2,      title: 'Atuação nacional',   line: `entregas em ${ENTREGAS_EM_CURTO}` },
   { icon: Search,      title: 'Curadoria rigorosa', line: 'seleção antes do catálogo' },
-  { icon: ShieldCheck, title: 'Inspeção 200+ itens',line: 'procedência verificada' },
+  // Até 07/12/2026: "Inspeção 200+ itens". O laudo tem cerca de 200 itens.
+  { icon: ShieldCheck, title: 'Laudo cautelar',     line: `${ITENS_DO_LAUDO} avaliados` },
   { icon: Truck,       title: 'Entrega segura',     line: 'transporte fechado e seguro' },
   { icon: UserCheck,   title: 'Consultor dedicado', line: 'do primeiro contato à entrega' },
 ]

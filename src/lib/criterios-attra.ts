@@ -9,6 +9,13 @@
  * Frase nova aqui é critério real informado pela Attra, nunca texto de efeito.
  */
 
+/**
+ * "cerca de 200 itens": o tamanho do laudo cautelar, para as frases do site. O
+ * laudo tem "aproximadamente 200 itens" (Attra, 26/11/2026); a Lorrayne
+ * confirmou "cerca de 200" em 07/12/2026. Nunca "200+" nem "mais de 200".
+ */
+export const ITENS_DO_LAUDO = 'cerca de 200 itens'
+
 export const REPROVA_DA_ATTRA = [
   {
     titulo: 'Veículo de leilão',

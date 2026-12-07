@@ -2,6 +2,7 @@ import { ADDRESS, CELLPHONE_DISPLAY } from '@/lib/constants'
 import { ENTREGAS_EM, ESTADOS_SEM_ENTREGA, porExtenso } from '@/lib/entregas-attra'
 import {
   FRETE,
+  LAUDO_A_PEDIDO,
   SINAL,
   TRANSFERENCIA,
   TRANSPORTE_COM_SEGURO_E_RASTREIO,
@@ -16,9 +17,9 @@ import {
  * Uberlândia. Os fatos vêm de compra-a-distancia.ts e entregas-attra.ts; aqui
  * só a redação. O texto é aprovado pela Attra antes de ir ao ar.
  *
- * Regra do handoff: não prometer laudo cautelar nem histórico de manutenção
- * para todo carro (nem todo carro tem). Fala-se em inspeção e em cada detalhe
- * anotado.
+ * Regra do handoff: não prometer histórico de manutenção para todo carro (nem
+ * todo carro tem). O laudo cautelar vale para todo cliente que pedir: se a Attra
+ * não tiver, faz e envia (Lorrayne, 07/12/2026).
  */
 
 export const TITULO_DO_GUIA = 'Como comprar um carro de luxo de outro estado'
@@ -45,7 +46,7 @@ export const SECOES_DO_GUIA: readonly SecaoDoGuia[] = [
     titulo: 'Como a negociação funciona sem ir à loja',
     paragrafos: [
       'A conversa acontece pelo WhatsApp. Peça fotos e vídeos do carro e, se quiser, marque uma chamada de vídeo com a equipe para ver de perto o que importa para você: pintura, interior, rodas, painel.',
-      'Antes de entrar no estoque, todo carro passa por uma inspeção, e cada detalhe encontrado fica anotado. Pergunte sobre qualquer ponto antes de fechar: estrutura, pintura, mecânica, revisões. O que reprova um carro na Attra está publicado nos critérios de seleção.',
+      `Antes de entrar no estoque, todo carro passa por uma inspeção, e cada detalhe encontrado fica anotado. ${LAUDO_A_PEDIDO} Pergunte sobre qualquer ponto antes de fechar: estrutura, pintura, mecânica, revisões. O que reprova um carro na Attra está publicado nos critérios de seleção.`,
     ],
   },
   {
@@ -119,6 +120,6 @@ export const DUVIDAS_DO_GUIA: readonly { pergunta: string; resposta: string }[] 
   },
   {
     pergunta: 'Como sei que o carro está como no anúncio?',
-    resposta: 'Todo carro passa por uma inspeção antes de entrar no estoque, e cada detalhe encontrado fica anotado. Peça fotos, vídeos e uma chamada de vídeo, e pergunte sobre qualquer ponto antes de fechar.',
+    resposta: `Todo carro passa por uma inspeção antes de entrar no estoque, e cada detalhe encontrado fica anotado. ${LAUDO_A_PEDIDO} Peça também fotos, vídeos e uma chamada de vídeo, e pergunte sobre qualquer ponto antes de fechar.`,
   },
 ]
