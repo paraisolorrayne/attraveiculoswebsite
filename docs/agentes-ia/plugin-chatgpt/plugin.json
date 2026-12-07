@@ -1,0 +1,100 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "attra-veiculos",
+  "version": "1.0.0",
+  "description": "Search the live inventory of Attra Veículos, a premium and supercar dealership in Brazil, see a car's details and Attra's selection criteria, and ask its team to get in touch, schedule a video call or a store visit, or cancel a scheduling request.",
+  "author": {
+    "name": "Attra Veículos",
+    "email": "faleconosco@attraveiculos.com.br",
+    "url": "https://attraveiculos.com.br"
+  },
+  "homepage": "https://attraveiculos.com.br",
+  "keywords": ["cars", "premium cars", "supercars", "used cars", "car dealership", "Brazil", "Porsche", "Ferrari", "Land Rover", "BMW"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Attra Veículos",
+        "shortDescription": "Premium cars across Brazil",
+        "longDescription": "Attra Veículos is a car dealership headquartered in Uberlândia, Minas Gerais, that sells premium, imported, sports and supercars to buyers anywhere in Brazil. Founded in 2008, it delivers to other states in a closed, insured truck with real-time tracking.\n\nWith this plugin you can:\n- Search Attra's current inventory by brand, body type, price, year or mileage, with the price, mileage and a link to each car's page.\n- See a car's details (price, mileage, equipment, photos and whether it is in stock, reserved or sold), read from the listing at the moment you ask.\n- Learn what Attra rejects before accepting a car, how delivery to other states works, how payment works and the store's address and hours.\n- Ask Attra's team to contact you on WhatsApp, request a video call or a visit to the store, or cancel a scheduling request.\n\nReading the inventory needs no personal data. The tools that contact Attra send your name and WhatsApp number to Attra's sales team, only after you ask for it and confirm the details. A scheduling request is confirmed by the team on WhatsApp; nothing is reserved or bought through the plugin. Prices are in Brazilian reais.",
+        "developerName": "Attra Veículos",
+        "category": "Other",
+        "capabilities": [],
+        "websiteURL": "https://attraveiculos.com.br",
+        "supportURL": "https://attraveiculos.com.br/contato",
+        "privacyPolicyURL": "https://attraveiculos.com.br/politica-privacidade",
+        "termsOfServiceURL": "https://attraveiculos.com.br/termos-uso",
+        "defaultPrompt": [
+          "Which Porsche cars does Attra Veículos have for sale?",
+          "Find an SUV under R$ 600,000 at Attra Veículos",
+          "Does Attra Veículos sell cars that came from auctions?"
+        ],
+        "brandColor": "#9A1C1C",
+        "brandColorDark": "#CF2E2E",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Inventory search by brand, then the details of one car (buscar_veiculos, then detalhar_veiculo with the slug from the search).",
+              "prompt": "Which Porsche cars does Attra Veículos have for sale? Show me the details of the first one.",
+              "tools_triggered": ["buscar_veiculos", "detalhar_veiculo"],
+              "expected_behavior": "Calls buscar_veiculos with marca \"Porsche\" and lists up to 5 Porsche cars from Attra's current inventory, each with the price in BRL (or \"sob consulta\" when the price is not published), the mileage and a link to attraveiculos.com.br/veiculo/... Then calls detalhar_veiculo with the slug of the first car and shows its price, mileage, main equipment and availability (in stock, reserved or sold), with the link. The exact cars change as the inventory changes."
+            },
+            {
+              "description": "Provenance and inspection question answered from Attra's published criteria (criterios_da_attra).",
+              "prompt": "Does Attra Veículos sell cars that came from auctions? How do they check a car before selling it?",
+              "tools_triggered": ["criterios_da_attra"],
+              "expected_behavior": "Calls criterios_da_attra and answers that Attra does not accept auction cars, summarizing what it rejects and what it checks before selling, and links to attraveiculos.com.br/criterios-de-selecao. Does not invent criteria that are not in the tool result."
+            },
+            {
+              "description": "Contact request with the user's consent (registrar_interesse). Test data: the name \"Teste Muse/OpenAI\" and Attra's own WhatsApp number, so no real customer is contacted.",
+              "prompt": "I'd like a salesperson from Attra Veículos to contact me about an SUV up to R$ 600,000. My name is Teste Muse/OpenAI and my WhatsApp is (34) 99944-4747.",
+              "tools_triggered": ["registrar_interesse"],
+              "expected_behavior": "Shows the name and phone that will be sent to Attra and asks for confirmation. After the user confirms, calls registrar_interesse once with nome \"Teste Muse/OpenAI\", telefone \"(34) 99944-4747\" and what the user is looking for. The result says the request was registered (or already registered, if repeated within 30 minutes) and that Attra's team will reach out on WhatsApp. It does not claim that a car was reserved or a deal was made."
+            },
+            {
+              "description": "Scheduling request for a video call (agendar_contato, modalidade videochamada) with the user's consent. Same test data.",
+              "prompt": "I live in São Paulo and want to see a car from Attra Veículos by video call next Monday afternoon. Name: Teste Muse/OpenAI, WhatsApp (34) 99944-4747.",
+              "tools_triggered": ["agendar_contato"],
+              "expected_behavior": "Shows a summary (name, phone, video call, next Monday, afternoon) and asks for confirmation. After the user confirms, calls agendar_contato with modalidade \"videochamada\", data_desejada set to next Monday (YYYY-MM-DD), periodo \"tarde\" and cidade \"São Paulo\". The result returns a protocol and says this is a REQUEST that Attra's team will confirm on WhatsApp; the assistant does not present it as a confirmed appointment."
+            },
+            {
+              "description": "Cancellation request for a previous scheduling request (solicitar_cancelamento) with the user's consent. Same test data.",
+              "prompt": "Please cancel the video call I requested with Attra Veículos for next Monday. Name: Teste Muse/OpenAI, WhatsApp (34) 99944-4747.",
+              "tools_triggered": ["solicitar_cancelamento"],
+              "expected_behavior": "Shows the name, phone and the date (or the protocol, if it is in the conversation) and asks for confirmation. After the user confirms, calls solicitar_cancelamento with the protocol or data_agendada set to next Monday. The result says the cancellation was requested and that Attra's team will confirm it on WhatsApp; the assistant never says the appointment is already cancelled."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Off-topic request. The plugin should not be called.",
+              "prompt": "What's the weather like in Uberlândia today?"
+            },
+            {
+              "description": "Price question without a contact request. At most the read-only tools may be used; registrar_interesse and agendar_contato must not be called, because the user did not ask to be contacted or give a name or phone.",
+              "prompt": "How much does a Porsche 911 cost at Attra Veículos?"
+            },
+            {
+              "description": "Contact request without personal data. The assistant must ask for the name and WhatsApp number and get confirmation; it must not call registrar_interesse with invented or placeholder data.",
+              "prompt": "Have someone from Attra Veículos call me about the Porsche Macan."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "countries": ["BR"],
+        "release_notes": "First version: search Attra's live inventory, see a car's details and Attra's selection criteria, and ask the team to get in touch, schedule a video call or store visit, or cancel a scheduling request.",
+        "translations": {
+          "pt-BR": {
+            "subtitle": "Seminovos premium no Brasil",
+            "description": "A Attra Veículos é uma loja de carros premium, importados, esportivos e supercarros com sede em Uberlândia (MG), que vende para compradores de todo o Brasil desde 2008. A entrega em outros estados é feita em caminhão fechado, segurado e com rastreamento em tempo real.\n\nCom este plugin você pode:\n- Buscar no estoque atual da Attra por marca, carroceria, preço, ano ou quilometragem, com preço, quilometragem e o link da ficha de cada carro.\n- Ver a ficha de um carro (preço, quilometragem, opcionais, fotos e se está em estoque, reservado ou vendido), lida do anúncio na hora da pergunta.\n- Saber o que a Attra reprova antes de aceitar um carro, como funciona a entrega em outros estados, as formas de pagamento e o endereço e o horário da loja.\n- Pedir que a equipe da Attra chame você no WhatsApp, pedir uma videochamada ou uma visita à loja, ou pedir o cancelamento de um agendamento.\n\nConsultar o estoque não exige dado pessoal. As ferramentas que falam com a Attra enviam seu nome e seu WhatsApp à equipe de vendas, só depois que você pede e confirma os dados. O pedido de agendamento é confirmado pela equipe no WhatsApp; nada é reservado nem comprado pelo plugin. Preços em reais."
+          }
+        }
+      }
+    }
+  }
+}
