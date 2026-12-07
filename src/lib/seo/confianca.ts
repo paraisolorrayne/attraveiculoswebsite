@@ -1,4 +1,5 @@
 import { ANO_FUNDACAO, anosDeMercado } from '@/lib/constants'
+import { prazosPorExtenso } from '@/lib/compra-a-distancia'
 
 export interface ConfiancaPage {
 	slug: string
@@ -54,8 +55,9 @@ export const CONFIANCA_PAGES: ConfiancaPage[] = [
 			{ heading: 'Seguro completo de transporte', content: 'Todo veículo transportado possui seguro que cobre o valor integral durante o trajeto. Em caso de qualquer intercorrência, a cobertura é total e imediata.' },
 			{ heading: 'Rastreamento em tempo real', content: 'Você acompanha o trajeto do seu veículo em tempo real. Nossa equipe envia atualizações e você pode consultar a localização a qualquer momento durante o transporte.' },
 			{ heading: 'Entrega e conferência', content: 'Na entrega, você realiza conferência do veículo comparando com as fotos de embarque. Qualquer divergência é tratada imediatamente. Só consideramos a entrega concluída após sua aprovação.' },
-			// REVISAR ANUALMENTE — prazos de entrega podem mudar conforme logística
-			{ heading: 'Prazos estimados', content: 'Triângulo Mineiro e BH: 1 a 3 dias úteis. São Paulo e Rio de Janeiro: 2 a 4 dias úteis. Demais capitais: 3 a 7 dias úteis. Interior e regiões remotas: 5 a 10 dias úteis. Prazos podem variar conforme condições logísticas.' },
+			// Prazos mantidos pela Attra "por enquanto" em 06/12/2026, sem "dias
+			// úteis" (src/lib/compra-a-distancia.ts). Revisar quando a logística mudar.
+			{ heading: 'Prazos estimados', content: `${prazosPorExtenso()} Prazos podem variar conforme condições logísticas.` },
 		],
 		ctaText: 'Consultar disponibilidade e prazo de entrega',
 	},

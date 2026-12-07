@@ -8,11 +8,12 @@ import {
 } from 'lucide-react'
 import { MONTSERRAT } from '@/components/ui/cabecalho-secao'
 import { anosDeMercado } from '@/lib/constants'
+import { ENTREGAS_EM_CURTO } from '@/lib/entregas-attra'
 import { cn } from '@/lib/utils'
 
 const pillars = [
   { icon: Compass,     title: `${anosDeMercado()} anos`, line: 'curando veículos premium' },
-  { icon: Globe2,      title: 'Atuação nacional',   line: 'entrega em 27 estados' },
+  { icon: Globe2,      title: 'Atuação nacional',   line: `entregas em ${ENTREGAS_EM_CURTO}` },
   { icon: Search,      title: 'Curadoria rigorosa', line: 'seleção antes do catálogo' },
   { icon: ShieldCheck, title: 'Inspeção 200+ itens',line: 'procedência verificada' },
   { icon: Truck,       title: 'Entrega segura',     line: 'transporte fechado e seguro' },

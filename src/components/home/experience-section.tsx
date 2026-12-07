@@ -5,6 +5,7 @@ import { ArrowRight, Search, HeartHandshake, MapPin, Users } from 'lucide-react'
 import { Container } from '@/components/ui/container'
 import { Button } from '@/components/ui/button'
 import { SectionKicker, SectionHeading } from '@/components/ui/brand'
+import { ENTREGAS_EM } from '@/lib/entregas-attra'
 
 const pillars = [
   {
@@ -20,7 +21,7 @@ const pillars = [
   {
     icon: MapPin,
     title: 'Alcance nacional estruturado',
-    description: 'De Uberlândia para o Brasil: operação própria, logística especializada, seguro total e histórico de entregas em 27 estados, incluindo a entrega de um veículo em Manaus.',
+    description: `De Uberlândia para o Brasil: operação própria, logística especializada, seguro total e entregas em ${ENTREGAS_EM}, incluindo a entrega de um veículo em Manaus.`,
   },
   {
     icon: Users,

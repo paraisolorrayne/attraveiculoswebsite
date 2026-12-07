@@ -8,6 +8,7 @@ import {
   EMAIL, HORARIO_RESUMIDO,
 } from '@/lib/constants'
 import { ArrowRight, MessageCircle, ShieldCheck, MapPin, Truck, FileCheck } from 'lucide-react'
+import { TRANSPORTE_COM_SEGURO_E_RASTREIO } from '@/lib/compra-a-distancia'
 
 /**
  * Página para a intenção "onde comprar carros de luxo".
@@ -73,7 +74,8 @@ const CRITERIOS = [
     icone: Truck,
     titulo: 'Entrega em todo o Brasil',
     texto:
-      'Transporte em caminhão-cegonha fechado, com seguro e acompanhamento. A loja fica em Uberlândia (MG) e atende compradores de qualquer estado.',
+      // Até 06/12/2026: "caminhão-cegonha fechado". A Attra descreve assim.
+      `Transporte em ${TRANSPORTE_COM_SEGURO_E_RASTREIO}. A loja fica em Uberlândia (MG) e atende compradores de qualquer estado.`,
   },
 ]
 

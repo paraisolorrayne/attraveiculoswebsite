@@ -1,3 +1,5 @@
+import { ENTREGAS_EM } from '@/lib/entregas-attra'
+
 export interface FAQItem {
   question: string
   answer: string
@@ -19,7 +21,9 @@ export const homepageFAQs: FAQItem[] = [
   },
   {
     question: 'A Attra entrega supercarros e veículos premium em todo o Brasil?',
-    answer: 'Sim, realizamos entrega nacional de veículos premium e supercarros com logística especializada, incluindo transporte em caminhão fechado, seguro completo para veículos de alto valor e rastreamento em tempo real. Atendemos todos os 27 estados brasileiros.',
+    // Até 24/11/2026 terminava em "Atendemos todos os 27 estados"; seis ainda
+    // não tinham recebido carro (src/lib/entregas-attra.ts).
+    answer: `Sim, realizamos entrega nacional de veículos premium e supercarros com logística especializada, incluindo transporte em caminhão fechado, seguro completo para veículos de alto valor e rastreamento em tempo real. Já entregamos em ${ENTREGAS_EM}.`,
   },
   {
     question: 'Onde fica a Attra Veículos em Uberlândia?',
