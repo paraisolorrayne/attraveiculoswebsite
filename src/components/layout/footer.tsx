@@ -17,6 +17,8 @@ const quickLinks = [
   { name: 'Veículos', href: '/veiculos' },
   { name: 'Comparar veículos', href: '/comparar' },
   { name: 'Comprar carro de luxo', href: '/comprar' },
+  // Guia da compra à distância (handoff de AEO, 06/12/2026, C1).
+  { name: 'Comprar de outro estado', href: '/comprar-a-distancia' },
   { name: 'Sobre Nós', href: '/sobre' },
   { name: 'Financiamento', href: '/financiamento' },
   { name: 'Seu carro na troca', href: '/troca' },

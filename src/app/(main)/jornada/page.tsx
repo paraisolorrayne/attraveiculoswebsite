@@ -461,6 +461,13 @@ export default function JornadaPage() {
                 </Link>
               </Button>
             </div>
+            {/* Guia da compra à distância (handoff de AEO, 06/12/2026, C1). */}
+            <p className="mt-6 text-white/80">
+              Mora em outro estado?{' '}
+              <Link href="/comprar-a-distancia" className="font-medium text-white underline underline-offset-4 hover:text-white/90">
+                Veja como funciona a compra à distância
+              </Link>
+            </p>
           </div>
         </Container>
       </section>

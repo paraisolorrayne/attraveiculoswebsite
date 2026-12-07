@@ -12,6 +12,9 @@ import {
 
 export const CAMINHO_DO_GUIA_A_DISTANCIA = '/comprar-a-distancia'
 
+/** Frase inteira depois de dois-pontos: começa em minúscula. */
+const minuscula = (frase: string) => frase.charAt(0).toLowerCase() + frase.slice(1)
+
 /**
  * A abertura do /llms.txt (handoff de AEO, 06/12/2026, T3).
  *
@@ -35,8 +38,8 @@ export function aberturaDoLlmsTxt(base: string): string {
 - Prazo estimado do transporte: ${prazos}.
 - Frete: ${FRETE_CURTO}.
 - Pagamento: ${formasDePagamentoPorExtenso()}. ${SINAL}
-- Documentação: ${TRANSFERENCIA}
-- Troca à distância: ${TROCA_A_DISTANCIA}
+- Documentação: ${minuscula(TRANSFERENCIA)}
+- Troca à distância: ${minuscula(TROCA_A_DISTANCIA)}
 - Guia completo da compra à distância: [Comprar a distância](${base}${CAMINHO_DO_GUIA_A_DISTANCIA})
 - Passo a passo da compra: [Jornada Attra](${base}/jornada). O que a Attra confere antes de um carro entrar no estoque: [Critérios de seleção](${base}/criterios-de-selecao)
 `

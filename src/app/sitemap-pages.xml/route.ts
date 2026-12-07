@@ -70,6 +70,9 @@ export async function GET() {
 		// Attra não era citada nas respostas de LLM. Prioridade alta porque são as
 		// duas intenções que mais convertem no tráfego do site.
 		{ loc: `${BASE}/onde-comprar-carros-de-luxo`, lastmod, changefreq: 'monthly', priority: 0.9 },
+		// Guia da compra à distância: a resposta para a pergunta sem cidade
+		// (handoff de AEO, 06/12/2026, C1). Data própria: a página é nova.
+		{ loc: `${BASE}/comprar-a-distancia`, lastmod: '2026-12-06T12:00:00.000Z', changefreq: 'monthly', priority: 0.9 },
 		{ loc: `${BASE}/carros-de-luxo-uberlandia`, lastmod, changefreq: 'monthly', priority: 0.9 },
 		// Ativo de confiança: o que REPROVA um veículo. Sustenta a palavra
 		// "procedência" que o site usa em todo anúncio.

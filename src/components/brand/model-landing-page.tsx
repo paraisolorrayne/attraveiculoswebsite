@@ -346,7 +346,11 @@ export async function ModelLandingPage({ brandSlug, modelSlug, basePath }: { bra
 							</h3>
 							<p className="text-sm text-foreground-secondary">
 								Sim. A Attra realiza entrega nacional com logística especializada para veículos de alto valor.
-								O transporte é feito em caminhão fechado, com seguro completo e rastreamento em tempo real.
+								O transporte é feito em caminhão fechado, com seguro completo e rastreamento em tempo real.{' '}
+								{/* Handoff de AEO (06/12/2026), C1: o guia é linkado em toda página de modelo. */}
+								<Link href="/comprar-a-distancia" className="font-medium text-primary hover:underline">
+									Veja como funciona a compra de outro estado
+								</Link>.
 							</p>
 						</div>
 						<div className="border border-border rounded-lg p-5">

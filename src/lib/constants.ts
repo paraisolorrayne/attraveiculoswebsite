@@ -156,6 +156,7 @@ const SEO_PAGE_PREFIXES = [
   '/por-que-comprar-na-attra',
   '/garantia-e-procedencia',
   '/como-funciona-entrega-brasil',
+  '/comprar-a-distancia',
 ]
 
 export const isSeoPage = (path: string): boolean =>
