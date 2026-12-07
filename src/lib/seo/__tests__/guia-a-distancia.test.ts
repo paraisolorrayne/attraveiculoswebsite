@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DUVIDAS_DO_GUIA, RESPOSTA_DIRETA, SECOES_DO_GUIA } from '../guia-a-distancia'
+import { LAUDO_A_PEDIDO } from '@/lib/compra-a-distancia'
 
 /**
  * Guia /comprar-a-distancia (handoff de AEO, 06/12/2026, C1): as seções do
@@ -29,9 +30,12 @@ describe('guia da compra à distância', () => {
     for (const d of DUVIDAS_DO_GUIA) expect(d.pergunta.endsWith('?')).toBe(true)
   })
 
-  it('não promete laudo cautelar nem histórico de manutenção para todo carro', () => {
-    expect(todoTexto).not.toMatch(/laudo cautelar|histórico de manutenção completo|todo carro tem/i)
+  it('não promete histórico de manutenção para todo carro; laudo cautelar a quem pedir', () => {
+    expect(todoTexto).not.toMatch(/histórico de manutenção completo|todo carro tem/i)
     expect(todoTexto).toContain('cada detalhe encontrado fica anotado')
+    // Lorrayne, 07/12/2026: quem pede recebe o laudo; se a Attra não tiver, faz e envia.
+    expect(todoTexto).toContain(LAUDO_A_PEDIDO)
+    expect(todoTexto.match(/laudo cautelar/g)?.length).toBe(2)
   })
 
   it('só os fatos confirmados: sem "dias úteis", "27 estados", cegonha nem frete grátis', () => {
