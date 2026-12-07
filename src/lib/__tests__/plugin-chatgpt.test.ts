@@ -157,11 +157,21 @@ describe('casos de teste da revisão', () => {
 })
 
 describe('mcp.json', () => {
-  it('um único servidor remoto, o de produção, sem cabeçalho', () => {
+  /**
+   * O schema publicado (agent-plugins.org 1.0.0) recusa qualquer campo além de
+   * type, url e headers, mas o portal da OpenAI exige a autenticação declarada:
+   * "Declare extensions.com.openai.auth.type for the MCP server" (07/12/2026).
+   * Vale o portal.
+   */
+  it('um único servidor remoto, o de produção, sem cabeçalho e com "sem autenticação" declarado', () => {
     expect(mcp.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/mcp.schema.json')
     const servidores = Object.values(mcp.mcpServers) as Array<Record<string, unknown>>
     expect(servidores).toHaveLength(1)
-    expect(servidores[0]).toEqual({ type: 'streamable-http', url: 'https://attraveiculos.com.br/api/mcp' })
+    expect(servidores[0]).toEqual({
+      type: 'streamable-http',
+      url: 'https://attraveiculos.com.br/api/mcp',
+      extensions: { 'com.openai': { auth: { type: 'none' } } },
+    })
   })
 })
 
