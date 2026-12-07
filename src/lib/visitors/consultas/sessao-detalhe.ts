@@ -31,15 +31,44 @@ export function extractUrlParams(url: string): Record<string, string> {
   }
 }
 
+/**
+ * "fb" e "ig" só como palavra inteira da fonte (fb, ig_stories, ads-fb). Como
+ * substring, "ig" casava com digital, origem e indicacao-amigo, e a visita
+ * aparecia como "Paid - Facebook/Instagram" com confiança alta (06/12/2026).
+ */
+const APELIDO_DA_META = /(^|[^a-z])(fb|ig)([^a-z]|$)/
+
 // Helper: determine likely origin. Exportada para teste.
 export function determineLikelyOrigin(session: Record<string, unknown>, extractedParams: Record<string, string>): { origin: string; confidence: string } {
   const fbclid = session.fbclid || extractedParams.fbclid
   const cliqueDoGoogle = CLIQUES_DO_GOOGLE.some(campo => session[campo] || extractedParams[campo])
   const utmSource = (session.utm_source as string) || extractedParams.utm_source || ''
+  const utmMedium = (session.utm_medium as string) || extractedParams.utm_medium || ''
   const referrer = (session.referrer_domain as string) || ''
 
+  // Assistente de IA pela regra do painel (classificarCanal): o ChatGPT manda
+  // utm_source=chatgpt.com, e até 06/12/2026 esta tela mostrava "Campaign -
+  // chatgpt.com" (ou "Referral - chatgpt.com" pelo referrer) enquanto as abas
+  // de Visitantes já diziam "Assistente de IA". Handoff de AEO, M1. Marcado na
+  // URL (utm) é alta; só pelo referrer, média, como o resto desta função.
+  const atribuicao = {
+    utm_source: utmSource,
+    utm_medium: utmMedium,
+    gclid: String(session.gclid || extractedParams.gclid || ''),
+    gbraid: String(session.gbraid || extractedParams.gbraid || ''),
+    wbraid: String(session.wbraid || extractedParams.wbraid || ''),
+    fbclid: String(fbclid || ''),
+    ttclid: String(session.ttclid || extractedParams.ttclid || ''),
+    referrer_domain: referrer,
+  }
+  if (classificarCanal(atribuicao) === 'assistente_ia') {
+    const marcada = Boolean(utmSource.trim()) || utmMedium.trim().toLowerCase() === 'mcp'
+    return { origin: `Assistente de IA - ${rotuloFonte(normalizarFonte(atribuicao))}`, confidence: marcada ? 'alta' : 'media' }
+  }
+
+  const fonte = utmSource.toLowerCase()
   if (cliqueDoGoogle) return { origin: 'Paid - Google Ads', confidence: 'alta' }
-  if (fbclid || utmSource.toLowerCase().includes('facebook') || utmSource.toLowerCase().includes('fb') || utmSource.toLowerCase().includes('ig')) {
+  if (fbclid || fonte.includes('facebook') || APELIDO_DA_META.test(fonte)) {
     return { origin: 'Paid - Facebook/Instagram', confidence: 'alta' }
   }
   if (session.ttclid || extractedParams.ttclid) return { origin: 'Paid - TikTok Ads', confidence: 'alta' }
