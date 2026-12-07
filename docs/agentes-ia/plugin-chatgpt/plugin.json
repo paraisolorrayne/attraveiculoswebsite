@@ -40,31 +40,31 @@
             {
               "description": "Inventory search by brand, then the details of one car (buscar_veiculos, then detalhar_veiculo with the slug from the search).",
               "prompt": "Which Porsche cars does Attra Veículos have for sale? Show me the details of the first one.",
-              "tools_triggered": ["buscar_veiculos", "detalhar_veiculo"],
+              "tools_triggered": "buscar_veiculos, detalhar_veiculo",
               "expected_behavior": "Calls buscar_veiculos with marca \"Porsche\" and lists up to 5 Porsche cars from Attra's current inventory, each with the price in BRL (or \"sob consulta\" when the price is not published), the mileage and a link to attraveiculos.com.br/veiculo/... Then calls detalhar_veiculo with the slug of the first car and shows its price, mileage, main equipment and availability (in stock, reserved or sold), with the link. The exact cars change as the inventory changes."
             },
             {
               "description": "Provenance and inspection question answered from Attra's published criteria (criterios_da_attra).",
               "prompt": "Does Attra Veículos sell cars that came from auctions? How do they check a car before selling it?",
-              "tools_triggered": ["criterios_da_attra"],
+              "tools_triggered": "criterios_da_attra",
               "expected_behavior": "Calls criterios_da_attra and answers that Attra does not accept auction cars, summarizing what it rejects and what it checks before selling, and links to attraveiculos.com.br/criterios-de-selecao. Does not invent criteria that are not in the tool result."
             },
             {
               "description": "Contact request with the user's consent (registrar_interesse). Test data: the name \"Teste Muse/OpenAI\" and Attra's own WhatsApp number, so no real customer is contacted.",
               "prompt": "I'd like a salesperson from Attra Veículos to contact me about an SUV up to R$ 600,000. My name is Teste Muse/OpenAI and my WhatsApp is (34) 99944-4747.",
-              "tools_triggered": ["registrar_interesse"],
+              "tools_triggered": "registrar_interesse",
               "expected_behavior": "Shows the name and phone that will be sent to Attra and asks for confirmation. After the user confirms, calls registrar_interesse once with nome \"Teste Muse/OpenAI\", telefone \"(34) 99944-4747\" and what the user is looking for. The result says the request was registered (or already registered, if repeated within 30 minutes) and that Attra's team will reach out on WhatsApp. It does not claim that a car was reserved or a deal was made."
             },
             {
               "description": "Scheduling request for a video call (agendar_contato, modalidade videochamada) with the user's consent. Same test data.",
               "prompt": "I live in São Paulo and want to see a car from Attra Veículos by video call next Monday afternoon. Name: Teste Muse/OpenAI, WhatsApp (34) 99944-4747.",
-              "tools_triggered": ["agendar_contato"],
+              "tools_triggered": "agendar_contato",
               "expected_behavior": "Shows a summary (name, phone, video call, next Monday, afternoon) and asks for confirmation. After the user confirms, calls agendar_contato with modalidade \"videochamada\", data_desejada set to next Monday (YYYY-MM-DD), periodo \"tarde\" and cidade \"São Paulo\". The result returns a protocol and says this is a REQUEST that Attra's team will confirm on WhatsApp; the assistant does not present it as a confirmed appointment."
             },
             {
               "description": "Cancellation request for a previous scheduling request (solicitar_cancelamento) with the user's consent. Same test data.",
               "prompt": "Please cancel the video call I requested with Attra Veículos for next Monday. Name: Teste Muse/OpenAI, WhatsApp (34) 99944-4747.",
-              "tools_triggered": ["solicitar_cancelamento"],
+              "tools_triggered": "solicitar_cancelamento",
               "expected_behavior": "Shows the name, phone and the date (or the protocol, if it is in the conversation) and asks for confirmation. After the user confirms, calls solicitar_cancelamento with the protocol or data_agendada set to next Monday. The result says the cancellation was requested and that Attra's team will confirm it on WhatsApp; the assistant never says the appointment is already cancelled."
             }
           ],
