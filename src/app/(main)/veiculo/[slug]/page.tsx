@@ -133,7 +133,8 @@ export async function generateMetadata({ params }: VehiclePageProps): Promise<Me
 		other: {
 			'product:price:amount': String(vehicle.price),
 			'product:price:currency': 'BRL',
-			'product:availability': vehicle.status === 'available' ? 'in stock' : 'out of stock',
+			// Igual à Offer do JSON-LD (availabilityFromStatus): destaque também está à venda.
+			'product:availability': vehicle.status === 'available' || vehicle.status === 'highlight' ? 'in stock' : 'out of stock',
 			'product:condition': vehicle.is_new || vehicle.mileage === 0 ? 'new' : 'used',
 			'product:brand': vehicle.brand,
 		},

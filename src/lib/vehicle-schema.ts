@@ -13,9 +13,13 @@ function getContext(): SchemaContext {
 }
 
 // A entidade AutoDealer é declarada uma única vez, no layout raiz. Aqui só
-// referenciamos por @id (ver `seller` em buildVehicleSchema/ProductSchema).
+// referenciamos por @id (ver `seller` em buildVehicleSchema).
 const ORGANIZATION_ID = '#organization'
 
+/**
+ * Vendido é `SoldOut`, não `OutOfStock` (handoff de AEO, 06/12/2026, T1):
+ * "fora de estoque" diz que pode voltar; o carro vendido não volta.
+ */
 export function availabilityFromStatus(status: Vehicle['status']): string {
   switch (status) {
     case 'available':
@@ -24,6 +28,7 @@ export function availabilityFromStatus(status: Vehicle['status']): string {
     case 'reserved':
       return 'https://schema.org/LimitedAvailability'
     case 'sold':
+      return 'https://schema.org/SoldOut'
     default:
       return 'https://schema.org/OutOfStock'
   }
@@ -87,6 +92,14 @@ export function itemDaListaDeVeiculos(vehicle: Vehicle, position: number) {
   }
 }
 
+/**
+ * A única entidade à venda da ficha (handoff de AEO, 06/12/2026, T1).
+ *
+ * Até então a ficha publicava um Vehicle (`#vehicle`) e um Product
+ * (`#product`), cada um com a sua Offer: para quem lê o JSON-LD, dois itens à
+ * venda na mesma página. Vehicle já é um subtipo de Product, então os campos
+ * de produto (sku, mpn, category) vêm para cá e a Offer é uma só.
+ */
 export function buildVehicleSchema(vehicle: Vehicle) {
   const { baseUrl } = getContext()
   const url = `${baseUrl}/veiculo/${vehicle.slug}`
@@ -94,14 +107,20 @@ export function buildVehicleSchema(vehicle: Vehicle) {
   const fullName = tituloDoVeiculo(vehicle)
   const versao = versaoDoVeiculo(vehicle)
   const isNew = vehicle.is_new || vehicle.mileage === 0
+  const vendido = vehicle.status === 'sold'
 
   return {
     '@context': 'https://schema.org',
     '@type': 'Vehicle',
     '@id': `${url}#vehicle`,
     name: fullName,
-    description: vehicle.description || vehicle.seo_description || `${fullName} disponível na Attra Veículos em Uberlândia/MG.`,
+    description: vendido
+      ? `${fullName}, vendido pela Attra Veículos.`
+      : vehicle.description || vehicle.seo_description || `${fullName} disponível na Attra Veículos em Uberlândia/MG.`,
     url,
+    sku: vehicle.id,
+    mpn: vehicle.id,
+    ...(vehicle.category ? { category: vehicle.category } : {}),
     ...(vehicle.brand ? { brand: { '@type': 'Brand', name: vehicle.brand } } : {}),
     ...(vehicle.brand ? { manufacturer: { '@type': 'Organization', name: vehicle.brand } } : {}),
     ...(vehicle.model ? { model: vehicle.model } : {}),
@@ -162,37 +181,6 @@ export function buildVehicleSchema(vehicle: Vehicle) {
       // carro à cidade (Muse, 04/12/2026).
       availableAtOrFrom: { '@id': `${baseUrl}/${ORGANIZATION_ID}` },
       areaServed: { '@type': 'Country', name: 'Brasil' },
-    },
-  }
-}
-
-export function buildVehicleProductSchema(vehicle: Vehicle) {
-  const { baseUrl } = getContext()
-  const url = `${baseUrl}/veiculo/${vehicle.slug}`
-  const name = tituloDoVeiculo(vehicle)
-  const isNew = vehicle.is_new || vehicle.mileage === 0
-
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': `${url}#product`,
-    name,
-    description: vehicle.description || vehicle.seo_description || `${name} disponível na Attra Veículos.`,
-    sku: vehicle.id,
-    mpn: vehicle.id,
-    image: vehicle.photos?.slice(0, 12) ?? [],
-    ...(vehicle.brand ? { brand: { '@type': 'Brand', name: vehicle.brand } } : {}),
-    ...(vehicle.category ? { category: vehicle.category } : {}),
-    ...(vehicle.color ? { color: vehicle.color } : {}),
-    itemCondition: isNew ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
-    offers: {
-      '@type': 'Offer',
-      url,
-      price: vehicle.price,
-      priceCurrency: 'BRL',
-      availability: availabilityFromStatus(vehicle.status),
-      seller: { '@id': `${baseUrl}/${ORGANIZATION_ID}` },
-      availableAtOrFrom: { '@id': `${baseUrl}/${ORGANIZATION_ID}` },
     },
   }
 }
@@ -303,7 +291,6 @@ export function buildVehiclePageSchemas(
 ) {
   return [
     buildVehicleSchema(vehicle),
-    buildVehicleProductSchema(vehicle),
     buildVehicleBreadcrumbSchema(vehicle),
     buildVehicleFAQSchema(faqs),
     ...(conferidoEm ? [buildVehicleItemPageSchema(vehicle, conferidoEm)] : []),

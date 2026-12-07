@@ -6,9 +6,11 @@ import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { CinematicVehicleCard } from '@/components/vehicles'
 import { loadListedInventory } from '@/app/api/llm/_inventory'
 import { semelhantesDoVeiculo } from '@/lib/veiculos-semelhantes'
-import { trilhaDoVeiculo } from '@/lib/vehicle-schema'
+import { buildVehicleSchema, trilhaDoVeiculo } from '@/lib/vehicle-schema'
 import { tituloDoVeiculo } from '@/lib/identidade-do-veiculo'
 import { getWhatsAppUrl } from '@/lib/constants'
+import { enderecoDoCarHunter } from '@/lib/car-hunter'
+import { formatPrice } from '@/lib/utils'
 import type { Vehicle } from '@/types'
 
 /**
@@ -16,9 +18,15 @@ import type { Vehicle } from '@/types'
  *
  * Fica no ar por 90 dias depois da venda, com status 200: o endereço segue
  * linkado por fora e recomendado por assistentes, e quem chega encontra o carro
- * (fotos e ficha resumida), o selo de vendido e o caminho para um igual. Sem
- * preço e sem JSON-LD de Vehicle: para o Google, Vehicle é produto, e produto
- * sem oferta é erro crítico. Ver src/lib/veiculos-publicados.ts.
+ * (fotos e ficha resumida), o selo de vendido e o caminho para um igual. Ver
+ * src/lib/veiculos-publicados.ts.
+ *
+ * JSON-LD (handoff de AEO, 06/12/2026, T1): o mesmo Vehicle da ficha à venda,
+ * com a Offer em `SoldOut`, no mesmo ciclo em que o carro sai da AutoConf (o
+ * registro é gravado a cada leitura completa da listagem). Para o Google,
+ * Vehicle é produto, e Offer sem preço é erro crítico; por isso a oferta leva o
+ * último preço anunciado, que a página também mostra (dado estruturado precisa
+ * estar visível). Sem preço ou sem foto, fica sem JSON-LD, como antes.
  */
 export async function FichaVendida({ veiculo }: { veiculo: Vehicle }) {
   const nome = tituloDoVeiculo(veiculo)
@@ -39,11 +47,16 @@ export async function FichaVendida({ veiculo }: { veiculo: Vehicle }) {
     ['Câmbio', veiculo.transmission],
   ].filter((linha): linha is [string, string] => typeof linha[1] === 'string' && linha[1].trim() !== '')
 
+  const precoAnunciado = veiculo.price > 0 ? formatPrice(veiculo.price) : null
+  if (precoAnunciado) dados.push(['Último preço anunciado', precoAnunciado])
+
   const fotos = (veiculo.photos ?? []).slice(0, 5)
   const mensagem = `Olá! Vi no site o ${nome}, que já foi vendido. Procuro um igual ou parecido.`
+  const schema = precoAnunciado && fotos.length > 0 ? buildVehicleSchema({ ...veiculo, status: 'sold' }) : null
 
   return (
     <main className="pt-24 pb-16 lg:pb-20">
+      {schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />}
       <Container>
         <Breadcrumb items={trilhaDoVeiculo(veiculo)} className="mb-6" />
 
@@ -96,7 +109,7 @@ export async function FichaVendida({ veiculo }: { veiculo: Vehicle }) {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/solicitar-veiculo"
+                href={enderecoDoCarHunter({ marca: veiculo.brand, modelo: veiculo.model })}
                 className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-6 py-3 font-medium text-white transition-colors hover:bg-primary/90"
               >
                 <Search className="h-5 w-5" />

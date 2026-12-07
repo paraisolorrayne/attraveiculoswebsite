@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { descricaoDaFicha } from '../descricao-da-ficha'
-import { buildVehicleSchema, buildVehicleProductSchema } from '../vehicle-schema'
+import { buildVehiclePageSchemas, buildVehicleSchema } from '../vehicle-schema'
 import type { Vehicle } from '@/types'
 
 /**
@@ -66,8 +66,42 @@ describe('descricaoDaFicha', () => {
 describe('JSON-LD da ficha', () => {
   it('a oferta diz onde o carro está: a loja (AutoDealer com endereço)', () => {
     const veiculo = buildVehicleSchema(gla) as { offers: { availableAtOrFrom?: { '@id': string } } }
-    const produto = buildVehicleProductSchema(gla) as { offers: { availableAtOrFrom?: { '@id': string } } }
     expect(veiculo.offers.availableAtOrFrom?.['@id']).toMatch(/\/#organization$/)
-    expect(produto.offers.availableAtOrFrom?.['@id']).toMatch(/\/#organization$/)
+  })
+
+  // Handoff de AEO (06/12/2026), T1: a ficha publicava um Vehicle e um Product,
+  // cada um com a sua Offer, e a IA via dois itens à venda na mesma página.
+  it('uma única entidade à venda, com uma única Offer', () => {
+    const schemas = buildVehiclePageSchemas(gla, [{ question: 'Aceita troca?', answer: 'Sim.' }], '2026-12-06T12:00:00.000Z')
+    const tipos = schemas.map(s => (s as { '@type': string })['@type'])
+    expect(tipos.filter(t => t === 'Vehicle' || t === 'Product' || t === 'Car')).toEqual(['Vehicle'])
+    const ofertas = JSON.stringify(schemas).match(/"@type":"Offer"/g) ?? []
+    expect(ofertas).toHaveLength(1)
+  })
+
+  it('a oferta aponta o vendedor pelo @id da organização, sem repetir a loja', () => {
+    const { offers } = buildVehicleSchema(gla) as unknown as { offers: Record<string, unknown> }
+    expect(offers.seller).toEqual({ '@id': 'https://attraveiculos.com.br/#organization' })
+    expect(offers).toMatchObject({
+      price: 299000,
+      priceCurrency: 'BRL',
+      availability: 'https://schema.org/InStock',
+      areaServed: { '@type': 'Country', name: 'Brasil' },
+    })
+  })
+
+  it('o Vehicle leva os campos de produto que estavam no Product', () => {
+    const v = buildVehicleSchema(gla) as unknown as Record<string, unknown>
+    expect(v.sku).toBe('900002')
+    expect(v.mpn).toBe('900002')
+  })
+
+  it('carro vendido sai como SoldOut, não OutOfStock', () => {
+    const { offers, description } = buildVehicleSchema({ ...gla, status: 'sold' } as Vehicle) as unknown as {
+      offers: { availability: string }
+      description: string
+    }
+    expect(offers.availability).toBe('https://schema.org/SoldOut')
+    expect(description).toContain('vendido pela Attra')
   })
 })
