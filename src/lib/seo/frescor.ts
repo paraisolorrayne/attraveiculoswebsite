@@ -23,8 +23,10 @@
  * jeito de o sitemap contar a verdade sobre elas.
  *
  * 26/08/2026: parágrafos-resposta nas páginas de intenção (AEO).
+ * 06/12/2026: entregas em 20 estados e no DF, transporte e prazos confirmados
+ * pela Attra (onde-comprar, entrega, sobre), guia da compra à distância linkado.
  */
-export const LASTMOD_CONTEUDO_ESTATICO = '2026-08-26T12:00:00.000Z'
+export const LASTMOD_CONTEUDO_ESTATICO = '2026-12-06T12:00:00.000Z'
 
 /** dd/mm/aaaa no fuso de Brasília; null para entrada inválida. */
 export function formatarDataBR(iso: string | null | undefined): string | null {

@@ -7,13 +7,19 @@
  * quase iguais disputando a mesma busca, que o Search Console marca como
  * "Cópia sem página canônica selecionada pelo usuário".
  *
- * Fica o mais antigo de cada grupo (o que tem mais tempo de indexação); os
- * outros respondem 308 para ele (next.config.ts) e saem do sitemap, do
- * llms.txt e das listagens (blog-api.ts). As linhas continuam no banco: o
- * gerador lê os reviews de lá para nunca repetir o carro.
+ * Fica o mais antigo de cada grupo (o que tem mais tempo de indexação), salvo
+ * escolha editorial anotada no grupo; os outros respondem 301 para ele
+ * (next.config.ts) e saem do sitemap, do llms.txt e das listagens
+ * (blog-api.ts). As linhas continuam no banco: o gerador lê os reviews de lá
+ * para nunca repetir o carro.
+ *
+ * Daqui para frente, um tema por URL (handoff de AEO, 06/12/2026, C2).
  *
  * Sem imports de propósito: next.config.ts importa este arquivo.
  */
+/** O post canônico de procedência e segurança na compra. */
+export const GUIA_DA_PROCEDENCIA = 'o-guia-definitivo-da-attra-como-garantir-a-procedencia-e-a-seguranca-na-compra-do-seu-supercarro'
+
 export const POSTS_CONSOLIDADOS: Readonly<Record<string, string>> = {
 	// Chevrolet Corvette Z06 2023 preto (mesmo carro, 3 reviews)
 	'chevrolet-corvette-z06-2023-preto-attra-xnyt': 'chevrolet-corvette-z06-2023-preto-attra-veiculos-bjs5',
@@ -40,6 +46,19 @@ export const POSTS_CONSOLIDADOS: Readonly<Record<string, string>> = {
 	// Mesmo modelo, posts de 2025 e 2026
 	'hummer-h1-1985-curadoria-attra-veiculos-9o1p': 'hummer-h1-1985-um-icone-militar-para-colecionadores',
 	'audi-rs5-sportback-o-gran-turismo-que-redefine-performance-alema': 'audi-rs5-sportback-gran-turismo-de-alma-esportiva',
+
+	// Procedência e risco oculto: 9 posts do WordPress (28/11 a 06/12/2025) com
+	// as mesmas três seções, disputando a mesma busca. Fica o "Guia definitivo",
+	// escolhido no handoff de AEO (06/12/2026, C2), e não o mais antigo; o que
+	// os outros tinham de único foi para ele (imported-blog-posts.ts).
+	'o-risco-oculto-dos-supercarros-por-que-a-procedencia-e-mais-valiosa-que-a-garantia': GUIA_DA_PROCEDENCIA,
+	'o-padrao-attra-por-que-a-procedencia-e-o-ativo-mais-valioso-do-seu-supercarro': GUIA_DA_PROCEDENCIA,
+	'o-risco-oculto-em-supercarros-como-garantir-a-procedencia-e-proteger-seu-investimento': GUIA_DA_PROCEDENCIA,
+	'superesportivos-o-que-nao-te-contam-sobre-a-compra-e-como-a-attra-garante-seu-patrimonio': GUIA_DA_PROCEDENCIA,
+	'o-risco-oculto-no-supercarro-dos-seus-sonhos-por-que-a-procedencia-e-mais-importante-que-a-marca': GUIA_DA_PROCEDENCIA,
+	'a-ilusao-do-supercarro-perfeito-como-a-curadoria-da-attra-protege-seu-patrimonio': GUIA_DA_PROCEDENCIA,
+	'decisao-patrimonial-ou-impulso-emocional-a-seguranca-na-compra-de-supercarros-acima-de-r-500-mil': GUIA_DA_PROCEDENCIA,
+	'a-compra-inteligente-de-um-supercarro-como-a-curadoria-criteriosa-protege-seu-investimento': GUIA_DA_PROCEDENCIA,
 }
 
 export function postConsolidado(slug: string): boolean {

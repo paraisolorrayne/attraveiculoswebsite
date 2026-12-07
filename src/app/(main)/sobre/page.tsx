@@ -6,6 +6,7 @@ import { Container } from '@/components/ui/container'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { getWhatsAppUrl } from '@/lib/constants'
+import { ENTREGAS_EM } from '@/lib/entregas-attra'
 import { HistoryGallery, type HistoryEra } from '@/components/about/history-gallery'
 import { CabecalhoSecao, MONTSERRAT } from '@/components/ui/cabecalho-secao'
 import { NumeroQueSobe } from '@/components/ui/numero-que-sobe'
@@ -54,7 +55,7 @@ const commitments = [
 ]
 
 const differentials = [
-  { icon: Award, title: 'Referência em MG', description: 'Maior dealer de veículos premium do Triângulo Mineiro, com atendimento que alcança os 27 estados do Brasil.' },
+  { icon: Award, title: 'Referência em MG', description: `Maior dealer de veículos premium do Triângulo Mineiro, com entregas em ${ENTREGAS_EM}.` },
   { icon: Globe, title: 'Atendimento nacional', description: 'Logística especializada com seguro premium e rastreamento em tempo real para qualquer cidade do Brasil.' },
   { icon: Shield, title: 'Procedência verificada', description: 'Cada veículo passa por inspeção rigorosa e verificação completa de histórico antes de entrar no showroom.' },
   { icon: Users, title: 'Equipe especializada', description: 'Consultores com experiência em cada marca, oferecendo atendimento consultivo e personalizado.' },

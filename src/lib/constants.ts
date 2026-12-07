@@ -133,19 +133,14 @@ export const EDITORIAL_SECTION = {
  * decisão patrimonial). Promovida a conteúdo âncora pela spec do canal
  * editorial (docs/superpowers/specs/2026-07-24-attra-editorial-design.md,
  * §Triagem "Promover"). Recebe destaque na /blog e prioridade no linker.
+ *
+ * 06/12/2026 (handoff de AEO, C2): os 8 posts quase iguais sobre procedência
+ * foram consolidados no "Guia definitivo" (blog-consolidacao.ts) e saíram daqui.
  */
 export const ANCHOR_POST_SLUGS: string[] = [
   'o-mito-da-baixa-quilometragem-por-que-a-inatividade-e-mais-destrutiva-para-seu-supercarro-do-que-o-uso-consciente',
-  'o-risco-oculto-dos-supercarros-por-que-a-procedencia-e-mais-valiosa-que-a-garantia',
-  'o-padrao-attra-por-que-a-procedencia-e-o-ativo-mais-valioso-do-seu-supercarro',
   'superesportivo-ou-suv-de-luxo-a-decisao-inteligente-que-protege-seu-patrimonio',
-  'o-risco-oculto-em-supercarros-como-garantir-a-procedencia-e-proteger-seu-investimento',
-  'superesportivos-o-que-nao-te-contam-sobre-a-compra-e-como-a-attra-garante-seu-patrimonio',
-  'o-risco-oculto-no-supercarro-dos-seus-sonhos-por-que-a-procedencia-e-mais-importante-que-a-marca',
-  'a-ilusao-do-supercarro-perfeito-como-a-curadoria-da-attra-protege-seu-patrimonio',
   'o-guia-definitivo-da-attra-como-garantir-a-procedencia-e-a-seguranca-na-compra-do-seu-supercarro',
-  'decisao-patrimonial-ou-impulso-emocional-a-seguranca-na-compra-de-supercarros-acima-de-r-500-mil',
-  'a-compra-inteligente-de-um-supercarro-como-a-curadoria-criteriosa-protege-seu-investimento',
 ]
 
 // Páginas SEO que devem usar WhatsApp direto (não chat widget)
@@ -161,6 +156,7 @@ const SEO_PAGE_PREFIXES = [
   '/por-que-comprar-na-attra',
   '/garantia-e-procedencia',
   '/como-funciona-entrega-brasil',
+  '/comprar-a-distancia',
 ]
 
 export const isSeoPage = (path: string): boolean =>

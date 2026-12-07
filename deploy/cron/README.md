@@ -19,12 +19,14 @@ deploy/cron/
     attra-hero-preprocess.sh    # npm run hero:preprocess (tsx, sem HTTP)
     attra-cleanup-tracking.sh   # curl /api/cron/cleanup-tracking (retenção 60d)
     attra-indexnow-sync.sh      # curl /api/indexnow/sync (avisa Bing/Copilot/ChatGPT do que mudou; precisa de INDEXNOW_KEY)
+    attra-robos-ia.sh           # tsx scripts/robos-ia-por-dia.ts (lê /var/log/nginx, sem HTTP; robôs de IA do dia anterior)
   cron.d/                       # -> /etc/cron.d/ (0644, root)
     attra-blog-ai               # 0 10 * * 1,3,5  (seg, qua e sex 10:00 VPS = 05-06h Brasília; post do Instagram ou, sem token da Meta, do estoque)
     attra-news-ingestion        # 0 3 * * *   (diário 03:00 — no-op se o ciclo tem <6 dias; auto-cura quando o domingo falha)
     attra-hero-preprocess       # 0 */6 * * * (a cada 6h)
     attra-cleanup-tracking      # 30 3 * * *  (diário 03:30)
     attra-indexnow-sync         # 40 * * * *  (de hora em hora, :40)
+    attra-robos-ia              # 20 4 * * *  (diário 04:20; resumo em /var/log/attra-robos-ia.log)
   install-crons.sh              # aplica tudo, idempotente, valida com ls
 ```
 
@@ -51,6 +53,34 @@ silenciosamente no domingo seguinte.
 /usr/local/bin/attra-blog-ai.sh          # aceita force via endpoint: &force=1
 /usr/local/bin/attra-hero-preprocess.sh
 /usr/local/bin/attra-cleanup-tracking.sh # retenção: apaga tracking/caches >60d
+/usr/local/bin/attra-robos-ia.sh         # robôs de IA de ontem; aceita --dia=AAAA-MM-DD e --sem-banco
+```
+
+## Robôs de IA por dia (attra-robos-ia)
+
+Handoff de AEO (06/12/2026, M1): saber se os robôs de IA liberados no
+`robots.txt` (mais os da Meta: HatchFeed e o navegador do app do Muse) estão
+lendo as páginas novas. Todo dia às 04:20 da VPS o script lê o dia anterior nos
+logs do nginx (o atual e os rotacionados, `.gz` inclusive) e:
+
+- escreve uma linha por robô em `/var/log/attra-robos-ia.log`, por exemplo
+  `2026-12-06 GPTBot 312 pedidos, 140 páginas, 12 x 404`, e uma linha
+  `sem pedidos:` com os robôs que não vieram;
+- grava pedidos por dia, robô e caminho (com 2xx/3xx/4xx/5xx) na tabela
+  `robos_ia_por_dia` (migration `20261206_robos_ia_por_dia.sql`), por cima do
+  que existir: rodar de novo não soma. Guarda 400 dias.
+
+O painel fica em `/admin/visitors/robos-ia` (aba "Robôs de IA"), com a caixa
+"esta página foi lida?". O "dia" é a data da linha do log, na hora da VPS. A
+lista de robôs vem de `src/lib/seo/regras-robots.ts`: robô novo liberado lá
+passa a ser contado sozinho. Nada de IP é guardado e o user agent não é
+conferido contra as faixas oficiais (para isso há
+`scripts/robos-openai-nos-logs.mjs`).
+
+Para recontar um dia que ainda está nos logs:
+
+```bash
+/usr/local/bin/attra-robos-ia.sh --dia=2026-12-05
 ```
 
 ## Regra de retenção de dados (attra-cleanup-tracking)

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { descreverSimilares, faixaDePreco, lerSlug, ordenarPorSemelhanca, semelhantesDoSlug, semelhantesDoVeiculo, valorCurto } from '../veiculos-semelhantes'
+import { descreverSimilares, faixaDePreco, lerSlug, ordenarPorSemelhanca, semelhantesDoSlug, semelhantesDoVeiculo, similaresDoModeloSemEstoque, valorCurto } from '../veiculos-semelhantes'
 import type { Vehicle } from '@/types'
 
 function v(brand: string, model: string, year: number, price: number, id = String(Math.abs(price))): Vehicle {
@@ -200,5 +200,47 @@ describe('faixa de preço dos similares', () => {
     expect(valorCurto(1_000_000)).toBe('R$ 1 milhão')
     expect(valorCurto(2_000_000)).toBe('R$ 2 milhões')
     expect(valorCurto(620_000)).toBe('R$ 620 mil')
+  })
+})
+
+// Handoff de AEO (06/12/2026), T2: /comprar/ferrari/sf90 sem SF90 no estoque.
+describe('similares de um modelo sem estoque', () => {
+  const estoque = [
+    v('Ferrari', '812', 2021, 6_300_000),
+    v('Ferrari', 'Portofino', 2020, 1_250_000),
+    v('McLaren', 'Artura', 2024, 2_100_000),
+    v('Lamborghini', 'Huracán', 2022, 1_400_000),
+    v('Porsche', '911', 2025, 1_150_000),
+    v('Mercedes', 'GLC', 2022, 249_000),
+  ]
+
+  it('mesma marca primeiro, do mais caro ao mais barato', () => {
+    const r = similaresDoModeloSemEstoque(estoque, { marca: 'Ferrari' }, 4)
+    expect(r.slice(0, 2).map(x => x.model)).toEqual(['812', 'Portofino'])
+  })
+
+  it('completa com a faixa de preço dos carros da marca, até pelo menos 3', () => {
+    const r = similaresDoModeloSemEstoque(estoque, { marca: 'Ferrari' }, 4)
+    expect(r).toHaveLength(4)
+    // Mediana Ferrari = 3,775 mi; a faixa (2,6 a 5 mi) está vazia, então vence o
+    // preço mais próximo: Artura (2,1 mi) e depois Huracán (1,4 mi).
+    expect(r.slice(2).map(x => x.model)).toEqual(['Artura', 'Huracán'])
+    expect(r.map(x => x.model)).not.toContain('GLC')
+  })
+
+  it('sem nenhum carro da marca, vêm os preferidos da categoria, do mais caro', () => {
+    const esportivo = (x: Vehicle) => x.body_type === 'Cupê'
+    const comSuv = [...estoque, { ...v('BMW', 'X7', 2025, 9_000_000), body_type: 'SUV' } as Vehicle]
+    const r = similaresDoModeloSemEstoque(comSuv, { marca: 'Bugatti', preferir: esportivo }, 3)
+    expect(r.map(x => x.model)).toEqual(['812', 'Artura', 'Huracán'])
+  })
+
+  it('marca grafada diferente no estoque ("Mercedes" e "Mercedes-Benz") conta como a mesma', () => {
+    const r = similaresDoModeloSemEstoque(estoque, { marca: 'Mercedes-Benz' }, 3)
+    expect(r[0].model).toBe('GLC')
+  })
+
+  it('estoque vazio devolve lista vazia', () => {
+    expect(similaresDoModeloSemEstoque([], { marca: 'Ferrari' })).toEqual([])
   })
 })

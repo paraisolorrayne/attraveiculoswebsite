@@ -105,6 +105,24 @@ const OUTROS_ROBOS_DE_IA = [
   'meta-webindexer',   // Meta — índice de busca da Meta AI
 ]
 
+/**
+ * Os robôs de IA que o robots.txt libera pelo nome, na ordem dos grupos.
+ *
+ * Exportada para a contagem diária dos logs (src/lib/robos-ia-log.ts, handoff
+ * de AEO, 06/12/2026, M1): quem entrar aqui passa a ser contado sem ninguém
+ * lembrar de mexer lá. São NOMES DE GRUPO do robots.txt, não user agents:
+ * Google-Extended e Applebot-Extended são só controles de uso, e a tradução
+ * para o que aparece no log mora no contador.
+ */
+export function robosDeIaLiberados(politicaGptbot: PoliticaGptbot = POLITICA_GPTBOT): string[] {
+  return [
+    'OAI-SearchBot',
+    'ChatGPT-User',
+    ...(politicaGptbot === 'liberado' ? ['GPTBot'] : []),
+    ...OUTROS_ROBOS_DE_IA,
+  ]
+}
+
 /** Grupo de leitura pública: o site inteiro, as APIs públicas, sem as áreas restritas. */
 function publico(userAgent: string | string[]) {
   return { userAgent, allow: ['/', ...APIS_PUBLICAS, ...DESCOBERTA], disallow: RESTRICOES }

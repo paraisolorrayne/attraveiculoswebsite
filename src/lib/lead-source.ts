@@ -3,12 +3,15 @@
  * (utm_*, gclid, fbclid, referrer). Rodada no servidor ou no cliente.
  */
 
+import { classificarCanal } from './traffic-channel'
+
 export type FonteLead =
   | 'google_ads'
   | 'meta_ads'
   | 'tiktok_ads'
   | 'organico_busca'
   | 'organico_social'
+  | 'assistente_ia'
   | 'direto'
   | 'referral'
   | 'outro'
@@ -51,6 +54,23 @@ export function classifyLeadSource(input: AttributionInput): FonteLead {
   const utmMedium = lower(input.utm_medium)
   const host = hostFromReferrer(input.referrer)
 
+  // 0) Assistente de IA (ChatGPT, Perplexity, Gemini, Copilot, Claude), pela MESMA
+  // regra do painel de visitantes: domínio do referrer, utm_source (o ChatGPT
+  // manda utm_source=chatgpt.com) ou utm_medium=mcp. Até 06/12/2026 o lead que
+  // vinha do ChatGPT chegava ao CRM como "Referral" ou "Outro" (handoff de AEO,
+  // M1). A lista de domínios mora só em traffic-channel.ts.
+  const canal = classificarCanal({
+    utm_source: input.utm_source,
+    utm_medium: input.utm_medium,
+    gclid: input.gclid,
+    wbraid: input.wbraid,
+    gbraid: input.gbraid,
+    fbclid: input.fbclid,
+    ttclid: input.ttclid,
+    referrer_domain: input.referrer,
+  })
+  if (canal === 'assistente_ia') return 'assistente_ia'
+
   // 1) Click IDs — sinal mais forte de pago
   if (input.gclid || input.wbraid || input.gbraid) return 'google_ads'
   if (input.fbclid) return 'meta_ads'
@@ -88,6 +108,8 @@ export const fonteLabels: Record<FonteLead, string> = {
   tiktok_ads:       'TikTok Ads',
   organico_busca:   'Orgânico · Busca',
   organico_social:  'Orgânico · Social',
+  // O mesmo rótulo dos leads que o servidor MCP manda ("Assistente de IA (ChatGPT)").
+  assistente_ia:    'Assistente de IA',
   referral:         'Referral',
   direto:           'Direto',
   outro:            'Outro',
@@ -99,6 +121,7 @@ export const fonteColors: Record<FonteLead, string> = {
   tiktok_ads:       'bg-pink-100    text-pink-700    dark:bg-pink-900/30    dark:text-pink-400',
   organico_busca:   'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
   organico_social:  'bg-teal-100    text-teal-700    dark:bg-teal-900/30    dark:text-teal-400',
+  assistente_ia:    'bg-violet-100  text-violet-700  dark:bg-violet-900/30  dark:text-violet-400',
   referral:         'bg-purple-100  text-purple-700  dark:bg-purple-900/30  dark:text-purple-400',
   direto:           'bg-gray-100    text-gray-700    dark:bg-gray-900/30    dark:text-gray-400',
   outro:            'bg-yellow-100  text-yellow-700  dark:bg-yellow-900/30  dark:text-yellow-400',
@@ -110,6 +133,7 @@ export const fonteOrdem: FonteLead[] = [
   'tiktok_ads',
   'organico_busca',
   'organico_social',
+  'assistente_ia',
   'referral',
   'direto',
   'outro',

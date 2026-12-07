@@ -148,11 +148,13 @@ const nextConfig: NextConfig = {
       },
       // Posts duplicados do blog → o que ficou de cada grupo (ver src/lib/blog-consolidacao.ts).
       // Aqui e não na página: a rota do post tem loading.tsx, e um redirect
-      // durante o streaming sairia com HTTP 200.
+      // durante o streaming sairia com HTTP 200. 301, não o 308 do
+      // `permanent: true`: os dois são permanentes, e o handoff de AEO
+      // (06/12/2026, C2) pede 301 no critério de aceite.
       ...Object.entries(POSTS_CONSOLIDADOS).map(([duplicado, mantido]) => ({
         source: `/blog/${duplicado}`,
         destination: `/blog/${mantido}`,
-        permanent: true,
+        statusCode: 301 as const,
       })),
       // Endereços do WordPress antigo com equivalente no site atual (ver
       // src/lib/seo/urls-legadas.ts). Post consolidado vai direto para o que

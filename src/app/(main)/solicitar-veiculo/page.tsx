@@ -4,6 +4,8 @@ import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { VehicleRequestForm } from '@/components/forms/vehicle-request-form'
 import { Search, Check, Globe, Shield } from 'lucide-react'
 import { metadadosDaPagina } from '@/lib/seo/page-metadata'
+import { alvoDoCarHunter } from '@/lib/car-hunter'
+import type { QueryDaPagina } from '@/lib/query-do-redirect'
 
 export const metadata: Metadata = metadadosDaPagina('/solicitar-veiculo', {
   titulo: 'Solicitar Veículo',
@@ -25,7 +27,11 @@ const faq = [
   { q: 'Como funciona a garantia?', a: 'Passam por verificação de documentação, mecânica e originalidade. Notas de leilão, histórico suspeito e remaps não serão aceitos.' },
 ]
 
-export default function SolicitarVeiculoPage() {
+export default async function SolicitarVeiculoPage({ searchParams }: { searchParams: Promise<QueryDaPagina> }) {
+  // O carro de onde veio o clique (?marca=Ferrari&modelo=SF90 Stradale, das
+  // páginas de modelo sem estoque e da ficha de vendido) já entra no formulário
+  // (handoff de AEO, 06/12/2026, T2).
+  const { marca, modelo } = alvoDoCarHunter(await searchParams)
   return (
     <>
       {/* Hero */}
@@ -63,7 +69,7 @@ export default function SolicitarVeiculoPage() {
           <div className="grid lg:grid-cols-2 gap-12">
             <div>
               <h2 className="text-2xl font-bold text-foreground mb-6">Descreva o veículo desejado</h2>
-              <VehicleRequestForm />
+              <VehicleRequestForm origem="/solicitar-veiculo" marcaInicial={marca || undefined} modeloInicial={modelo || undefined} />
             </div>
             <div>
               <h2 className="text-2xl font-bold text-foreground mb-6">Como funciona</h2>

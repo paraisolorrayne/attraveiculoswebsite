@@ -7,7 +7,7 @@ import {
 	priceRange,
 	vehicleName,
 } from '@/app/api/llm/_inventory'
-import type { Vehicle } from '@/types'
+import { availabilityFromStatus } from '@/lib/vehicle-schema'
 
 export const revalidate = 3600
 
@@ -20,11 +20,6 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? SITE_URL
  */
 const MAX_PER_PAGE = 250
 
-function offerAvailability(status: Vehicle['status']): string {
-	if (status === 'available' || status === 'highlight') return 'https://schema.org/InStock'
-	if (status === 'reserved') return 'https://schema.org/LimitedAvailability'
-	return 'https://schema.org/OutOfStock'
-}
 
 /**
  * GET /api/llm/vehicles
@@ -211,7 +206,7 @@ export async function GET(request: NextRequest) {
 						'@type': 'Offer',
 						price: v.price,
 						priceCurrency: 'BRL',
-						availability: offerAvailability(v.status),
+						availability: availabilityFromStatus(v.status),
 						itemCondition: v.is_new
 							? 'https://schema.org/NewCondition'
 							: 'https://schema.org/UsedCondition',

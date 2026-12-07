@@ -8,6 +8,7 @@ import {
   EMAIL, HORARIO_RESUMIDO,
 } from '@/lib/constants'
 import { ArrowRight, MessageCircle, ShieldCheck, MapPin, Truck, FileCheck } from 'lucide-react'
+import { TRANSPORTE_COM_SEGURO_E_RASTREIO } from '@/lib/compra-a-distancia'
 
 /**
  * Página para a intenção "onde comprar carros de luxo".
@@ -73,7 +74,8 @@ const CRITERIOS = [
     icone: Truck,
     titulo: 'Entrega em todo o Brasil',
     texto:
-      'Transporte em caminhão-cegonha fechado, com seguro e acompanhamento. A loja fica em Uberlândia (MG) e atende compradores de qualquer estado.',
+      // Até 06/12/2026: "caminhão-cegonha fechado". A Attra descreve assim.
+      `Transporte em ${TRANSPORTE_COM_SEGURO_E_RASTREIO}. A loja fica em Uberlândia (MG) e atende compradores de qualquer estado.`,
   },
 ]
 
@@ -213,6 +215,8 @@ export default function OndeComprarCarrosDeLuxoPage() {
               { nome: 'Carros esportivos usados', href: '/comprar/condicao/carros-esportivos-usados' },
               { nome: 'Garantia e procedência', href: '/garantia-e-procedencia' },
               { nome: 'Como funciona a entrega', href: '/como-funciona-entrega-brasil' },
+              // Handoff de AEO (06/12/2026), C1.
+              { nome: 'Comprar de outro estado', href: '/comprar-a-distancia' },
             ].map(l => (
               <Link
                 key={l.href}
