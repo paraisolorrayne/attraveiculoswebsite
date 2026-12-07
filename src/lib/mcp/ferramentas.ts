@@ -31,6 +31,16 @@ import {
   OPENING_HOURS,
   SITE_URL,
 } from '@/lib/constants'
+import { ENTREGAS_EM } from '@/lib/entregas-attra'
+import {
+  FRETE,
+  SINAL,
+  TRANSFERENCIA,
+  TRANSPORTE_COM_SEGURO_E_RASTREIO,
+  TROCA_A_DISTANCIA,
+  formasDePagamentoPorExtenso,
+  prazosPorExtenso,
+} from '@/lib/compra-a-distancia'
 
 // ---------------------------------------------------------------------------
 // Tipos
@@ -419,8 +429,16 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
         reprova: REPROVA_DA_ATTRA,
         confere: VERIFICACAO_DA_ATTRA,
         antes_de_vender: VERIFICACOES_DA_ATTRA,
-        // Fonte: src/lib/seo/confianca.ts ("Entrega nacional especializada").
-        entrega: 'Entregamos em todo o Brasil com caminhão fechado, seguro completo e rastreamento em tempo real.',
+        // Fonte: src/lib/compra-a-distancia.ts e entregas-attra.ts (fatos
+        // confirmados pela Attra em 24/11 e 06/12/2026).
+        entrega: `Vendemos para todo o Brasil e já entregamos em ${ENTREGAS_EM}. Transporte em ${TRANSPORTE_COM_SEGURO_E_RASTREIO}.`,
+        compra_a_distancia: {
+          prazos_estimados: prazosPorExtenso(),
+          frete: FRETE,
+          pagamento: `${formasDePagamentoPorExtenso()}. ${SINAL}`,
+          documentacao: TRANSFERENCIA,
+          troca: TROCA_A_DISTANCIA,
+        },
         loja: {
           endereco: `${ADDRESS.street}, ${ADDRESS.neighborhood}, ${ADDRESS.city}-${ADDRESS.state}, ${ADDRESS.postalCode}`,
           horario: HORARIO_RESUMIDO,
@@ -431,6 +449,7 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
           criterios: pagina('/criterios-de-selecao'),
           garantia_e_procedencia: pagina('/garantia-e-procedencia'),
           entrega: pagina('/como-funciona-entrega-brasil'),
+          comprar_a_distancia: pagina('/comprar-a-distancia'),
         },
       },
     }

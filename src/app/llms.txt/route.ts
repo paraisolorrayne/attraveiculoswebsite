@@ -7,6 +7,7 @@ import {
   EMAIL, OPENING_HOURS, GEO, MAPA_URL,
 } from '@/lib/constants'
 import { ICONIC_CARS } from '@/lib/iconic-cars'
+import { aberturaDoLlmsTxt, CAMINHO_DO_GUIA_A_DISTANCIA } from '@/lib/seo/llms-abertura'
 import { SEO_BRANDS } from '@/lib/seo-brands'
 import { MARCAS_EDITORIAL } from '@/lib/seo/marcas-editorial'
 import { MARCAS_NA_RAIZ_NO_AR } from '@/lib/seo/marcas-na-raiz'
@@ -158,11 +159,12 @@ ${blocoEditorial}
     return `${dias}: ${faixa.opens} às ${faixa.closes}`
   }).join('; ')
 
-  const body = `# Attra Veículos
+  // A abertura responde a quem está em outro estado; Uberlândia é a sede
+  // (handoff de AEO, 06/12/2026, T3). Ver src/lib/seo/llms-abertura.ts.
+  const body = `${aberturaDoLlmsTxt(BASE)}
+## Sobre a Attra
 
-> Curadoria, comercialização e conteúdo editorial sobre carros premium, importados, esportivos e supercarros. Operação em Uberlândia (MG) com atendimento em todo o Brasil. Marcas como Porsche, BMW, Mercedes-Benz, Audi, Land Rover, Lamborghini, Ferrari e McLaren.
-
-A Attra Veículos trabalha com curadoria de veículos premium e superesportivos, procedência verificada e atendimento especializado para colecionadores e entusiastas.
+A Attra Veículos trabalha com curadoria de veículos premium e superesportivos, procedência verificada e atendimento especializado para colecionadores e entusiastas. Marcas como Porsche, BMW, Mercedes-Benz, Audi, Land Rover, Lamborghini, Ferrari e McLaren, além de conteúdo editorial sobre o universo automotivo premium.
 
 - Última atualização deste arquivo: ${updatedAt}
 ${inventorySummary}
@@ -185,6 +187,9 @@ ${inventorySummary}
 - [Critérios de seleção e procedência](${BASE}/criterios-de-selecao): o que REPROVA um veículo na Attra (leilão, histórico suspeito, remap/stage, repintura total) e o que é conferido nos aprovados
 - [Troca de veículo](${BASE}/troca): a Attra aceita o carro do cliente como parte do pagamento: como funciona a avaliação, quais marcas entram na troca e o que reprova
 - [Onde comprar carros de luxo](${BASE}/onde-comprar-carros-de-luxo): o que verificar antes de comprar, laudo cautelar, procedência e compra à distância
+- [Comprar a distância](${BASE}${CAMINHO_DO_GUIA_A_DISTANCIA}): como comprar um carro de luxo de outro estado: negociação sem ir à loja, pagamento seguro, transporte, transferência da documentação e troca
+- [Como funciona a entrega no Brasil](${BASE}/como-funciona-entrega-brasil): transporte, seguro, rastreamento e prazos estimados por região
+- [Garantia e procedência](${BASE}/garantia-e-procedencia): documentação, inspeção e segurança da transação
 - [Carros de luxo e importados em Uberlândia (MG)](${BASE}/carros-de-luxo-uberlandia): endereço do showroom, horário, regiões atendidas e como agendar visita
 - [Carros de luxo usados](${BASE}/comprar/condicao/carros-de-luxo-usados): o que encarece a manutenção, riscos do mercado aberto e como a curadoria reduz
 - [Carros esportivos usados](${BASE}/comprar/condicao/carros-esportivos-usados): uso em pista, componentes de desgaste e o que checar no histórico
@@ -200,7 +205,8 @@ ${postsBlock}
 ## Informações da empresa
 
 - Nome: Attra Veículos
-- Endereço: ${ADDRESS.street} - ${ADDRESS.neighborhood}, ${ADDRESS.city} - ${ADDRESS.state}, CEP ${ADDRESS.postalCode}, ${ADDRESS.country}
+- Atendimento: todo o Brasil, à distância ou na loja
+- Sede e showroom: ${ADDRESS.street} - ${ADDRESS.neighborhood}, ${ADDRESS.city} - ${ADDRESS.state}, CEP ${ADDRESS.postalCode}, ${ADDRESS.country}
 - Telefone: ${PHONE_DISPLAY}
 - WhatsApp: ${CELLPHONE_DISPLAY}
 - Email: ${EMAIL}
