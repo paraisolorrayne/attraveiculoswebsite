@@ -39,22 +39,21 @@ o caminho é o `continue_url` para a ficha ou o WhatsApp, nunca uma cobrança.
 - Sem autenticação: "The portal connection form supports no authentication". Busca pública não exige login.
   O portal recusa cabeçalhos de servidor não vazios ("Public submission rejects nonempty server headers"), e o
   nosso não usa nenhum.
-- Anotações conforme o guia:
-  - leitura: `readOnlyHint=true`, `destructiveHint=false`, `openWorldHint=false`;
-  - escrita: `readOnlyHint=false`, `destructiveHint=false`, `openWorldHint=false`.
+- Anotações: desde 07/12/2026, as de escrita vão com `destructiveHint=true` e `openWorldHint=true`
+  (diretriz 6.3 da OpenAI). Ver `plugin-chatgpt/README.md`.
 - Acesso do revisor: não há conta. Sem MFA, código por SMS ou e-mail, nem rede privada.
 
 ### Verificação de domínio 🔒
 
 - O portal dá um token. Ele precisa estar em `https://attraveiculos.com.br/.well-known/openai-apps-challenge`,
   em texto puro.
-- Quando o token sair, criar `public/.well-known/openai-apps-challenge` com ele (uma linha, sem mais nada) e
-  fazer deploy.
+- Desde 07/12/2026 a rota existe e lê o token de `OPENAI_APPS_CHALLENGE` no `.env.production`. O passo a passo
+  está em `plugin-chatgpt/README.md`.
 
 ### Arquivos do ZIP
 
 - A submissão pede `plugin.json` e `mcp.json` (ou `.mcp.json`) na raiz e uma skill em `skills/`.
-- O formato exato desses arquivos não foi copiado da página. Montar no portal, na hora, com:
+- O pacote pronto está em `plugin-chatgpt/` (07/12/2026). O resumo de 04/12 era:
   - **Nome:** Attra Veículos
   - **Descrição curta:** Estoque real de seminovos premium da Attra Veículos (Uberlândia-MG), com entrega em todo o Brasil.
   - **Servidor MCP:** `https://attraveiculos.com.br/api/mcp`, sem autenticação.

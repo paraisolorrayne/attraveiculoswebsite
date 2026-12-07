@@ -41,8 +41,27 @@ interface DefinicaoDeFerramenta {
   tipo: TipoDeFerramenta
 }
 
+/**
+ * Anotações pelas regras de plugins da OpenAI (diretriz 6.3, conferida em
+ * 07/12/2026); o portal importa estes valores no scan e recusa o que não bate
+ * com o comportamento.
+ *
+ * Leitura: só consulta o estoque e os critérios da própria Attra, um catálogo
+ * fechado. readOnlyHint, sem efeito destrutivo, openWorldHint false ("bounded
+ * ... catalog").
+ *
+ * Escrita: as três enviam nome e telefone da pessoa à equipe da Attra, que vai
+ * chamá-la no WhatsApp. É envio para fora da conversa e não se desfaz.
+ * - destructiveHint true: a diretriz põe "irreversible sends" e "cancellation"
+ *   entre os efeitos destrutivos, e "poder desfazer" não justifica false.
+ * - openWorldHint true: a revisão de MCP põe "send messages to external
+ *   recipients" e "submit forms" entre as ferramentas de mundo aberto.
+ * - idempotentHint false: a repetição em 30 minutos não reenvia, mas depois disso
+ *   sim.
+ * Até 07/12/2026 as de escrita iam com destructiveHint e openWorldHint false.
+ */
 const LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
-const ESCRITA = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+const ESCRITA = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }
 
 const CONTATO = {
   nome: { type: 'string', minLength: 3, description: 'Nome da pessoa, como ela informou.' },

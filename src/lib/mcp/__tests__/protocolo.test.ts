@@ -62,6 +62,26 @@ describe('protocolo MCP', () => {
     expect(escrita.readOnlyHint).toBe(false)
   })
 
+  it('anotações explícitas em toda ferramenta, pelas regras da OpenAI (6.3)', async () => {
+    const { deps } = montar()
+    const r = await tratarRequisicao(rpc('tools/list'), null, deps)
+    const tools = (r.corpo as { result: { tools: Array<{ name: string; annotations: Record<string, unknown> }> } }).result.tools
+    const por = Object.fromEntries(tools.map(t => [t.name, t.annotations]))
+    for (const t of tools) {
+      for (const dica of ['readOnlyHint', 'destructiveHint', 'openWorldHint']) {
+        expect(typeof t.annotations[dica], `${t.name}.${dica}`).toBe('boolean')
+      }
+    }
+    // Leitura no catálogo da própria Attra.
+    for (const nome of ['buscar_veiculos', 'detalhar_veiculo', 'criterios_da_attra']) {
+      expect(por[nome]).toMatchObject({ readOnlyHint: true, destructiveHint: false, openWorldHint: false })
+    }
+    // Envio de nome e telefone à equipe: irreversível e para fora da conversa.
+    for (const nome of ['registrar_interesse', 'agendar_contato', 'solicitar_cancelamento']) {
+      expect(por[nome]).toMatchObject({ readOnlyHint: false, destructiveHint: true, openWorldHint: true })
+    }
+  })
+
   it('tools/call: usa o cliente da sessão e registra sem dado pessoal', async () => {
     const { deps, ferramentas, registrar } = montar()
     const r = await tratarRequisicao(
