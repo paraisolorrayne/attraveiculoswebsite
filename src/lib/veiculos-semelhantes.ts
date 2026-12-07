@@ -275,3 +275,50 @@ export function valorCurto(valor: number): string {
   }
   return `R$ ${Math.round(valor / 1_000).toLocaleString('pt-BR')} mil`
 }
+
+const mediana = (valores: number[]): number => {
+  const ordenados = [...valores].sort((a, b) => a - b)
+  if (ordenados.length === 0) return 0
+  const meio = Math.floor(ordenados.length / 2)
+  return ordenados.length % 2 ? ordenados[meio] : (ordenados[meio - 1] + ordenados[meio]) / 2
+}
+
+/**
+ * Similares para a página de um modelo sem unidade no estoque (handoff de AEO,
+ * 06/12/2026, T2): /comprar/ferrari/sf90 respondia à pergunta e não levava a
+ * ficha nenhuma.
+ *
+ * Primeiro a mesma marca, do mais caro ao mais barato. Se a marca não enche o
+ * bloco, completam os da mesma faixa de preço dos carros dela que estão no
+ * estoque (a mediana, com a faixa de ±30% da ficha). Sem nenhum carro da marca
+ * não há preço de referência: vêm primeiro os que o chamador prefere (a
+ * carroceria da categoria do modelo), do mais caro ao mais barato, e depois o
+ * resto na mesma ordem. Sempre devolve algo quando há estoque.
+ */
+export function similaresDoModeloSemEstoque(
+  estoque: Vehicle[],
+  { marca, preferir }: { marca: string; preferir?: (veiculo: Vehicle) => boolean },
+  limite = 4,
+): Vehicle[] {
+  const maisCaroPrimeiro = (a: Vehicle, b: Vehicle) => b.price - a.price
+  const daMarca = estoque.filter(v => marcaCasaComFiltro(v.brand, marca)).sort(maisCaroPrimeiro)
+  if (daMarca.length >= limite) return daMarca.slice(0, limite)
+
+  const resto = estoque.filter(v => !daMarca.includes(v))
+  const precosDaMarca = daMarca.map(v => v.price).filter(p => p > 0)
+
+  let vizinhos: Vehicle[]
+  if (precosDaMarca.length > 0) {
+    const referencia = mediana(precosDaMarca)
+    const faixa = faixaDePreco(referencia)
+    vizinhos = [...resto].sort((a, b) => {
+      const dentro = Number(naFaixa(faixa, b)) - Number(naFaixa(faixa, a))
+      return dentro || Math.abs(a.price - referencia) - Math.abs(b.price - referencia)
+    })
+  } else {
+    const preferidos = preferir ? resto.filter(preferir).sort(maisCaroPrimeiro) : []
+    vizinhos = [...preferidos, ...resto.filter(v => !preferidos.includes(v)).sort(maisCaroPrimeiro)]
+  }
+
+  return [...daMarca, ...vizinhos].slice(0, limite)
+}
