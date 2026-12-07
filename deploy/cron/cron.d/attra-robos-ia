@@ -1,0 +1,7 @@
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# 04:20 na hora da VPS (23:20-00:20 em Brasília): o dia anterior da VPS já
+# fechou, e não disputa CPU com news (03:00), faxina (03:30), hero (00/06),
+# embeddings (:15 de 6 em 6 h) nem feed e IndexNow (:40).
+20 4 * * * root /usr/local/bin/attra-robos-ia.sh >> /var/log/attra-robos-ia.log 2>&1

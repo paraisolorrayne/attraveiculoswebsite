@@ -304,6 +304,23 @@ export interface McpRequestsTable {
   duracao_ms: number | null
 }
 
+/**
+ * Pedidos dos robôs de IA por dia, robô e caminho, lidos do log do nginx pelo
+ * cron diário (scripts/robos-ia-por-dia.ts). Migration 20261206.
+ */
+export interface RobosIaPorDiaTable {
+  /** date: o driver devolve Date; grava-se 'AAAA-MM-DD'. */
+  dia: ColumnType<Date, string, string>
+  robo: string
+  caminho: string
+  pedidos: number
+  s2xx: number
+  s3xx: number
+  s4xx: number
+  s5xx: number
+  atualizado_em: Generated<Timestamp>
+}
+
 // ─────────────────────────── BLOG / NEWS ───────────────────────────
 
 export interface DualBlogPostsTable {
@@ -758,6 +775,7 @@ export interface Database {
   vehicle_embeddings: VehicleEmbeddingsTable
   vehicle_semantic_labels: VehicleSemanticLabelsTable
   mcp_requests: McpRequestsTable
+  robos_ia_por_dia: RobosIaPorDiaTable
   dual_blog_posts: DualBlogPostsTable
   blog_ai_generations: BlogAiGenerationsTable
   news_cycles: NewsCyclesTable
@@ -802,7 +820,7 @@ export const TABELAS_DO_CODIGO = [
   'visitor_fingerprints', 'visitor_sessions', 'visitor_page_views', 'visitor_profiles',
   'identity_events', 'conversion_events', 'ip_geolocation_cache', 'site_settings',
   'vehicle_section_content', 'vehicle_sounds', 'vehicle_hero_asset', 'vehicle_embeddings',
-  'vehicle_semantic_labels', 'mcp_requests',
+  'vehicle_semantic_labels', 'mcp_requests', 'robos_ia_por_dia',
   'dual_blog_posts', 'blog_ai_generations', 'news_cycles', 'news_categories',
   'news_sources', 'news_articles', 'marketing_strategies', 'marketing_tasks',
   'task_assignments', 'task_comments', 'task_status_history', 'marketing_campaigns',

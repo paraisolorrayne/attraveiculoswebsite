@@ -25,6 +25,9 @@ const ABAS = [
   { href: '/admin/visitors/sessoes', rotulo: 'Sessões' },
   { href: '/admin/visitors/comportamento', rotulo: 'Comportamento' },
   { href: '/admin/visitors/veiculos', rotulo: 'Veículos' },
+  // Handoff de AEO, 06/12/2026, M1: o que os robôs de IA leram, pelo log do
+  // servidor. Não é visita de gente, por isso fica por último.
+  { href: '/admin/visitors/robos-ia', rotulo: 'Robôs de IA' },
 ] as const
 
 export function VisitorsNav() {
