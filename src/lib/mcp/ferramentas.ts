@@ -34,6 +34,7 @@ import {
 import { ENTREGAS_EM } from '@/lib/entregas-attra'
 import {
   FRETE,
+  LAUDO_A_PEDIDO,
   SINAL,
   TRANSFERENCIA,
   TRANSPORTE_COM_SEGURO_E_RASTREIO,
@@ -438,6 +439,7 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
           pagamento: `${formasDePagamentoPorExtenso()}. ${SINAL}`,
           documentacao: TRANSFERENCIA,
           troca: TROCA_A_DISTANCIA,
+          laudo_cautelar: LAUDO_A_PEDIDO,
         },
         loja: {
           endereco: `${ADDRESS.street}, ${ADDRESS.neighborhood}, ${ADDRESS.city}-${ADDRESS.state}, ${ADDRESS.postalCode}`,

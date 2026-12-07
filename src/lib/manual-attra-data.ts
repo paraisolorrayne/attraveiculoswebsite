@@ -105,8 +105,8 @@ Paint to Sample permite que o proprietário defina uma cor única, retirada do a
     displayOrder: 1,
     matchKeywords: ['vistoria cautelar', 'laudo cautelar', 'inspeção veicular', 'vistoria elite', 'cautelar'],
     relatedVehicleIds: [],
-    answerSnippet: 'A Vistoria Cautelar Elite é o protocolo proprietário da Attra Veículos que submete cada automóvel a uma inspeção de mais de 200 pontos (estrutural, mecânica, elétrica e documental) antes de integrar o estoque. Esse processo assegura que o comprador receba um veículo com procedência verificável e histórico transparente.',
-    shortDescription: 'Inspeção proprietária de 200+ pontos. Garante procedência, integridade estrutural e documentação impecável.',
+    answerSnippet: 'A Vistoria Cautelar Elite é o protocolo proprietário da Attra Veículos que submete cada automóvel a uma inspeção de cerca de 200 itens (estrutural, mecânica, elétrica e documental) antes de integrar o estoque. Esse processo assegura que o comprador receba um veículo com procedência verificável e histórico transparente.',
+    shortDescription: 'Inspeção proprietária de cerca de 200 itens. Garante procedência, integridade estrutural e documentação impecável.',
     longDescription: `## Rigor Técnico na Vistoria Elite
     
 Nossa vistoria utiliza equipamentos de ultrassom para verificar chassis e medidores digitais para integridade da pintura. Analisamos desde a eletrônica embarcada até recalls pendentes, garantindo que o ativo ultrapasse os padrões de segurança do mercado premium.`,
@@ -114,7 +114,7 @@ Nossa vistoria utiliza equipamentos de ultrassom para verificar chassis e medido
       { question: 'Todo veículo da Attra tem esse laudo?', answer: 'Sim, é pré-requisito obrigatório para qualquer carro integrar nosso estoque.' },
       { question: 'O laudo é entregue ao comprador?', answer: 'Sim, fornecemos o dossiê completo para garantir total transparência na negociação.' }
     ],
-    seo: { title: 'Vistoria Cautelar Elite: Procedência Garantida | Manual Attra', metaDescription: 'Conheça o protocolo de 200 pontos que garante a qualidade dos veículos Attra.' }
+    seo: { title: 'Vistoria Cautelar Elite: Procedência Garantida | Manual Attra', metaDescription: 'Conheça o protocolo de cerca de 200 itens que garante a qualidade dos veículos Attra.' }
   },
 
   // 3. Ad Personam (Lamborghini)

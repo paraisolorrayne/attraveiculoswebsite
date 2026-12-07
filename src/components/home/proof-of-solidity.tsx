@@ -5,6 +5,7 @@ import { Repeat, MapPin, Search, TrendingUp } from 'lucide-react'
 import { Container } from '@/components/ui/container'
 import { SectionKicker, SectionHeading } from '@/components/ui/brand'
 import { anosDeMercado } from '@/lib/constants'
+import { QUANTOS_ESTADOS } from '@/lib/entregas-attra'
 
 const pillars = [
   {
@@ -22,13 +23,13 @@ const pillars = [
   {
     icon: MapPin,
     title: 'Alcance',
-    subtitle: '27 Estados',
+    subtitle: `${QUANTOS_ESTADOS} estados e o DF`,
     description: 'Presença em todo o território nacional com logística especializada e garantia de entrega segura.',
   },
   {
     icon: Search,
     title: 'Critério',
-    subtitle: '200+ Itens',
+    subtitle: 'Cerca de 200 itens',
     description: 'Cada veículo passa por seleção e análise criteriosa antes de integrar o acervo.',
   },
 ]

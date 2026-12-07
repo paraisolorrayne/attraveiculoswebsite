@@ -5,7 +5,7 @@ import { CabecalhoSecao, MONTSERRAT } from '@/components/ui/cabecalho-secao'
 
 const journeySteps = [
   { title: 'Seleção personalizada', line: 'Um consultor encontra o carro certo para o seu perfil.' },
-  { title: 'Inspeção rigorosa', line: '200+ itens, documentação e histórico verificados.' },
+  { title: 'Inspeção rigorosa', line: 'Cerca de 200 itens, documentação e histórico verificados.' },
   { title: 'Logística nacional', line: 'Caminhão fechado e seguro até a sua porta.' },
   { title: 'Entrega das chaves', line: 'Orientação na entrega e suporte depois da venda.' },
 ]

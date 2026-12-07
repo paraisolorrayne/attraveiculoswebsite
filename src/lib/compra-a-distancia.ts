@@ -47,6 +47,13 @@ export const FORMAS_DE_PAGAMENTO = ['Pix', 'TED', 'carta de crédito contemplada
 /** O sinal também depende da negociação: pode ser pedido ou não. */
 export const SINAL = 'Conforme a negociação, pode haver sinal ou não.'
 
+/**
+ * Laudo cautelar: confirmado pela Lorrayne em 07/12/2026. Todo cliente que pede
+ * recebe; se a Attra ainda não tem o laudo daquele carro, faz e envia.
+ */
+export const LAUDO_A_PEDIDO =
+  'Quem pedir recebe o laudo cautelar do carro: se a Attra ainda não tiver o laudo, faz e envia.'
+
 export const TRANSFERENCIA = 'A transferência para o estado do comprador é feita pelo despachante da Attra.'
 
 export const TROCA_A_DISTANCIA =
