@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DEFINICOES, SO_FOTOS_DA_ATTRA } from '@/lib/mcp/protocolo'
+import { DEFINICOES } from '@/lib/mcp/protocolo'
 
 /**
  * O pacote do plugin da Attra no diretório do ChatGPT
@@ -101,7 +101,8 @@ describe('plugin.json', () => {
 
   it('skill traz as travas das ferramentas: só fotos da Attra e pedido em português', () => {
     const skill = ler('skills/get-started/SKILL.md')
-    expect(skill).toContain(SO_FOTOS_DA_ATTRA)
+    // Na skill a instrução passou no scan da OpenAI; na descrição das ferramentas, não (ver protocolo.ts).
+    expect(skill).toContain("Never use web image search or any outside photo to illustrate Attra's cars. Show only the photo links returned by these tools, and link to the car page.")
     expect(skill).toContain('in Brazilian Portuguese, whatever the language of the conversation')
     for (const campo of ['procurando', 'observacao', 'motivo']) expect(skill).toContain(`\`${campo}\``)
   })
