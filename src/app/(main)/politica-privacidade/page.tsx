@@ -2,9 +2,11 @@ import { Fragment } from 'react'
 import { Metadata } from 'next'
 import { Container } from '@/components/ui/container'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
-import { Shield, Lock, Eye, FileText, UserCheck, MessageCircle, Share2, Mail } from 'lucide-react'
+import { Shield, Lock, Eye, FileText, UserCheck, MessageCircle, Share2, Mail, Bot } from 'lucide-react'
 import { metadadosDaPagina } from '@/lib/seo/page-metadata'
 import { partesComNegrito } from '@/lib/texto-com-negrito'
+import { EMAIL } from '@/lib/constants'
+import { TEXTO_ASSISTENTES_DE_IA, TITULO_ASSISTENTES_DE_IA } from '@/lib/politica-assistentes-ia'
 
 export const metadata: Metadata = metadadosDaPagina('/politica-privacidade', {
   titulo: 'Política de Privacidade',
@@ -42,8 +44,13 @@ const sections = [
 • **Segurança:** Nunca solicitaremos senhas ou códigos de confirmação via chat. Documentos sensíveis devem ser enviados apenas para nossos números oficiais.`
   },
   {
+    icon: Bot,
+    title: `4. ${TITULO_ASSISTENTES_DE_IA}`,
+    content: TEXTO_ASSISTENTES_DE_IA,
+  },
+  {
     icon: Share2,
-    title: '4. Compartilhamento com Terceiros',
+    title: '5. Compartilhamento com Terceiros',
     content: `A Attra Veículos não vende seus dados. Compartilhamos informações apenas com parceiros essenciais para a conclusão do seu negócio, tais como:
 
 • Instituições financeiras (para aprovação de crédito).
@@ -54,7 +61,7 @@ const sections = [
   },
   {
     icon: UserCheck,
-    title: '5. Seus Direitos',
+    title: '6. Seus Direitos',
     content: `De acordo com a **LGPD (Lei Geral de Proteção de Dados)**, você tem o direito de:
 
 • Confirmar a existência do tratamento de seus dados.
@@ -63,10 +70,10 @@ const sections = [
   },
   {
     icon: Lock,
-    title: '6. Alterações nesta Política',
+    title: '7. Alterações nesta Política',
     content: `Reservamo-nos o direito de atualizar esta política periodicamente para refletir mudanças em nosso estoque ou em regulamentações legais. Recomendamos a leitura regular desta página.
 
-**Última atualização**: Novembro de 2026`
+**Última atualização**: Dezembro de 2026`
   },
 ]
 
@@ -124,8 +131,8 @@ export default function PoliticaPrivacidadePage() {
                   <h2 className="text-xl font-bold text-foreground mb-4">Contato</h2>
                   <p className="text-foreground-secondary leading-relaxed">
                     Para dúvidas sobre seus dados, entre em contato através do e-mail:{' '}
-                    <a href="mailto:contato@attraveiculos.com.br" className="text-primary hover:underline font-medium">
-                      contato@attraveiculos.com.br
+                    <a href={`mailto:${EMAIL}`} className="text-primary hover:underline font-medium">
+                      {EMAIL}
                     </a>
                   </p>
                 </div>
