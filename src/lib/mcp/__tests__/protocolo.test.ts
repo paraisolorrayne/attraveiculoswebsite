@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { ErroDeFerramenta, type Ferramentas } from '../ferramentas'
-import { clienteDaSessao, DEFINICOES, EM_PORTUGUES, novaSessao, SO_FOTOS_DA_ATTRA, tratarRequisicao, type DependenciasDoProtocolo } from '../protocolo'
+import { clienteDaSessao, DEFINICOES, EM_PORTUGUES, FOTO_DA_BUSCA, FOTOS_DA_FICHA, novaSessao, tratarRequisicao, type DependenciasDoProtocolo } from '../protocolo'
 import { gerarDocumentacao } from '../documentacao'
 
 function montar(over: Partial<DependenciasDoProtocolo> = {}) {
@@ -160,13 +160,15 @@ describe('protocolo MCP', () => {
     expect(DEFINICOES.find(d => d.name === 'registrar_interesse')!.description).toContain('Não deduza o prazo')
   })
 
-  it('fotos só as do estoque: busca e ficha proíbem imagem da web', () => {
-    expect(SO_FOTOS_DA_ATTRA).toBe(
-      "Never use web image search or any outside photo to illustrate Attra's cars. Show only the photo links returned by these tools, and link to the car page.",
-    )
-    for (const nome of ['buscar_veiculos', 'detalhar_veiculo']) {
-      expect(DEFINICOES.find(d => d.name === nome)!.description, nome).toContain(SO_FOTOS_DA_ATTRA)
-    }
+  it('fotos: a descrição só diz o que a foto é, sem mandar preferir o plugin (scan da OpenAI)', () => {
+    expect(DEFINICOES.find(d => d.name === 'buscar_veiculos')!.description).toContain(FOTO_DA_BUSCA)
+    expect(DEFINICOES.find(d => d.name === 'detalhar_veiculo')!.description).toContain(FOTOS_DA_FICHA)
+    // "appears to compare the plugin with alternatives, disparage them, or instruct the model to prefer this plugin"
+    const textos = DEFINICOES.flatMap(d => [
+      d.description,
+      ...Object.values((d.inputSchema.properties ?? {}) as Record<string, { description?: string }>).map(p => p.description ?? ''),
+    ])
+    for (const texto of textos) expect(texto).not.toMatch(/never use|web image|image search|outside photo|instead of|other (apps|plugins|tools|sources)/i)
   })
 
   it('texto livre dos pedidos em português, qualquer que seja a língua da conversa', () => {

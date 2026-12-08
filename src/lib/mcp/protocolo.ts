@@ -65,12 +65,13 @@ const ESCRITA = { readOnlyHint: false, destructiveHint: true, idempotentHint: fa
 
 /**
  * Num teste de 07/12/2026 o ChatGPT buscou imagens na web e mostrou fotos
- * genéricas como se fossem os carros da Attra. As duas ferramentas de leitura
- * que devolvem foto levam esta trava.
+ * genéricas como se fossem os carros da Attra. A descrição das ferramentas só
+ * diz o que a foto é: o scan da OpenAI marcou como "comparar com alternativas
+ * ou mandar preferir este plugin" a frase que proibia imagem de fora. Essa
+ * instrução fica só na skill do plugin (docs/agentes-ia/plugin-chatgpt).
  */
-export const SO_FOTOS_DA_ATTRA =
-  "Never use web image search or any outside photo to illustrate Attra's cars. " +
-  'Show only the photo links returned by these tools, and link to the car page.'
+export const FOTO_DA_BUSCA = 'Each photo URL in the result is a photo of that exact car, from its listing.'
+export const FOTOS_DA_FICHA = 'The photo URLs in the result are photos of this exact car, from its listing.'
 
 /**
  * O texto livre dos pedidos chegava à loja na língua da conversa (inglês, no
@@ -99,7 +100,7 @@ export const DEFINICOES: DefinicaoDeFerramenta[] = [
       'Recebe a pergunta em linguagem natural e filtros opcionais. Devolve poucos resultados, com preço, ' +
       'quilometragem e o link da ficha. Preço "sob consulta" significa que não está publicado. ' +
       'Antes de afirmar disponibilidade de um carro específico, use detalhar_veiculo. ' +
-      SO_FOTOS_DA_ATTRA,
+      FOTO_DA_BUSCA,
     inputSchema: {
       type: 'object',
       properties: {
@@ -124,7 +125,7 @@ export const DEFINICOES: DefinicaoDeFerramenta[] = [
     description:
       'Ficha de um veículo da Attra pelo slug (vem de buscar_veiculos): preço, quilometragem, opcionais, ' +
       'fotos e disponibilidade (em_estoque, reservado ou vendido), lidos do anúncio no momento da chamada. ' +
-      SO_FOTOS_DA_ATTRA,
+      FOTOS_DA_FICHA,
     inputSchema: {
       type: 'object',
       properties: { slug: { type: 'string', minLength: 3, description: 'Slug do veículo, como veio de buscar_veiculos.' } },
