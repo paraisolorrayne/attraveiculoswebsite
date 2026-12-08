@@ -16,8 +16,8 @@ Pacote para o portal de plugins da OpenAI (platform.openai.com/plugins). Montado
 | arquivo | o que é |
 |---|---|
 | `plugin.json` | Manifesto. Ficha do diretório, casos de teste da revisão, país (BR) e tradução pt-BR. |
-| `mcp.json` | O servidor: `https://attraveiculos.com.br/api/mcp`, streamable HTTP, sem cabeçalho. |
-| `skills/get-started/SKILL.md` | Como o ChatGPT deve usar as ferramentas. Confirma nome e telefone antes de enviar e nunca diz "agendado" nem "cancelado". |
+| `mcp.json` | O servidor: `https://attraveiculos.com.br/api/mcp`, streamable HTTP, sem cabeçalho, com `auth.type` "none" declarado. |
+| `skills/get-started/SKILL.md` | Como o ChatGPT deve usar as ferramentas. Confirma nome e telefone antes de enviar e nunca diz "agendado" nem "cancelado". Só mostra as fotos que as ferramentas devolvem e escreve o texto livre do pedido em português. |
 | `assets/logo.png`, `assets/icon.png` | 512x512, feitos de `public/android-chrome-512x512.png` por `gerar-icones.mjs`: fundo branco e o "A" a 72%, para não sumir no tema escuro nem perder as pontas num recorte redondo. |
 | `casos-de-teste.md` | Um caso por ferramenta, com o resultado esperado. |
 | `montar-zip.sh` | `bash docs/agentes-ia/plugin-chatgpt/montar-zip.sh <saida.zip>`. |
@@ -27,16 +27,9 @@ O teste `src/lib/__tests__/plugin-chatgpt.test.ts` prende as regras: limites da 
 Escolhas que dependem da documentação de hoje:
 - **Textos da ficha em inglês.** A regra é "Keep English text in the base listing fields". O pt-BR vai em `publication.translations`, que o portal guarda mas, por enquanto, "doesn't yet change the text shown in the Plugins Directory".
 - **Categoria "Other".** A lista do portal não tem automóveis nem compras.
-- **Sem autenticação declarada no `mcp.json`.** A página de build fala em `extensions["com.openai"].auth.type: "none"` dentro do servidor, mas o schema publicado do `mcp.json` recusa qualquer campo além de `type`, `url` e `headers`. A escolha "No authentication" é feita no portal, na hora de conectar.
-  - Se o portal reclamar, o servidor fica assim:
-
-    ```json
-    "attra-estoque": {
-      "type": "streamable-http",
-      "url": "https://attraveiculos.com.br/api/mcp",
-      "extensions": { "com.openai": { "auth": { "type": "none" } } }
-    }
-    ```
+- **"Sem autenticação" declarado no `mcp.json`.** O servidor leva `"extensions": { "com.openai": { "auth": { "type": "none" } } }`.
+  - O schema publicado do `mcp.json` recusa qualquer campo além de `type`, `url` e `headers`, mas o portal exige esse campo: em 07/12 pediu "Declare extensions.com.openai.auth.type for the MCP server". Vale o portal.
+  - No portal, a escolha na hora de conectar continua "No authentication" (passo 3).
 - **`developerName` "Attra Veículos".** Precisa bater com o nome verificado da organização (passo 1). Se a verificação sair como "Attra Veículos Multimarcas Ltda", trocar aqui e remontar o ZIP.
 - **`demo_recording_url` fora do ZIP.** O vídeo ainda não existe; o campo é preenchido no portal (passo 6).
 

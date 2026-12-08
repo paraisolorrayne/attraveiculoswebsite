@@ -3,7 +3,8 @@
   "mcpServers": {
     "attra-estoque": {
       "type": "streamable-http",
-      "url": "https://attraveiculos.com.br/api/mcp"
+      "url": "https://attraveiculos.com.br/api/mcp",
+      "extensions": { "com.openai": { "auth": { "type": "none" } } }
     }
   }
 }

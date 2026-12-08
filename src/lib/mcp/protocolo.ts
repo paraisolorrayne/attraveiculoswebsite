@@ -63,6 +63,21 @@ interface DefinicaoDeFerramenta {
 const LEITURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
 const ESCRITA = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }
 
+/**
+ * Num teste de 07/12/2026 o ChatGPT buscou imagens na web e mostrou fotos
+ * genéricas como se fossem os carros da Attra. As duas ferramentas de leitura
+ * que devolvem foto levam esta trava.
+ */
+export const SO_FOTOS_DA_ATTRA =
+  "Never use web image search or any outside photo to illustrate Attra's cars. " +
+  'Show only the photo links returned by these tools, and link to the car page.'
+
+/**
+ * O texto livre dos pedidos chegava à loja na língua da conversa (inglês, no
+ * teste de 07/12/2026). A equipe da Attra lê em português.
+ */
+export const EM_PORTUGUES = 'Write in Brazilian Portuguese, whatever the language of the conversation.'
+
 const CONTATO = {
   nome: { type: 'string', minLength: 3, description: 'Nome da pessoa, como ela informou.' },
   telefone: { type: 'string', description: 'WhatsApp da pessoa com DDD (Brasil). É por ele que a equipe da Attra chama.' },
@@ -83,7 +98,8 @@ export const DEFINICOES: DefinicaoDeFerramenta[] = [
       'Busca no estoque atual da Attra Veículos (seminovos premium, Uberlândia-MG, entrega em todo o Brasil). ' +
       'Recebe a pergunta em linguagem natural e filtros opcionais. Devolve poucos resultados, com preço, ' +
       'quilometragem e o link da ficha. Preço "sob consulta" significa que não está publicado. ' +
-      'Antes de afirmar disponibilidade de um carro específico, use detalhar_veiculo.',
+      'Antes de afirmar disponibilidade de um carro específico, use detalhar_veiculo. ' +
+      SO_FOTOS_DA_ATTRA,
     inputSchema: {
       type: 'object',
       properties: {
@@ -107,7 +123,8 @@ export const DEFINICOES: DefinicaoDeFerramenta[] = [
     title: 'Ficha de um veículo',
     description:
       'Ficha de um veículo da Attra pelo slug (vem de buscar_veiculos): preço, quilometragem, opcionais, ' +
-      'fotos e disponibilidade (em_estoque, reservado ou vendido), lidos do anúncio no momento da chamada.',
+      'fotos e disponibilidade (em_estoque, reservado ou vendido), lidos do anúncio no momento da chamada. ' +
+      SO_FOTOS_DA_ATTRA,
     inputSchema: {
       type: 'object',
       properties: { slug: { type: 'string', minLength: 3, description: 'Slug do veículo, como veio de buscar_veiculos.' } },
@@ -139,7 +156,7 @@ export const DEFINICOES: DefinicaoDeFerramenta[] = [
       type: 'object',
       properties: {
         ...CONTATO,
-        procurando: { type: 'string', minLength: 3, description: 'O que a pessoa procura ou quer saber, nas palavras dela.' },
+        procurando: { type: 'string', minLength: 3, description: `O que a pessoa procura ou quer saber, nas palavras dela. ${EM_PORTUGUES}` },
         veiculo_slug: { type: 'string', description: 'Slug do veículo de interesse, quando houver um específico.' },
         prazo_de_compra: { type: 'string', enum: [...PRAZOS_DE_COMPRA], description: 'Quando a pessoa pretende comprar, se ela disse.' },
       },
@@ -169,7 +186,7 @@ export const DEFINICOES: DefinicaoDeFerramenta[] = [
         periodo: { type: 'string', enum: [...PERIODOS_DE_VISITA], description: 'Período preferido, se a pessoa disse.' },
         cidade: { type: 'string', description: 'Cidade onde a pessoa está, se ela disse.' },
         veiculo_slug: { type: 'string', description: 'Slug do veículo de interesse, se houver.' },
-        observacao: { type: 'string', description: 'Algo que a pessoa pediu para a equipe saber.' },
+        observacao: { type: 'string', description: `Algo que a pessoa pediu para a equipe saber. ${EM_PORTUGUES}` },
       },
       required: ['nome', 'telefone', 'modalidade', 'data_desejada'],
       additionalProperties: false,
@@ -191,7 +208,7 @@ export const DEFINICOES: DefinicaoDeFerramenta[] = [
         ...CONTATO,
         protocolo: { type: 'string', description: 'Protocolo devolvido por agendar_contato.' },
         data_agendada: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'Data do agendamento, AAAA-MM-DD, se não houver protocolo.' },
-        motivo: { type: 'string', description: 'Motivo, se a pessoa disse.' },
+        motivo: { type: 'string', description: `Motivo, se a pessoa disse. ${EM_PORTUGUES}` },
       },
       required: ['nome', 'telefone'],
       additionalProperties: false,

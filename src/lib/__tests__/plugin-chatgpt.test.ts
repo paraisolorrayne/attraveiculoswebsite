@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DEFINICOES } from '@/lib/mcp/protocolo'
+import { DEFINICOES, SO_FOTOS_DA_ATTRA } from '@/lib/mcp/protocolo'
 
 /**
  * O pacote do plugin da Attra no diretório do ChatGPT
@@ -99,6 +99,13 @@ describe('plugin.json', () => {
     expect(`${plugin.name}:${cabecalho![1]}`.length).toBeLessThanOrEqual(64)
   })
 
+  it('skill traz as travas das ferramentas: só fotos da Attra e pedido em português', () => {
+    const skill = ler('skills/get-started/SKILL.md')
+    expect(skill).toContain(SO_FOTOS_DA_ATTRA)
+    expect(skill).toContain('in Brazilian Portuguese, whatever the language of the conversation')
+    for (const campo of ['procurando', 'observacao', 'motivo']) expect(skill).toContain(`\`${campo}\``)
+  })
+
   it('Brasil, com tradução em pt-BR nos limites', () => {
     expect(openai.publication.countries).toEqual(['BR'])
     expect(openai.publication.release_notes.length).toBeGreaterThan(0)
@@ -111,28 +118,37 @@ describe('plugin.json', () => {
 })
 
 describe('casos de teste da revisão', () => {
-  const { positive, negative } = openai.review.test_cases
+  type Caso = { description: string; prompt: string; expected_behavior?: string; tools_triggered: string }
+  const { positive, negative } = openai.review.test_cases as { positive: Caso[]; negative: Caso[] }
   const ferramentas = DEFINICOES.map(d => d.name)
+  /** tools_triggered é texto, com os nomes separados por vírgula (o portal recusa lista). */
+  const ferramentasDoCaso = (c: Caso) => c.tools_triggered.split(',').map(n => n.trim())
 
   it('exatamente 5 positivos e 3 negativos, como a revisão inicial de MCP exige', () => {
     expect(positive).toHaveLength(5)
     expect(negative).toHaveLength(3)
     for (const c of positive) {
       expect(c.description && c.prompt && c.expected_behavior).toBeTruthy()
-      expect(c.tools_triggered.length).toBeGreaterThan(0)
     }
     for (const c of negative) expect(c.description && c.prompt).toBeTruthy()
   })
 
+  it('tools_triggered é texto, não lista: "Input should be a valid string" no portal', () => {
+    for (const c of positive) {
+      expect(typeof c.tools_triggered, c.description).toBe('string')
+      expect(c.tools_triggered).toMatch(/^[a-z_]+(, [a-z_]+)*$/)
+    }
+  })
+
   it('cada ferramenta do servidor aparece num caso positivo, com o nome real', () => {
-    const usadas = positive.flatMap((c: { tools_triggered: string[] }) => c.tools_triggered)
-    expect(usadas.filter((n: string) => !ferramentas.includes(n as never))).toEqual([])
+    const usadas = positive.flatMap(ferramentasDoCaso)
+    expect(usadas.filter(n => !ferramentas.includes(n as never))).toEqual([])
     expect([...new Set(usadas)].sort()).toEqual([...ferramentas].sort())
   })
 
   it('os pedidos usam o nome "Teste Muse/OpenAI" e o WhatsApp da própria Attra', () => {
     const escrita = DEFINICOES.filter(d => d.tipo === 'escrita').map(d => d.name)
-    const pedidos = positive.filter((c: { tools_triggered: string[] }) => c.tools_triggered.some(n => escrita.includes(n as never)))
+    const pedidos = positive.filter(c => ferramentasDoCaso(c).some(n => escrita.includes(n as never)))
     expect(pedidos).toHaveLength(3)
     for (const c of pedidos) {
       expect(c.prompt).toContain('Teste Muse/OpenAI')
@@ -148,11 +164,21 @@ describe('casos de teste da revisão', () => {
 })
 
 describe('mcp.json', () => {
-  it('um único servidor remoto, o de produção, sem cabeçalho', () => {
+  /**
+   * O schema publicado (agent-plugins.org 1.0.0) recusa qualquer campo além de
+   * type, url e headers, mas o portal da OpenAI exige a autenticação declarada:
+   * "Declare extensions.com.openai.auth.type for the MCP server" (07/12/2026).
+   * Vale o portal.
+   */
+  it('um único servidor remoto, o de produção, sem cabeçalho e com "sem autenticação" declarado', () => {
     expect(mcp.$schema).toBe('https://agent-plugins.org/schemas/1.0.0/mcp.schema.json')
     const servidores = Object.values(mcp.mcpServers) as Array<Record<string, unknown>>
     expect(servidores).toHaveLength(1)
-    expect(servidores[0]).toEqual({ type: 'streamable-http', url: 'https://attraveiculos.com.br/api/mcp' })
+    expect(servidores[0]).toEqual({
+      type: 'streamable-http',
+      url: 'https://attraveiculos.com.br/api/mcp',
+      extensions: { 'com.openai': { auth: { type: 'none' } } },
+    })
   })
 })
 

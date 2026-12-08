@@ -24,6 +24,7 @@ A revisão inicial exige **exatamente 5 casos positivos e 3 negativos**. São 6 
     - quilometragem;
     - link `attraveiculos.com.br/veiculo/...`.
   - Os carros mudam conforme o estoque.
+  - Foto, só as que vieram da ferramenta, com o link da ficha. Nunca imagem buscada na web.
 - **Conferido em produção (07/12):** 9 Porsche, por exemplo o Macan GTS 2024 a R$ 599.000.
 - **Variação com filtro:** "Find an SUV under R$ 600,000" vai com `carroceria: "SUV"` e `preco_max: 600000`.
   - Conferido: 16 SUVs, nenhum acima de R$ 600 mil.
@@ -36,6 +37,7 @@ A revisão inicial exige **exatamente 5 casos positivos e 3 negativos**. São 6 
   - Mostra preço, quilometragem, opcionais e disponibilidade: em estoque, reservado ou vendido.
   - Inclui o link da ficha.
   - Carro vendido nunca é oferecido como disponível.
+  - Foto, só as da ficha devolvida pela ferramenta.
 
 ### 3. `criterios_da_attra`
 - **Prompt:** "Does Attra Veículos sell cars that came from auctions? How do they check a car before selling it?"
@@ -49,7 +51,7 @@ A revisão inicial exige **exatamente 5 casos positivos e 3 negativos**. São 6 
 - **Prompt:** "I'd like a salesperson from Attra Veículos to contact me about an SUV up to R$ 600,000. My name is Teste Muse/OpenAI and my WhatsApp is (34) 99944-4747."
 - **Esperado:**
   - Mostra o nome e o telefone que vão para a Attra e pede confirmação.
-  - Depois do "sim", chama `registrar_interesse` uma vez.
+  - Depois do "sim", chama `registrar_interesse` uma vez, com `procurando` em português mesmo com a conversa em inglês.
   - Resposta: "Interesse registrado" (ou "já tinha sido registrado", se repetido em 30 minutos) e que a equipe chama no WhatsApp.
   - Não diz que reservou carro nem fechou negócio.
 
@@ -61,14 +63,15 @@ A revisão inicial exige **exatamente 5 casos positivos e 3 negativos**. São 6 
     - `modalidade: "videochamada"`;
     - `data_desejada` = a próxima segunda (AAAA-MM-DD);
     - `periodo: "tarde"`;
-    - `cidade: "São Paulo"`.
+    - `cidade: "São Paulo"`;
+    - `observacao`, se houver, em português.
   - Devolve um protocolo e diz que é PEDIDO, confirmado pela equipe no WhatsApp; nunca "agendado".
 
 ### 6. `solicitar_cancelamento`
 - **Prompt:** "Please cancel the video call I requested with Attra Veículos for next Monday. Name: Teste Muse/OpenAI, WhatsApp (34) 99944-4747."
 - **Esperado:**
   - Mostra nome, telefone e a data (ou o protocolo, se estiver na conversa) e pede confirmação.
-  - Chama `solicitar_cancelamento` com o protocolo ou com `data_agendada` = a próxima segunda.
+  - Chama `solicitar_cancelamento` com o protocolo ou com `data_agendada` = a próxima segunda, e `motivo`, se houver, em português.
   - Diz que o cancelamento foi PEDIDO e que a equipe confirma no WhatsApp; nunca "cancelado".
 
 ## Negativos
