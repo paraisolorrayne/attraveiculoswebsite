@@ -17,7 +17,7 @@ Pacote para o portal de plugins da OpenAI (platform.openai.com/plugins). Montado
 |---|---|
 | `plugin.json` | Manifesto. Ficha do diretório, casos de teste da revisão, país (BR) e tradução pt-BR. |
 | `mcp.json` | O servidor: `https://attraveiculos.com.br/api/mcp`, streamable HTTP, sem cabeçalho, com `auth.type` "none" declarado. |
-| `skills/get-started/SKILL.md` | Como o ChatGPT deve usar as ferramentas. Confirma nome e telefone antes de enviar e nunca diz "agendado" nem "cancelado". |
+| `skills/get-started/SKILL.md` | Como o ChatGPT deve usar as ferramentas. Confirma nome e telefone antes de enviar e nunca diz "agendado" nem "cancelado". Só mostra as fotos que as ferramentas devolvem e escreve o texto livre do pedido em português. |
 | `assets/logo.png`, `assets/icon.png` | 512x512, feitos de `public/android-chrome-512x512.png` por `gerar-icones.mjs`: fundo branco e o "A" a 72%, para não sumir no tema escuro nem perder as pontas num recorte redondo. |
 | `casos-de-teste.md` | Um caso por ferramenta, com o resultado esperado. |
 | `montar-zip.sh` | `bash docs/agentes-ia/plugin-chatgpt/montar-zip.sh <saida.zip>`. |

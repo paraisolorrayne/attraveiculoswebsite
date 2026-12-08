@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { DEFINICOES } from '@/lib/mcp/protocolo'
+import { DEFINICOES, SO_FOTOS_DA_ATTRA } from '@/lib/mcp/protocolo'
 
 /**
  * O pacote do plugin da Attra no diretório do ChatGPT
@@ -97,6 +97,13 @@ describe('plugin.json', () => {
     expect(cabecalho![1]).toBe('get-started')
     expect(cabecalho![2].length).toBeLessThanOrEqual(1024)
     expect(`${plugin.name}:${cabecalho![1]}`.length).toBeLessThanOrEqual(64)
+  })
+
+  it('skill traz as travas das ferramentas: só fotos da Attra e pedido em português', () => {
+    const skill = ler('skills/get-started/SKILL.md')
+    expect(skill).toContain(SO_FOTOS_DA_ATTRA)
+    expect(skill).toContain('in Brazilian Portuguese, whatever the language of the conversation')
+    for (const campo of ['procurando', 'observacao', 'motivo']) expect(skill).toContain(`\`${campo}\``)
   })
 
   it('Brasil, com tradução em pt-BR nos limites', () => {

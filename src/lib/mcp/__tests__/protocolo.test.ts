@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { ErroDeFerramenta, type Ferramentas } from '../ferramentas'
-import { clienteDaSessao, DEFINICOES, novaSessao, tratarRequisicao, type DependenciasDoProtocolo } from '../protocolo'
+import { clienteDaSessao, DEFINICOES, EM_PORTUGUES, novaSessao, SO_FOTOS_DA_ATTRA, tratarRequisicao, type DependenciasDoProtocolo } from '../protocolo'
 import { gerarDocumentacao } from '../documentacao'
 
 function montar(over: Partial<DependenciasDoProtocolo> = {}) {
@@ -158,6 +158,24 @@ describe('protocolo MCP', () => {
     expect(DEFINICOES.find(d => d.name === 'agendar_contato')!.description).toContain('Não é horário confirmado')
     expect(DEFINICOES.find(d => d.name === 'agendar_contato')!.description).toContain('videochamada')
     expect(DEFINICOES.find(d => d.name === 'registrar_interesse')!.description).toContain('Não deduza o prazo')
+  })
+
+  it('fotos só as do estoque: busca e ficha proíbem imagem da web', () => {
+    expect(SO_FOTOS_DA_ATTRA).toBe(
+      "Never use web image search or any outside photo to illustrate Attra's cars. Show only the photo links returned by these tools, and link to the car page.",
+    )
+    for (const nome of ['buscar_veiculos', 'detalhar_veiculo']) {
+      expect(DEFINICOES.find(d => d.name === nome)!.description, nome).toContain(SO_FOTOS_DA_ATTRA)
+    }
+  })
+
+  it('texto livre dos pedidos em português, qualquer que seja a língua da conversa', () => {
+    expect(EM_PORTUGUES).toBe('Write in Brazilian Portuguese, whatever the language of the conversation.')
+    const campos: Record<string, string> = { registrar_interesse: 'procurando', agendar_contato: 'observacao', solicitar_cancelamento: 'motivo' }
+    for (const [nome, campo] of Object.entries(campos)) {
+      const props = DEFINICOES.find(d => d.name === nome)!.inputSchema.properties as Record<string, { description: string }>
+      expect(props[campo].description, `${nome}.${campo}`).toContain(EM_PORTUGUES)
+    }
   })
 
   it('documentação cobre todas as ferramentas e os limites', () => {
