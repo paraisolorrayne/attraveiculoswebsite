@@ -4,7 +4,9 @@ import { Container } from '@/components/ui/container'
 import { Breadcrumb } from '@/components/ui/breadcrumb'
 import { pageTitle, IMAGEM_COMPARTILHAMENTO, descricaoSeo } from '@/lib/seo/page-metadata'
 import { SITE_URL, getWhatsAppUrl } from '@/lib/constants'
-import { REPROVA_DA_ATTRA, VERIFICACAO_DA_ATTRA } from '@/lib/criterios-attra'
+import { QUEM_FAZ_A_INSPECAO, REPROVA_DA_ATTRA, VERIFICACAO_DA_ATTRA } from '@/lib/criterios-attra'
+import { LAUDO_A_PEDIDO } from '@/lib/compra-a-distancia'
+import { CAMINHO_DO_GUIA_DE_LEILAO } from '@/lib/seo/guia-leilao'
 import { ArrowRight, MessageCircle, ShieldCheck, XCircle, FileCheck, Wrench } from 'lucide-react'
 
 /**
@@ -62,6 +64,7 @@ const VERIFICACAO = VERIFICACAO_DA_ATTRA.map((v, i) => ({ ...v, icone: ICONES[i]
 const DUVIDAS = [
   {
     p: 'Como saber se um carro veio de leilão?',
+    // Resposta curta aqui; o guia completo é /carro-de-leilao (11/12/2026).
     r: 'O registro de leilão nem sempre aparece no documento. Os sinais confiáveis estão no histórico: lacunas entre proprietários, transferências em sequência curta, registro de sinistro em consulta e divergência entre o estado do carro e a quilometragem. Consulta de histórico veicular e laudo cautelar são o caminho para confirmar.',
   },
   {
@@ -74,7 +77,7 @@ const DUVIDAS = [
   },
   {
     p: 'Quantos pontos tem a inspeção?',
-    r: 'A Attra trabalha com critérios de aprovação e reprovação, não com uma contagem fechada de itens. Como referência de mercado, o programa oficial da Porsche para seminovos certificados usa uma verificação de 111 pontos, executada por técnicos credenciados pela fábrica. O que importa na prática é o que reprova um veículo, e isso está listado nesta página.',
+    r: `${QUEM_FAZ_A_INSPECAO} ${LAUDO_A_PEDIDO} O que reprova um veículo está listado nesta página.`,
   },
 ]
 
@@ -192,6 +195,7 @@ export default function CriteriosDeSelecaoPage() {
         <Container>
           <div className="flex flex-wrap gap-3 mb-8">
             {[
+              { nome: 'Como saber se um carro veio de leilão', href: CAMINHO_DO_GUIA_DE_LEILAO },
               { nome: 'Estoque completo', href: '/veiculos' },
               { nome: 'Garantia e procedência', href: '/garantia-e-procedencia' },
               { nome: 'Onde comprar carros de luxo', href: '/onde-comprar-carros-de-luxo' },

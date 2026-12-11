@@ -16,6 +16,22 @@
  */
 export const ITENS_DO_LAUDO = 'cerca de 200 itens'
 
+/**
+ * Quem faz o quê na inspeção (Lorrayne, 11/12/2026): a Attra confere cada
+ * carro, e uma empresa independente emite o laudo cautelar. Até então o site
+ * dizia três coisas: "laudo de empresa independente" (home), "protocolo
+ * proprietário da Attra" (Manual) e "não trabalhamos com uma contagem fechada
+ * de itens" (FAQ de /criterios-de-selecao).
+ */
+export const QUEM_FAZ_A_INSPECAO = `A Attra confere cada carro antes de aceitá-lo no estoque, e uma empresa independente emite o laudo cautelar, de ${ITENS_DO_LAUDO}.`
+
+/**
+ * A procedência em uma frase, para o topo das páginas de marca. O relatório de
+ * visibilidade de 11/12/2026 mostrou rivais com a promessa de perícia na
+ * primeira tela, e a Attra ausente em "onde comprar Porsche com procedência".
+ */
+export const PROCEDENCIA_EM_UMA_FRASE = `Carro de leilão, com histórico suspeito, motor remapeado ou repintura total não entra no estoque da Attra. ${QUEM_FAZ_A_INSPECAO}`
+
 export const REPROVA_DA_ATTRA = [
   {
     titulo: 'Veículo de leilão',

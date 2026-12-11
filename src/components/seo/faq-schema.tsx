@@ -62,7 +62,7 @@ export const veiculosFAQs: FAQItem[] = [
   },
   {
     question: 'Os veículos possuem garantia?',
-    answer: 'Sim, todos os veículos seminovos passam por inspeção de cerca de 200 itens e têm garantia. Veículos 0km mantêm a garantia de fábrica. Detalhes específicos variam conforme o veículo.',
+    answer: 'Sim, todos os veículos seminovos têm garantia. A Attra confere cada carro antes de aceitá-lo no estoque, e uma empresa independente emite o laudo cautelar, de cerca de 200 itens. Veículos 0km mantêm a garantia de fábrica. Detalhes específicos variam conforme o veículo.',
   },
   {
     question: 'Posso agendar um test drive?',

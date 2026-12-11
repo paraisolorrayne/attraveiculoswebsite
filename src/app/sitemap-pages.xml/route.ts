@@ -77,6 +77,9 @@ export async function GET() {
 		// Ativo de confiança: o que REPROVA um veículo. Sustenta a palavra
 		// "procedência" que o site usa em todo anúncio.
 		{ loc: `${BASE}/criterios-de-selecao`, lastmod, changefreq: 'monthly', priority: 0.9 },
+		// Guia do leilão (relatório de visibilidade, 11/12/2026). Data própria: a
+		// página é nova.
+		{ loc: `${BASE}/carro-de-leilao`, lastmod: '2026-12-11T12:00:00.000Z', changefreq: 'monthly', priority: 0.9 },
 		{ loc: `${BASE}/troca`, lastmod, changefreq: 'monthly', priority: 0.9 },
 		{ loc: `${BASE}/jornada`, lastmod, changefreq: 'monthly', priority: 0.5 },
 		{ loc: `${BASE}/glossario-automotivo`, lastmod, changefreq: 'weekly', priority: 0.5 },
