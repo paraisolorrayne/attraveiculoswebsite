@@ -53,10 +53,11 @@ export async function entregarLead(lead: LeadParaEntregar): Promise<ResultadoDaE
     metadata: lead.metadata && Object.keys(lead.metadata).length > 0 ? lead.metadata : undefined,
   })
 
+  // Sem e-mail, nome nem telefone de quem pediu: o log do servidor é registro
+  // técnico, e a política de privacidade diz que ele não guarda esses dados.
   logNotificationEvent(lead.tipo, notificacao.email.success || notificacao.avisa.success, {
     email: notificacao.email,
     avisa: notificacao.avisa,
-    senderEmail: lead.email,
     sourcePage: lead.paginaDeOrigem,
   })
 
