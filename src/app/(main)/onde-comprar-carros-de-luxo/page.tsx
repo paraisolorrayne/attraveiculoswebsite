@@ -217,6 +217,7 @@ export default function OndeComprarCarrosDeLuxoPage() {
               { nome: 'Como funciona a entrega', href: '/como-funciona-entrega-brasil' },
               // Handoff de AEO (06/12/2026), C1.
               { nome: 'Comprar de outro estado', href: '/comprar-a-distancia' },
+              { nome: 'Como saber se o carro veio de leilão', href: '/carro-de-leilao' },
             ].map(l => (
               <Link
                 key={l.href}

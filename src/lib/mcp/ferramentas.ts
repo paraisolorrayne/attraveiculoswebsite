@@ -452,6 +452,7 @@ export function criarFerramentas(deps: DependenciasDasFerramentas) {
           garantia_e_procedencia: pagina('/garantia-e-procedencia'),
           entrega: pagina('/como-funciona-entrega-brasil'),
           comprar_a_distancia: pagina('/comprar-a-distancia'),
+          carro_de_leilao: pagina('/carro-de-leilao'),
         },
       },
     }

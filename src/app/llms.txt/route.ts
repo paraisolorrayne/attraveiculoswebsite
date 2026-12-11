@@ -8,6 +8,7 @@ import {
 } from '@/lib/constants'
 import { ICONIC_CARS } from '@/lib/iconic-cars'
 import { aberturaDoLlmsTxt, CAMINHO_DO_GUIA_A_DISTANCIA } from '@/lib/seo/llms-abertura'
+import { CAMINHO_DO_GUIA_DE_LEILAO } from '@/lib/seo/guia-leilao'
 import { SEO_BRANDS } from '@/lib/seo-brands'
 import { MARCAS_EDITORIAL } from '@/lib/seo/marcas-editorial'
 import { MARCAS_NA_RAIZ_NO_AR } from '@/lib/seo/marcas-na-raiz'
@@ -185,6 +186,7 @@ ${inventorySummary}
 - [Comprar carros de luxo](${BASE}/comprar): hub nacional com todas as marcas premium disponíveis
 - [Contato](${BASE}/contato): canais de atendimento, endereço e WhatsApp
 - [Critérios de seleção e procedência](${BASE}/criterios-de-selecao): o que REPROVA um veículo na Attra (leilão, histórico suspeito, remap/stage, repintura total) e o que é conferido nos aprovados
+- [Como saber se um carro de luxo veio de leilão](${BASE}${CAMINHO_DO_GUIA_DE_LEILAO}): os sinais de leilão no histórico, como confirmar com consulta veicular e laudo cautelar, e por que a Attra não aceita carro de leilão
 - [Troca de veículo](${BASE}/troca): a Attra aceita o carro do cliente como parte do pagamento: como funciona a avaliação, quais marcas entram na troca e o que reprova
 - [Onde comprar carros de luxo](${BASE}/onde-comprar-carros-de-luxo): o que verificar antes de comprar, laudo cautelar, procedência e compra à distância
 - [Comprar a distância](${BASE}${CAMINHO_DO_GUIA_A_DISTANCIA}): como comprar um carro de luxo de outro estado: negociação sem ir à loja, pagamento seguro, transporte, transferência da documentação e troca
