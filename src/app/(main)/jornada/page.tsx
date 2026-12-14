@@ -82,8 +82,8 @@ const journeySteps = [
     step: '02',
     title: 'Vistoria e verificação',
     subtitle: 'Análise',
-    description: 'Cada veículo passa por inspeção técnica de cerca de 200 itens, verificação completa de documentação, histórico e procedência. Transparência total antes da sua decisão de compra.',
-    benefits: ['Cerca de 200 itens de inspeção', 'Verificação de procedência', 'Histórico completo'],
+    description: 'A Attra confere documentação, histórico e procedência de cada veículo, e uma empresa independente emite o laudo cautelar, de cerca de 200 itens. Transparência total antes da sua decisão de compra.',
+    benefits: ['Laudo independente de cerca de 200 itens', 'Verificação de procedência', 'Histórico conferido'],
   },
   {
     step: '03',

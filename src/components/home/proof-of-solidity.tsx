@@ -29,8 +29,8 @@ const pillars = [
   {
     icon: Search,
     title: 'Critério',
-    subtitle: 'Cerca de 200 itens',
-    description: 'Cada veículo passa por seleção e análise criteriosa antes de integrar o acervo.',
+    subtitle: 'Laudo de cerca de 200 itens',
+    description: 'A Attra confere cada veículo antes de integrar o acervo, e uma empresa independente emite o laudo cautelar.',
   },
 ]
 

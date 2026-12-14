@@ -2,7 +2,7 @@ import type { CarReviewFields, DualBlogPost } from '@/types'
 import { IMAGEM_COMPARTILHAMENTO } from './seo/page-metadata'
 import {
   SITE_URL, ADDRESS, PHONE_NUMBER, CELLPHONE_NUMBER,
-  EMAIL, OPENING_HOURS, PERFIS_OFICIAIS, GEO, MAPA_URL,
+  EMAIL, OPENING_HOURS, PERFIS_OFICIAIS, GEO, MAPA_URL, RAZAO_SOCIAL, CNPJ,
 } from './constants'
 
 interface SchemaContext {
@@ -22,6 +22,11 @@ function organization(baseUrl: string) {
     '@type': 'AutoDealer',
     '@id': `${baseUrl}/${ORGANIZATION_ID}`,
     name: 'Attra Veículos',
+    // Razão social e CNPJ legíveis por máquina (11/12/2026): um avaliador citado
+    // em "a Attra é confiável?" registrou que o site não tinha CNPJ, que só
+    // aparecia como texto no rodapé.
+    legalName: RAZAO_SOCIAL,
+    taxID: CNPJ,
     url: baseUrl,
     // O ícone fica em public/ (até 04/12/2026 estava só na raiz do repositório
     // e o endereço dava 404). A imagem da loja é a fachada, como o Google pede

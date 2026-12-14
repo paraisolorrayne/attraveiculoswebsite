@@ -157,6 +157,7 @@ const SEO_PAGE_PREFIXES = [
   '/garantia-e-procedencia',
   '/como-funciona-entrega-brasil',
   '/comprar-a-distancia',
+  '/carro-de-leilao',
 ]
 
 export const isSeoPage = (path: string): boolean =>

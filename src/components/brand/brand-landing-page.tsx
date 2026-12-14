@@ -17,6 +17,7 @@ import { marcaCasaCom } from '@/lib/marca-normalizacao'
 import { porPrecoDecrescente } from '@/lib/ordenacao-veiculos'
 import { MarcaAnalytics } from '@/components/analytics/marca-analytics'
 import { editorialDaMarca } from '@/lib/seo/marcas-editorial'
+import { PROCEDENCIA_EM_UMA_FRASE } from '@/lib/criterios-attra'
 
 /**
  * Página de marca — compartilhada por /comprar/[brand] e /[brand].
@@ -180,6 +181,15 @@ export async function BrandLandingPage({ slug, basePath }: { slug: string; baseP
 						</h1>
 						<p className="text-lg text-foreground-secondary leading-relaxed">
 							{brand.description}
+						</p>
+						{/* A promessa de procedência na primeira tela (relatório de
+						    visibilidade, 11/12/2026: os rivais citados em "onde comprar
+						    Porsche com procedência" dizem isso no topo). */}
+						<p className="mt-4 text-base text-foreground leading-relaxed">
+							{PROCEDENCIA_EM_UMA_FRASE}{' '}
+							<Link href="/criterios-de-selecao" className="font-medium text-primary hover:underline">
+								Ver os critérios
+							</Link>
 						</p>
 						{brandVehicles.length > 0 && (
 							<p className="mt-4 text-sm text-foreground-secondary">

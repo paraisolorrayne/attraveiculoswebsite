@@ -105,16 +105,25 @@ Paint to Sample permite que o proprietário defina uma cor única, retirada do a
     displayOrder: 1,
     matchKeywords: ['vistoria cautelar', 'laudo cautelar', 'inspeção veicular', 'vistoria elite', 'cautelar'],
     relatedVehicleIds: [],
-    answerSnippet: 'A Vistoria Cautelar Elite é o protocolo proprietário da Attra Veículos que submete cada automóvel a uma inspeção de cerca de 200 itens (estrutural, mecânica, elétrica e documental) antes de integrar o estoque. Esse processo assegura que o comprador receba um veículo com procedência verificável e histórico transparente.',
-    shortDescription: 'Inspeção proprietária de cerca de 200 itens. Garante procedência, integridade estrutural e documentação impecável.',
-    longDescription: `## Rigor Técnico na Vistoria Elite
-    
-Nossa vistoria utiliza equipamentos de ultrassom para verificar chassis e medidores digitais para integridade da pintura. Analisamos desde a eletrônica embarcada até recalls pendentes, garantindo que o ativo ultrapasse os padrões de segurança do mercado premium.`,
+    // Até 11/12/2026: "protocolo proprietário", ultrassom, recalls e "todo carro
+    // tem o laudo". O certo (Lorrayne, 11/12/2026): a Attra confere cada carro e
+    // uma empresa independente emite o laudo, que sai para quem pedir.
+    answerSnippet: 'A vistoria cautelar da Attra tem duas partes: a equipe da Attra confere cada carro antes de aceitá-lo no estoque (documentação, histórico, mecânica e funilaria), e uma empresa independente emite o laudo cautelar, de cerca de 200 itens. Quem pedir recebe o laudo do carro: se a Attra ainda não tiver o laudo, faz e envia.',
+    shortDescription: 'Conferência da Attra e laudo cautelar de empresa independente, de cerca de 200 itens.',
+    longDescription: `## O que a Attra confere
+
+Antes de aceitar um carro, a equipe da Attra confere chassi e motor contra os registros, gravame, débitos, multas e restrições, o histórico de proprietários e o registro de sinistro. Na mecânica e na funilaria, confere motor, câmbio, freios, suspensão, direção, eletrônica e a originalidade dos painéis.
+
+Carro de leilão, com histórico suspeito, motor remapeado ou repintura total não entra no estoque.
+
+## O laudo cautelar
+
+O laudo cautelar, de cerca de 200 itens, é emitido por uma empresa independente. Quem pedir recebe o laudo do carro: se a Attra ainda não tiver o laudo, faz e envia.`,
     faq: [
-      { question: 'Todo veículo da Attra tem esse laudo?', answer: 'Sim, é pré-requisito obrigatório para qualquer carro integrar nosso estoque.' },
-      { question: 'O laudo é entregue ao comprador?', answer: 'Sim, fornecemos o dossiê completo para garantir total transparência na negociação.' }
+      { question: 'Quem faz o laudo cautelar?', answer: 'Uma empresa independente. A Attra confere cada carro antes de aceitá-lo no estoque, e o laudo cautelar, de cerca de 200 itens, é emitido por essa empresa.' },
+      { question: 'O laudo é entregue ao comprador?', answer: 'Sim, para quem pedir. Se a Attra ainda não tiver o laudo do carro, faz e envia.' }
     ],
-    seo: { title: 'Vistoria Cautelar Elite: Procedência Garantida | Manual Attra', metaDescription: 'Conheça o protocolo de cerca de 200 itens que garante a qualidade dos veículos Attra.' }
+    seo: { title: 'Vistoria Cautelar Elite: Procedência Garantida | Manual Attra', metaDescription: 'Como a Attra confere cada carro antes de aceitá-lo e quem emite o laudo cautelar de cerca de 200 itens.' }
   },
 
   // 3. Ad Personam (Lamborghini)
