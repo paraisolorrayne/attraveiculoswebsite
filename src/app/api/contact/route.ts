@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const data = contactSchema.parse(body)
 
-    console.log('[Contact API] Form submission received:', data.name, data.email)
+    console.log('[Contact API] Form submission received:', data.sourcePage ?? '(sem página)')
 
     // Determine notification type
     const notificationType = tipoDeNotificacao(data.formType, data.sourcePage)
@@ -144,7 +144,6 @@ export async function POST(request: NextRequest) {
         email: resultado.erros.email,
         avisa: resultado.erros.avisa,
         fykos: resultado.erros.fykos,
-        senderEmail: data.email,
         sourcePage: data.sourcePage,
       })
       return NextResponse.json(

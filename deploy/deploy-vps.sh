@@ -133,6 +133,17 @@ node scripts/estaticos-anteriores.mjs --cache .next.anterior .next || echo "    
 pm2 restart attra --update-env
 pm2 save
 
+# Rotação dos logs do pm2: a política de privacidade diz que os registros
+# técnicos ficam 180 dias. Até 11/12/2026 não havia rotação, e o log crescia
+# para sempre. Um arquivo por dia (o tamanho máximo é folgado para não girar
+# antes), 180 guardados, comprimidos. Idempotente: instala uma vez, e os
+# `pm2 set` só regravam os mesmos valores.
+pm2 describe pm2-logrotate >/dev/null 2>&1 || pm2 install pm2-logrotate >/dev/null 2>&1 || echo "    AVISO: não consegui instalar o pm2-logrotate"
+pm2 set pm2-logrotate:rotateInterval '0 0 * * *' >/dev/null 2>&1 || true
+pm2 set pm2-logrotate:max_size 200M >/dev/null 2>&1 || true
+pm2 set pm2-logrotate:retain 180 >/dev/null 2>&1 || true
+pm2 set pm2-logrotate:compress true >/dev/null 2>&1 || true
+
 echo "==> [5/7] crons"
 bash deploy/cron/install-crons.sh
 

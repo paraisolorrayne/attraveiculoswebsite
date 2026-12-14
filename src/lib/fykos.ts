@@ -244,7 +244,8 @@ export async function sendFykosLead(input: FykosLeadInput): Promise<{ success: b
   if (!FYKOS_WEBHOOK_URL) {
     // Log de uma linha por lead: é o registro de que existe um lead que o CRM
     // não recebeu, para dimensionar o impacto enquanto a entrada não existe.
-    console.warn(`[CRM] Lead NÃO enviado (sem endpoint configurado): ${input.name} · ${input.phone}`)
+    // Sem nome nem telefone: o log do servidor não guarda dado pessoal.
+    console.warn('[CRM] Lead NÃO enviado (sem endpoint configurado)')
     return { success: false, error: 'CRM sem endpoint configurado (FYKOS_WEBHOOK_URL)' }
   }
   try {
@@ -314,7 +315,7 @@ export async function sendFykosLead(input: FykosLeadInput): Promise<{ success: b
       attribution: attribution ?? null,
     }
 
-    console.log('[Fykos] Sending lead:', input.name, interestedVehicle?.brand || 'sem veículo', attrLine ? `· ${attrLine}` : '')
+    console.log('[Fykos] Sending lead:', interestedVehicle?.brand || 'sem veículo', attrLine ? `· ${attrLine}` : '')
 
     const response = await fetch(FYKOS_WEBHOOK_URL, {
       method: 'POST',
