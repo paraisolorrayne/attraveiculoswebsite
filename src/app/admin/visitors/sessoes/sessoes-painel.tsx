@@ -13,9 +13,12 @@ import { Badge, BarraControles, CANAL_HEX, CRU, Erro, TD, TH, Vazio, useValoresC
 import { TabelaOrdenavel, type ColunaTabela } from '../visitors-tabela'
 import { useLarguraTotal } from '../largura-total'
 import { useVisitantesApi } from '../visitantes-api'
+import { diaPorExtenso, lerDia, lerHora, type FiltroHorario } from '@/lib/visitors/filtro-horario'
+import { FiltroDiaHorario } from './filtro-dia-horario'
 
 interface Resposta {
 	periodo: { dias: number }
+	horario: (FiltroHorario & { descricao: string }) | null
 	truncado: boolean
 	teto: number
 	total_periodo: number
@@ -55,6 +58,7 @@ const PARAMS_NUMERICOS: Record<string, { min: string; max: string }> = {
 const CHAVES_FILTRO = [
 	'canal', 'fonte', 'meio', 'campanha', 'referrer', 'entrada', 'conversao', 'problema', 'sessao',
 	'cidade', 'aparelho', 'veiculos_min', 'veiculos_max', 'duracao_min', 'duracao_max',
+	'dia', 'hora_de', 'hora_ate',
 ] as const
 
 const ROTULO_PROBLEMA: Record<string, string> = {
@@ -391,6 +395,16 @@ export function SessoesPainel() {
 				})}
 			</div>
 
+			<FiltroDiaHorario
+				// Normalizados: o campo nativo só mostra `AAAA-MM-DD` e `HH:MM`, e a URL
+				// pode chegar escrita à mão (`hora_de=14`).
+				dia={lerDia(params.get('dia')) ?? ''}
+				de={lerHora(params.get('hora_de')) ?? ''}
+				ate={lerHora(params.get('hora_ate')) ?? ''}
+				entendido={dados?.horario ?? null}
+				onAplicar={definir}
+			/>
+
 			{ativos.length > 0 && (
 				<div className="flex flex-wrap items-center gap-1.5 text-xs">
 					{ativos.map(([k, v]) => (
@@ -402,7 +416,15 @@ export function SessoesPainel() {
 							title="Remover filtro"
 						>
 							<span className="font-mono">{k}</span>=
-							{k === 'problema' ? (ROTULO_PROBLEMA[v!] ?? v) : k === 'conversao' ? (ROTULO_CONVERSAO[v!] ?? v) : v}
+							{k === 'problema'
+								? (ROTULO_PROBLEMA[v!] ?? v)
+								: k === 'conversao'
+									? (ROTULO_CONVERSAO[v!] ?? v)
+									: k === 'dia' && lerDia(v)
+										? diaPorExtenso(lerDia(v)!)
+										: (k === 'hora_de' || k === 'hora_ate') && lerHora(v)
+											? lerHora(v)
+											: v}
 							<X className="w-3 h-3" />
 						</button>
 					))}
