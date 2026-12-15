@@ -84,7 +84,7 @@ describe('com o armazenamento barrado', () => {
 
   it('o início de sessão vai ao dataLayer sem lançar', async () => {
     const { pushSessionStartEvent } = await import('../../hooks/use-analytics')
-    expect(() => pushSessionStartEvent('v-1', 's-1')).not.toThrow()
+    expect(() => pushSessionStartEvent()).not.toThrow()
     const eventos = (globalThis as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer
     expect(eventos.some((e) => e.is_new_visitor === true)).toBe(true)
   })

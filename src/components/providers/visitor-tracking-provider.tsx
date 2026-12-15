@@ -40,6 +40,7 @@ import {
   type VisitorContext,
 } from '@/hooks/use-analytics'
 import { identifyClarityUser, setClarityTag } from '@/components/analytics/microsoft-clarity'
+import { semDadosDoVisitante } from '@/lib/datalayer-sem-visitante'
 import { sendAbandonedLeadWebhook } from '@/lib/webhook'
 import { ehFalhaDeRede } from '@/lib/falha-de-rede'
 import { ehRotaInterna } from '@/lib/rotas-internas'
@@ -308,22 +309,7 @@ export function VisitorTrackingProvider({ children }: Props) {
         }
 
         // Push session_start event to dataLayer with all collected data
-        pushSessionStartEvent(
-          visitorId,
-          sessionId,
-          collectedDeviceData ? {
-            device_type: collectedDeviceData.device_type,
-            browser_name: collectedDeviceData.browser_name,
-            os_name: collectedDeviceData.os_name,
-            screen_resolution: collectedDeviceData.screen_resolution,
-          } : undefined,
-          collectedUtmParams,
-          geoData ? {
-            city: geoData.city,
-            region: geoData.region,
-            country: geoData.country,
-          } : undefined
-        )
+        pushSessionStartEvent(collectedUtmParams)
 
         // Set Clarity tags for segmentation
         if (collectedDeviceData?.device_type) {
@@ -358,23 +344,12 @@ export function VisitorTrackingProvider({ children }: Props) {
             !!identityFromURL.email,
             !!identityFromURL.phone,
             false,
-            {
-              visitorId,
-              sessionId,
-              geolocation: geoData ? {
-                city: geoData.city,
-                region: geoData.region,
-                country: geoData.country,
-              } : undefined,
-            }
           )
 
           // Set GA4 user properties (hashed for privacy)
           setGA4UserProperties({
             user_identified: true,
             identification_source: 'url_param',
-            user_city: geoData?.city || 'unknown',
-            user_region: geoData?.region || 'unknown',
           })
         }
       } catch (error) {
@@ -725,23 +700,16 @@ export function VisitorTrackingProvider({ children }: Props) {
     const analyticsEvent = analyticsEventMap[type]
     if (analyticsEvent && typeof window !== 'undefined') {
       window.dataLayer = window.dataLayer || []
-      window.dataLayer.push({
+      // Sem ID do visitante, da sessão e cidade (15/12/2026): nenhuma tag do
+      // GTM lê esses campos. O filtro também barra os que vierem no metadata.
+      window.dataLayer.push(semDadosDoVisitante({
         event: analyticsEvent,
         interaction_type: type,
         page_path: pathname,
-        visitor_id: visitorIdRef.current,
-        session_id: sessionIdRef.current,
-        // Include geolocation for lead events
-        ...(geolocation && {
-          user_city: geolocation.city,
-          user_region: geolocation.region,
-          user_country: geolocation.country,
-        }),
-        // Include metadata
         ...metadata,
-      })
+      }))
     }
-  }, [pathname, geolocation])
+  }, [pathname])
 
   // Captura global de cliques em CTAs de contato (WhatsApp/Tel/Email).
   // Em vez de instrumentar cada <a>, escutamos no document e detectamos o
@@ -858,15 +826,6 @@ export function VisitorTrackingProvider({ children }: Props) {
       !!data.email,
       !!data.phone,
       !!data.name,
-      {
-        visitorId: visitorIdRef.current || undefined,
-        sessionId: sessionIdRef.current || undefined,
-        geolocation: geolocation ? {
-          city: geolocation.city,
-          region: geolocation.region,
-          country: geolocation.country,
-        } : undefined,
-      }
     )
 
     // Set GA4 user properties (LGPD: only status, not actual data)
@@ -876,8 +835,6 @@ export function VisitorTrackingProvider({ children }: Props) {
       has_email: !!data.email,
       has_phone: !!data.phone,
       has_name: !!data.name,
-      user_city: geolocation?.city || 'unknown',
-      user_region: geolocation?.region || 'unknown',
     })
 
     // Set Clarity tags for identified user
@@ -886,7 +843,7 @@ export function VisitorTrackingProvider({ children }: Props) {
       // Only first name initial for privacy
       setClarityTag('user_initial', data.name.charAt(0).toUpperCase())
     }
-  }, [geolocation])
+  }, [])
 
   // =====================================================
   // ABANDONED LEAD DETECTION
