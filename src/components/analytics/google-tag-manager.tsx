@@ -1,6 +1,7 @@
 'use client'
 
 import Script from 'next/script'
+import { scriptDoConsentimentoInicial } from '@/lib/consentimento'
 
 interface GoogleTagManagerProps {
   gtmId: string
@@ -22,12 +23,16 @@ export function GoogleTagManager({ gtmId }: GoogleTagManagerProps) {
 
   return (
     <>
-      {/* GTM Script - loads before page becomes interactive for earliest possible tracking */}
+      {/* GTM Script - loads before page becomes interactive for earliest possible tracking.
+          O consentimento vai no MESMO trecho e antes do GTM: o Consent Mode do
+          Google e as filas da Meta e do Clarity precisam existir quando o
+          gtm.js rodar as tags. Ver src/lib/consentimento.ts. */}
       <Script
         id="gtm-script"
         strategy="beforeInteractive"
         dangerouslySetInnerHTML={{
           __html: `
+            ${scriptDoConsentimentoInicial()}
             (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
             j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=

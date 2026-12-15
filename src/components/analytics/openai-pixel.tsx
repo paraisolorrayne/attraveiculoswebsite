@@ -4,6 +4,7 @@ import Script from 'next/script'
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { EVENTOS_OPENAI } from '@/lib/openai-pixel'
+import { useEscolhaDeCookies } from '@/hooks/use-escolha-de-cookies'
 
 /**
  * Pixel do OpenAI Ads.
@@ -84,15 +85,25 @@ function PageViewTracker() {
  * como lead quem só clicou. A Attra conta o lead quando ele chega ao vendedor.
  */
 
+/*
+ * Só depois do aceite do aviso de cookies (15/12/2026). A regra da Attra é
+ * "carrega tudo e o aceite só mantém o salvamento", mas o SDK da OpenAI não
+ * tem modo sem armazenamento: `oaiq('consent', false)` corta o envio inteiro.
+ * Então, para não salvar nada sem o aceite, ele nem carrega. Quem aceita no
+ * meio da visita passa a ser medido dali em diante, sem recarregar a página.
+ * O `oaiq("consent",true)` depois do `init` desfaz uma recusa anterior, que o
+ * SDK guarda sozinho no localStorage. Ver src/lib/consentimento.ts.
+ */
 export function OpenAIPixel() {
-  if (!PIXEL_ID) return null
+  const escolha = useEscolhaDeCookies()
+  if (!PIXEL_ID || escolha !== 'aceito') return null
 
   const debug = process.env.NODE_ENV !== 'production'
 
   return (
     <>
       <Script id="openai-pixel" strategy="afterInteractive">
-        {`!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:${JSON.stringify(PIXEL_ID)},debug:${debug}});`}
+        {`!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:${JSON.stringify(PIXEL_ID)},debug:${debug}});oaiq("consent",true);`}
       </Script>
       <PageViewTracker />
     </>

@@ -8,6 +8,7 @@ import { useTheme } from 'next-themes'
 import { Phone, MessageCircle, Mail, MapPin, Clock, Instagram, Facebook, Youtube } from 'lucide-react'
 import { Container } from '@/components/ui/container'
 import { cn } from '@/lib/utils'
+import { abrirPreferenciasDeCookies } from '@/components/privacidade/aviso-de-cookies'
 import { LARGURA_LARGA, paginaLarga } from '@/lib/navegacao'
 import { PHONE_NUMBER, PHONE_DISPLAY, CELLPHONE_DISPLAY, HORARIO_RESUMIDO, getWhatsAppUrl, RAZAO_SOCIAL, CNPJ } from '@/lib/constants'
 
@@ -200,9 +201,10 @@ export function Footer() {
               © {currentYear} Attra Veículos. Todos os direitos reservados.
               {RAZAO_SOCIAL && CNPJ && <span className="block md:inline md:before:content-['_·_']">{RAZAO_SOCIAL} · CNPJ {CNPJ}</span>}
             </p>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
               <Link href="/politica-privacidade" className="alvo-toque hover:text-primary transition-colors">Política de Privacidade</Link>
               <Link href="/termos-uso" className="alvo-toque hover:text-primary transition-colors">Termos de Uso</Link>
+              <button type="button" onClick={abrirPreferenciasDeCookies} className="alvo-toque hover:text-primary transition-colors">Preferências de cookies</button>
             </div>
           </div>
         </Container>
