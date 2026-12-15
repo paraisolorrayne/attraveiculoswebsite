@@ -1,6 +1,8 @@
 import { sql } from 'kysely'
 import { db } from '@/lib/db'
 import { entradaPorSessao, periodoDaUrl } from '@/lib/visitors/sql-atribuicao'
+import { descreverFiltroHorario, filtroHorarioDaUrl } from '@/lib/visitors/filtro-horario'
+import { sqlDoHorario } from '@/lib/visitors/filtro-horario-sql'
 import {
 	COLUNAS_ORDENAVEIS,
 	descreverSessao,
@@ -17,12 +19,16 @@ import type { TipoProblema } from '@/lib/visitors/origens'
 import type { Escopo } from '@/lib/visitors/escopo'
 
 /**
- * GET /api/admin/visitors/sessoes?dias=&canal=&fonte=&meio=&campanha=&referrer=&entrada=&conversao=&problema=&sessao=&pagina=
+ * GET /api/admin/visitors/sessoes?dias=&dia=&hora_de=&hora_ate=&canal=&fonte=&meio=&campanha=&referrer=&entrada=&conversao=&problema=&sessao=&pagina=
  *
  * Explorador de sessões. O canal nasce em TypeScript, então o filtro é em
  * Node: a rota traz as sessões do período (mais recentes primeiro, com teto)
  * e a lib descreve, filtra e pagina. Com o teto atingido a resposta avisa
  * (`truncado`), em vez de fingir que cobriu tudo.
+ *
+ * Dia e horário (`dia`, `hora_de`, `hora_ate`) são a exceção: filtram no banco,
+ * antes do teto, porque servem justamente para achar uma visita numa lista
+ * grande demais (ver src/lib/visitors/filtro-horario.ts).
  */
 
 const TETO = 20_000
@@ -39,6 +45,13 @@ function texto(v: string | null, max = 200): string | undefined {
 	return t ? t.slice(0, max) : undefined
 }
 
+/** A mesma URL com `dias=0` (sem corte de período). */
+function semPeriodo(url: URL): string {
+	const copia = new URL(url.toString())
+	copia.searchParams.set('dias', '0')
+	return copia.toString()
+}
+
 function numero(v: string | null): number | undefined {
 	const n = Number(v)
 	return v !== null && v.trim() !== '' && Number.isFinite(n) ? n : undefined
@@ -48,7 +61,11 @@ export async function consultarSessoes(endereco: string, escopo: Escopo) {
 
 	const url = new URL(endereco)
 	const q = url.searchParams
-	const { dias, desde, noPeriodo } = periodoDaUrl(endereco, escopo)
+	// Com um dia escolhido, ele vale no lugar do período de N dias: um dia de
+	// dois meses atrás não pode sumir porque o período padrão é 30 dias. O
+	// escopo (área da agência) continua vindo do periodoDaUrl.
+	const horario = filtroHorarioDaUrl(q)
+	const { dias, desde, noPeriodo } = periodoDaUrl(horario?.dia ? semPeriodo(url) : endereco, escopo)
 
 	const conversao = q.get('conversao') as Conversao | null
 	const problema = q.get('problema') as TipoProblema | null
@@ -105,7 +122,7 @@ export async function consultarSessoes(endereco: string, escopo: Escopo) {
 		left join visitor_fingerprints fp on fp.id = s.fingerprint_id
 		left join entrada e on e.session_id = s.id
 		left join veic v on v.session_id = s.id
-		where ${noPeriodo}
+		where ${noPeriodo} and ${sqlDoHorario(horario)}
 		order by s.started_at desc
 		limit ${TETO + 1}
 	`.execute(db)
@@ -118,6 +135,8 @@ export async function consultarSessoes(endereco: string, escopo: Escopo) {
 	return {
 		periodo: { dias, desde: desde ? desde.toISOString() : null },
 		filtros,
+		// Como o filtro de dia e horário foi entendido, para a tela mostrar.
+		horario: horario ? { ...horario, descricao: descreverFiltroHorario(horario) } : null,
 		ordenacao,
 		// Opções dos selects de filtro: saem do período INTEIRO, não da página
 		// aberta — senão o filtro de canal só ofereceria os canais das 50 linhas
