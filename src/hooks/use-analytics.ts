@@ -15,6 +15,8 @@ import { guardar, lerGuardado } from '@/lib/armazenamento-seguro'
  * - LGPD compliant: personal data only sent when explicitly provided
  */
 
+import { semDadosDoVisitante } from '@/lib/datalayer-sem-visitante'
+
 // Type definitions for dataLayer
 declare global {
   interface Window {
@@ -126,27 +128,9 @@ function pushEvent(
   const enrichedParams: Record<string, unknown> = { ...eventParams }
 
   if (visitorContext) {
-    // Add session identifiers (anonymous)
-    if (visitorContext.visitorId) {
-      enrichedParams.visitor_id = visitorContext.visitorId
-    }
-    if (visitorContext.sessionId) {
-      enrichedParams.session_id = visitorContext.sessionId
-    }
-
-    // Add geolocation for lead events
-    if (visitorContext.geolocation) {
-      enrichedParams.user_city = visitorContext.geolocation.city
-      enrichedParams.user_region = visitorContext.geolocation.region
-      enrichedParams.user_country = visitorContext.geolocation.country
-    }
-
-    // Add device info
-    if (visitorContext.device) {
-      enrichedParams.device_type = visitorContext.device.type
-      enrichedParams.device_browser = visitorContext.device.browser
-      enrichedParams.device_os = visitorContext.device.os
-    }
+    // ID do visitante, da sessão, cidade e aparelho NÃO vão para o dataLayer
+    // (15/12/2026): nenhuma tag do GTM lê esses campos, e o dataLayer é
+    // público no console. Ver src/lib/datalayer-sem-visitante.ts.
 
     // Add traffic source
     if (visitorContext.traffic) {
@@ -164,15 +148,16 @@ function pushEvent(
   }
 
   // Push to dataLayer for GTM
+  const parametros = semDadosDoVisitante(enrichedParams)
   window.dataLayer = window.dataLayer || []
   window.dataLayer.push({
     event: eventName,
-    ...enrichedParams,
+    ...parametros,
   })
 
   // Also send directly to GA4 if available
   if (window.gtag) {
-    window.gtag('event', eventName, enrichedParams)
+    window.gtag('event', eventName, parametros)
   }
 }
 
@@ -196,8 +181,9 @@ export function pushAnalyticsEvent(
  * Set GA4 User Properties for identified visitors
  * LGPD: Only call this when user has explicitly provided their data
  */
-export function setGA4UserProperties(properties: Record<string, unknown>): void {
+export function setGA4UserProperties(propriedades: Record<string, unknown>): void {
   if (typeof window === 'undefined') return
+  const properties = semDadosDoVisitante(propriedades)
 
   if (window.gtag) {
     window.gtag('set', 'user_properties', properties)
@@ -220,44 +206,27 @@ export function pushVisitorIdentifiedEvent(
   hasEmail: boolean,
   hasPhone: boolean,
   hasName: boolean,
-  visitorContext?: Partial<VisitorContext>
 ): void {
   if (typeof window === 'undefined') return
 
-  const eventParams: Record<string, unknown> = {
+  pushEvent('visitor_identified', {
     identification_source: source,
     has_email: hasEmail,
     has_phone: hasPhone,
     has_name: hasName,
     timestamp: new Date().toISOString(),
-  }
-
-  // Add visitor context if available
-  if (visitorContext?.visitorId) eventParams.visitor_id = visitorContext.visitorId
-  if (visitorContext?.sessionId) eventParams.session_id = visitorContext.sessionId
-  if (visitorContext?.geolocation) {
-    eventParams.user_city = visitorContext.geolocation.city
-    eventParams.user_region = visitorContext.geolocation.region
-  }
-
-  pushEvent('visitor_identified', eventParams)
+  })
 }
 
 /**
  * Push session start event with visitor data to dataLayer
  */
 export function pushSessionStartEvent(
-  visitorId: string,
-  sessionId: string,
-  deviceData?: Record<string, unknown>,
   utmParams?: Record<string, string | null>,
-  geolocation?: { city?: string; region?: string; country?: string }
 ): void {
   if (typeof window === 'undefined') return
 
   const eventParams: Record<string, unknown> = {
-    visitor_id: visitorId,
-    session_id: sessionId,
     is_new_visitor: !lerGuardado('local', 'attra_returning_visitor'),
     timestamp: new Date().toISOString(),
   }
@@ -265,26 +234,11 @@ export function pushSessionStartEvent(
   // Mark as returning visitor for future sessions
   guardar('local', 'attra_returning_visitor', 'true')
 
-  // Add device data
-  if (deviceData) {
-    eventParams.device_type = deviceData.device_type
-    eventParams.browser_name = deviceData.browser_name
-    eventParams.os_name = deviceData.os_name
-    eventParams.screen_resolution = deviceData.screen_resolution
-  }
-
   // Add UTM params
   if (utmParams) {
     if (utmParams.utm_source) eventParams.utm_source = utmParams.utm_source
     if (utmParams.utm_medium) eventParams.utm_medium = utmParams.utm_medium
     if (utmParams.utm_campaign) eventParams.utm_campaign = utmParams.utm_campaign
-  }
-
-  // Add geolocation
-  if (geolocation) {
-    eventParams.user_city = geolocation.city
-    eventParams.user_region = geolocation.region
-    eventParams.user_country = geolocation.country
   }
 
   pushEvent('session_start', eventParams)
